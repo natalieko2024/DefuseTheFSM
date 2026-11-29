@@ -43,6 +43,8 @@
 -sver "../../src/counter.sv"
 -sver "../../src/display_tests.sv"
 -sver "../../src/palette_decoder.sv"
+-sver "../../src/spi.sv"
+-sver "../../src/line_buffer.sv"
 -path ".."
 -top display_tests
 # Output Configuration

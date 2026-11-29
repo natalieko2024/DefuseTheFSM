@@ -8,7 +8,7 @@ Package: SG48
 Performance Grade:  High-Performance_1.2V
 
 Mapper:    version Radiant Software (64-bit) 2026.1.0.37.0
-Mapped on: Tue Nov 17 15:11:07 2026
+Mapped on: Sat Nov 28 22:56:42 2026
 
 Design Information
 ------------------
@@ -22,21 +22,21 @@ Command line:   map -pdc
 Design Summary
 --------------
 
-   Number of slice registers:  26 out of  5280 (<1%)
-   Number of I/O registers:      0 out of   117 (0%)
-   Number of LUT4s:            88 out of  5280 (2%)
-      Number of logic LUT4s:              59
-      Number of replicated LUT4s:          1
-      Number of ripple logic:             14 (28 LUT4s)
-   Number of IO sites used:   20 out of 39 (51%)
-      Number of IO sites used for general PIO: 20
+   Number of slice registers:  70 out of  5280 (1%)
+   Number of I/O registers:      5 out of   117 (4%)
+   Number of LUT4s:           113 out of  5280 (2%)
+      Number of logic LUT4s:              56
+      Number of inserted feedthru LUT4s:  37
+      Number of ripple logic:             10 (20 LUT4s)
+   Number of IO sites used:   24 out of 39 (62%)
+      Number of IO sites used for general PIO: 24
       Number of IO sites used for I3C: 0 out of 2 (0%)
       (note: If I3C is not used, its site can be used as general PIO)
-      Number of IO sites used for PIO+I3C: 20 out of 36 (56%)
+      Number of IO sites used for PIO+I3C: 24 out of 36 (67%)
       Number of IO sites used for OD+RGB IO buffers: 0 out of 3 (0%)
       (note: If RGB LED drivers are not used, sites can be used as OD outputs,
        see TN1288 iCE40 LED Driver Usage Guide)
-      Number of IO sites used for PIO+I3C+OD+RGB: 20 out of 39 (51%)
+      Number of IO sites used for PIO+I3C+OD+RGB: 24 out of 39 (62%)
    Number of DSPs:             0 out of 8 (0%)
    Number of I2Cs:             0 out of 2 (0%)
    Number of High Speed OSCs:  1 out of 1 (100%)
@@ -47,19 +47,19 @@ Design Summary
    Number of SRAMs:            0 out of 4 (0%)
    Number of WARMBOOTs:        0 out of 1 (0%)
    Number of SPIs:             0 out of 2 (0%)
-   Number of EBRs:             1 out of 30 (3%)
+   Number of EBRs:             2 out of 30 (7%)
    Number of PLLs:             0 out of 1 (0%)
    Number of Clocks:  1
-      Net int_osc: 19 loads, 19 rising, 0 falling (Driver: Pin hf_osc/CLKHF)
-   Number of Clock Enables:  3
-      Net VCC_net: 4 loads, 0 SLICEs
-      Net n676: 5 loads, 5 SLICEs
-      Net n759: 5 loads, 5 SLICEs
-   Number of LSRs:  5
-      Net n944: 1 loads, 1 SLICEs
-      Net displine_odd_idx[7]: 1 loads, 1 SLICEs
-      Net counter2.n691: 5 loads, 5 SLICEs
-      Net n759: 4 loads, 4 SLICEs
+      Net int_osc: 70 loads, 70 rising, 0 falling (Driver: Pin hf_osc/CLKHF)
+   Number of Clock Enables:  8
+      Net VCC_net: 7 loads, 0 SLICEs
+      Net int_osc_enable_2: 19 loads, 17 SLICEs
+      Net n697: 5 loads, 5 SLICEs
+      Net spi_peripheral.n328: 7 loads, 7 SLICEs
+      Net spi_peripheral.n330: 8 loads, 8 SLICEs
+      Net spi_peripheral.n771: 2 loads, 2 SLICEs
+      Net testing_flag_c: 4 loads, 4 SLICEs
+      Net n701: 5 loads, 5 SLICEs
 
                                     Page 1
 
@@ -69,18 +69,25 @@ Design Summary
 
 Design Summary (cont)
 ---------------------
-      Net counter1.n773: 5 loads, 5 SLICEs
+   Number of LSRs:  7
+      Net n434: 16 loads, 16 SLICEs
+      Net counter2.n715: 5 loads, 5 SLICEs
+      Net spi_peripheral.n11: 1 loads, 1 SLICEs
+      Net spi_peripheral.cs_sync[1]: 2 loads, 2 SLICEs
+      Net n702: 1 loads, 1 SLICEs
+      Net counter0.n727: 4 loads, 4 SLICEs
+      Net counter1.n1011: 5 loads, 5 SLICEs
    Top 10 highest fanout non-clock nets:
-      Net display_de_c: 28 loads
-      Net n759: 10 loads
+      Net int_osc_enable_2: 21 loads
+      Net n434: 16 loads
       Net VCC_net: 10 loads
-      Net vpos_count[0]: 8 loads
-      Net counter0.decimated_clk[0]: 6 loads
-      Net hpos_count[3]: 6 loads
-      Net hpos_count[4]: 6 loads
-      Net hpos_count[5]: 6 loads
-      Net n676: 6 loads
-      Net hpos_count[2]: 5 loads
+      Net decimated_clk[0]: 9 loads
+      Net spi_peripheral.cs_sync[1]: 9 loads
+      Net spi_peripheral.n330: 9 loads
+      Net decimated_clk[1]: 8 loads
+      Net spi_peripheral.n328: 8 loads
+      Net decimated_clk[2]: 7 loads
+      Net hpos_count[4]: 7 loads
 
 
 
@@ -102,31 +109,24 @@ IO (PIO) Attributes
 | IO Name             | Direction | Levelmode |  IO   |  IO   | Special   |
 |                     |           |  IO_TYPE  |  REG  |  DDR  | IO Buffer |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_dotclk      | OUTPUT    |           |       |       |           |
+| display_rgb565[2]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_de          | OUTPUT    |           |       |       |           |
+| display_rgb565[1]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_hsync       | OUTPUT    |           |       |       |           |
+| display_rgb565[3]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_vsync       | OUTPUT    |           |       |       |           |
+| display_rgb565[0]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[15]  | OUTPUT    |           |       |       |           |
+| testing_flag        | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[14]  | OUTPUT    |           |       |       |           |
+| display_rgb565[4]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[13]  | OUTPUT    |           |       |       |           |
+| display_rgb565[5]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[12]  | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[11]  | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[10]  | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[9]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[8]   | OUTPUT    |           |       |       |           |
+| display_rgb565[6]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
 | display_rgb565[7]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
 
                                     Page 2
 
@@ -136,20 +136,35 @@ IO (PIO) Attributes
 
 IO (PIO) Attributes (cont)
 --------------------------
+| display_rgb565[8]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[6]   | OUTPUT    |           |       |       |           |
+| display_rgb565[9]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[5]   | OUTPUT    |           |       |       |           |
+| display_rgb565[10]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[4]   | OUTPUT    |           |       |       |           |
+| display_rgb565[11]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[3]   | OUTPUT    |           |       |       |           |
+| display_rgb565[12]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[2]   | OUTPUT    |           |       |       |           |
+| display_rgb565[13]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[1]   | OUTPUT    |           |       |       |           |
+| display_rgb565[14]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[0]   | OUTPUT    |           |       |       |           |
+| display_rgb565[15]  | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_vsync       | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_hsync       | OUTPUT    |           | O     |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_de          | OUTPUT    |           | O     |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_dotclk      | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| cs                  | INPUT     |           | I     |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| sdi                 | INPUT     |           | I     |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| sck                 | INPUT     |           | I     |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
 
 Removed logic
@@ -170,15 +185,36 @@ OSC 1:                                 Pin/Node Value
 ASIC Components
 ---------------
 
+Instance Name: display_de_i1
+         Type: IOLOGIC
+Instance Name: display_hsync_i2
+         Type: IOLOGIC
 Instance Name: hf_osc
          Type: HFOSC
-Instance Name: color_decoder/read_px_0__I_0
+Instance Name: spi_peripheral/cs_sync_i0
+         Type: IOLOGIC
+
+                                    Page 3
+
+
+
+
+
+ASIC Components (cont)
+----------------------
+Instance Name: spi_peripheral/sdi_sync_i0
+         Type: IOLOGIC
+Instance Name: spi_peripheral/sck_sync_i0
+         Type: IOLOGIC
+Instance Name: color_decoder/odd_pixel_0__I_0
+         Type: EBR
+Instance Name: odd_line/hpos_count_0__I_0
          Type: EBR
 
 Constraint Summary
 ------------------
 
-   Total number of constraints: 22
+   Total number of constraints: 26
    Total number of constraints dropped: 0
 
 Run Time and Memory Usage
@@ -186,15 +222,45 @@ Run Time and Memory Usage
 
    Total CPU Time: 0 secs
    Total REAL Time: 0 secs
-   Peak Memory Usage: 66 MB
-Checksum -- map: ea429d9d87d3ad912e025253bc8b4860afa61537
+   Peak Memory Usage: 67 MB
+Checksum -- map: 2b99ae7d5ff112cef6497985e417ee413edcb382
 
 
 
 
 
 
-                                    Page 3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                    Page 4
 
 
 Copyright (c) 1991-1994 by NeoCAD Inc. All rights reserved.

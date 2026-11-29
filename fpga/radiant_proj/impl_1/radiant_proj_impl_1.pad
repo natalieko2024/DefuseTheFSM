@@ -6,33 +6,37 @@ Performance Grade:      High-Performance_1.2V
 PACKAGE:          SG48
 Package Status:                     Preliminary    Version 1.5
 
-Tue Nov 17 15:11:12 2026
+Sat Nov 28 22:56:48 2026
 
 Pinout by Port Name:
-+--------------------+----------+--------------+-------+-----------------------------------------+
-| Port Name          | Pin/Bank | Buffer Type  | Site  | Properties                              |
-+--------------------+----------+--------------+-------+-----------------------------------------+
-| display_de         | 36/0     | LVCMOS33_OUT | PR10B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_dotclk     | 28/0     | LVCMOS33_OUT | PR18A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_hsync      | 42/0     | LVCMOS33_OUT | PR9A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[0]  | 18/1     | LVCMOS33_OUT | PL23B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[10] | 11/1     | LVCMOS33_OUT | PL18A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[11] | 2/2      | LVCMOS33_OUT | PL9A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[12] | 46/2     | LVCMOS33_OUT | PL6A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[13] | 47/2     | LVCMOS33_OUT | PL7A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[14] | 45/2     | LVCMOS33_OUT | PL8B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[15] | 48/2     | LVCMOS33_OUT | PL8A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[1]  | 19/1     | LVCMOS33_OUT | PL22B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[2]  | 13/1     | LVCMOS33_OUT | PL20A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[3]  | 21/1     | LVCMOS33_OUT | PL19B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[4]  | 12/1     | LVCMOS33_OUT | PL19A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[5]  | 3/2      | LVCMOS33_OUT | PL10B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[6]  | 4/2      | LVCMOS33_OUT | PL10A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[7]  | 44/2     | LVCMOS33_OUT | PL7B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[8]  | 6/1      | LVCMOS33_OUT | PL14B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_rgb565[9]  | 9/1      | LVCMOS33_OUT | PL16A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-| display_vsync      | 38/0     | LVCMOS33_OUT | PR9B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA  |
-+--------------------+----------+--------------+-------+-----------------------------------------+
++--------------------+----------+--------------+-------+------------------------------------------+
+| Port Name          | Pin/Bank | Buffer Type  | Site  | Properties                               |
++--------------------+----------+--------------+-------+------------------------------------------+
+| cs                 | 20/1     | LVCMOS33_IN  | PL20B | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
+| display_de         | 36/0     | LVCMOS33_OUT | PR10B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_dotclk     | 28/0     | LVCMOS33_OUT | PR18A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_hsync      | 42/0     | LVCMOS33_OUT | PR9A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[0]  | 18/1     | LVCMOS33_OUT | PL23B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[10] | 11/1     | LVCMOS33_OUT | PL18A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[11] | 2/2      | LVCMOS33_OUT | PL9A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[12] | 46/2     | LVCMOS33_OUT | PL6A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[13] | 47/2     | LVCMOS33_OUT | PL7A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[14] | 45/2     | LVCMOS33_OUT | PL8B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[15] | 48/2     | LVCMOS33_OUT | PL8A  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[1]  | 19/1     | LVCMOS33_OUT | PL22B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[2]  | 13/1     | LVCMOS33_OUT | PL20A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[3]  | 21/1     | LVCMOS33_OUT | PL19B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[4]  | 12/1     | LVCMOS33_OUT | PL19A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[5]  | 3/2      | LVCMOS33_OUT | PL10B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[6]  | 4/2      | LVCMOS33_OUT | PL10A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[7]  | 44/2     | LVCMOS33_OUT | PL7B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[8]  | 6/1      | LVCMOS33_OUT | PL14B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_rgb565[9]  | 9/1      | LVCMOS33_OUT | PL16A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| display_vsync      | 38/0     | LVCMOS33_OUT | PR9B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| sck                | 26/0     | LVCMOS33_IN  | PR19A | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
+| sdi                | 27/0     | LVCMOS33_IN  | PR19B | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
+| testing_flag       | 37/0     | LVCMOS33_OUT | PR14A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
++--------------------+----------+--------------+-------+------------------------------------------+
 
 Vccio by Bank:
 +------+-------+
@@ -62,19 +66,19 @@ Pinout by Pin Number:
 | 17/1     |     unused, PULL:UP |            |              | PL24B | SPI_SI           |
 | 18/1     | display_rgb565[0]   | LOCATED    | LVCMOS33_OUT | PL23B |                  |
 | 19/1     | display_rgb565[1]   | LOCATED    | LVCMOS33_OUT | PL22B |                  |
-| 20/1     |     unused, PULL:UP |            |              | PL20B | PCLKT1_0         |
+| 20/1     | cs                  | LOCATED    | LVCMOS33_IN  | PL20B | PCLKT1_0         |
 | 21/1     | display_rgb565[3]   | LOCATED    | LVCMOS33_OUT | PL19B |                  |
 | 23/0     |     unused, PULL:UP |            |              | PR20A |                  |
 | 25/0     |     unused, PULL:UP |            |              | PR20B |                  |
-| 26/0     |     unused, PULL:UP |            |              | PR19A |                  |
-| 27/0     |     unused, PULL:UP |            |              | PR19B |                  |
+| 26/0     | sck                 | LOCATED    | LVCMOS33_IN  | PR19A |                  |
+| 27/0     | sdi                 | LOCATED    | LVCMOS33_IN  | PR19B |                  |
 | 28/0     | display_dotclk      | LOCATED    | LVCMOS33_OUT | PR18A |                  |
 | 31/0     |     unused, PULL:UP |            |              | PR17B |                  |
 | 32/0     |     unused, PULL:UP |            |              | PR17A |                  |
 | 34/0     |     unused, PULL:UP |            |              | PR14B |                  |
 | 35/0     |     unused, PULL:UP |            |              | PR13B | GPLL_IN/PCLKT0_1 |
 | 36/0     | display_de          | LOCATED    | LVCMOS33_OUT | PR10B |                  |
-| 37/0     |     unused, PULL:UP |            |              | PR14A | PCLKT0_0         |
+| 37/0     | testing_flag        | LOCATED    | LVCMOS33_OUT | PR14A | PCLKT0_0         |
 | 38/0     | display_vsync       | LOCATED    | LVCMOS33_OUT | PR9B  |                  |
 | 39/0     |                     |            |              | PR5A  | RGB0             |
 | 40/0     |                     |            |              | PR6A  | RGB1             |
@@ -108,6 +112,7 @@ Pinout by Pin Number:
 
 Locate Constraints for each Pin: 
 
+ldc_set_location -site {20} [ get_ports {cs} ]
 ldc_set_location -site {36} [ get_ports {display_de} ]
 ldc_set_location -site {28} [ get_ports {display_dotclk} ]
 ldc_set_location -site {42} [ get_ports {display_hsync} ]
@@ -128,6 +133,9 @@ ldc_set_location -site {44} [ get_ports {display_rgb565[7]} ]
 ldc_set_location -site {6} [ get_ports {display_rgb565[8]} ]
 ldc_set_location -site {9} [ get_ports {display_rgb565[9]} ]
 ldc_set_location -site {38} [ get_ports {display_vsync} ]
+ldc_set_location -site {26} [ get_ports {sck} ]
+ldc_set_location -site {27} [ get_ports {sdi} ]
+ldc_set_location -site {37} [ get_ports {testing_flag} ]
 
 
 
@@ -135,5 +143,5 @@ ldc_set_location -site {38} [ get_ports {display_vsync} ]
 
 Copyright (c) 2002-2024 Lattice Semiconductor Corporation,  All rights reserved.
 
-Tue Nov 17 15:11:12 2026
+Sat Nov 28 22:56:48 2026
 

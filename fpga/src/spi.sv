@@ -6,11 +6,17 @@ module spi(input logic clk,
     // shift registers so that sdi_sync[1] lines upu with sck_sync[1]
     logic [2:0] sck_sync, cs_sync;
     logic [1:0] sdi_sync;
+	
+	// power on reset
+	logic [3:0] pwr_cnt;
+	logic pwr_done;
+	assign pwr_done = &pwr_cnt;
 
     always_ff @(posedge clk) begin
         sck_sync <= {sck_sync[1:0], sck};
         cs_sync <= {cs_sync[1:0], cs};
         sdi_sync <= {sdi_sync[0], sdi};
+		if (!pwr_done) pwr_cnt <= pwr_cnt + 4'd1;
     end
 
     // control signals
@@ -28,7 +34,12 @@ module spi(input logic clk,
 
     always_ff @(posedge clk) begin
         // packet receiving (check CS edges)
-        if (frame_start) begin
+        if (!pwr_done) begin
+			display_configured <= 1'b0;
+			stall <= 1'b0;
+			receive_flag <= 1'b0;
+		end
+		else if (frame_start) begin
             stall <= 1'b1;
             receive_flag <= 1'b0;
         end else if (frame_end && stall) begin

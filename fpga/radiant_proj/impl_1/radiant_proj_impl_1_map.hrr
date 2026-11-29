@@ -3,47 +3,67 @@ Report for cell display_tests
    Instance path: display_tests
                      Cell usage:
                                   cell	      count    Res Usage(%)
-                                  LUT4	         88        100.0
-                               LUTGATE	         60        100.0
-                                LUTCCU	         28        100.0
-                                 IOBUF	         20        100.0
-                                PFUREG	         26        100.0
-                                   EBR	          1        100.0
+                                 IOLGC	       5.00        100.0
+                                  LUT4	        113        100.0
+                               LUTGATE	         93        100.0
+                                LUTCCU	         20        100.0
+                                 IOREG	          5        100.0
+                                 IOBUF	         24        100.0
+                                PFUREG	         70        100.0
+                                   EBR	          2        100.0
 SUB MODULES
                                   cell	      count    LUT4 Usage(%)
-          counter(CMAX=32'b0100010111)	          1        21.6
-          counter(CMAX=32'b0101000111)	          1        14.8
-               counter(CMAX=32'b01111)	          1         8.0
+                     counter(CMAX=281)	          1        12.4
+               counter(CMAX=32'b01111)	          1         5.3
+                     counter(CMAX=327)	          1        11.5
+                           line_buffer	          1         0.0
                        palette_decoder	          1         0.0
+                                   spi	          1        14.2
 ---------------------------------------------------
-Report for cell counter(CMAX=32'b0101000111)
+Report for cell counter(CMAX=327)
    Instance path: display_tests/counter2
                      Cell usage:
                                   cell	      count    Res Usage(%)
-                                  LUT4	         13        14.8
-                               LUTGATE	          3         5.0
-                                LUTCCU	         10        35.7
-                                PFUREG	          9        34.6
+                                  LUT4	         13        11.5
+                               LUTGATE	          3         3.2
+                                LUTCCU	         10        50.0
+                                PFUREG	          9        12.9
 ---------------------------------------------------
-Report for cell counter(CMAX=32'b0100010111)
-   Instance path: display_tests/counter1
+Report for cell spi
+   Instance path: display_tests/spi_peripheral
                      Cell usage:
                                   cell	      count    Res Usage(%)
-                                  LUT4	         19        21.6
-                               LUTGATE	          9        15.0
-                                LUTCCU	         10        35.7
-                                PFUREG	          9        34.6
+                                 IOLGC	       3.00        60.0
+                                  LUT4	         16        14.2
+                               LUTGATE	         16        17.2
+                                 IOREG	          3        60.0
+                                PFUREG	         30        42.9
 ---------------------------------------------------
 Report for cell palette_decoder
    Instance path: display_tests/color_decoder
                      Cell usage:
                                   cell	      count    Res Usage(%)
-                                   EBR	          1        100.0
+                                   EBR	          1        50.0
 ---------------------------------------------------
 Report for cell counter(CMAX=32'b01111)
    Instance path: display_tests/counter0
                      Cell usage:
                                   cell	      count    Res Usage(%)
-                                  LUT4	          7         8.0
-                               LUTGATE	          7        11.7
-                                PFUREG	          4        15.4
+                                  LUT4	          6         5.3
+                               LUTGATE	          6         6.5
+                                PFUREG	          4         5.7
+---------------------------------------------------
+Report for cell counter(CMAX=281)
+   Instance path: display_tests/counter1
+                     Cell usage:
+                                  cell	      count    Res Usage(%)
+                                  LUT4	         14        12.4
+                               LUTGATE	          4         4.3
+                                LUTCCU	         10        50.0
+                                PFUREG	          9        12.9
+---------------------------------------------------
+Report for cell line_buffer
+   Instance path: display_tests/odd_line
+                     Cell usage:
+                                  cell	      count    Res Usage(%)
+                                   EBR	          1        50.0
