@@ -12,6 +12,12 @@
         <Source name="../src/palette_decoder.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>
         </Source>
+        <Source name="../src/spi.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
+        </Source>
+        <Source name="../src/line_buffer.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
+        </Source>
         <Source name="pinout.pdc" type="Physical Constraints File" type_short="PDC">
             <Options/>
         </Source>
