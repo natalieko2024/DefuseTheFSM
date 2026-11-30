@@ -28,6 +28,7 @@ int main(void) {
 
     initDisplay();
     delay_millis(TIM16, 10000);
+
     // send display configured message to FPGA
     sendData(0b0, 0b0, NULL, 0b0, 0b0, 0b1, 0b0, 0b00001);
 }

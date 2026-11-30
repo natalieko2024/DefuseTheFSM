@@ -19,6 +19,8 @@ void initSPI(int br, int cpol, int cpha) {
     digitalWrite(CE_PIN, 1);    // adding so display starts deselected
     digitalWrite(FPGA_CE_PIN, 1);
 
+    GPIOA->AFR[0] |=_VAL2FLD(GPIO_AFRL_AFSEL5, 0b101);
+    GPIOB->AFR[0] |=_VAL2FLD(GPIO_AFRL_AFSEL6, 0b101);
     GPIOB->AFR[0] |=_VAL2FLD(GPIO_AFRL_AFSEL3, 0b101);
     GPIOB->AFR[0] |=_VAL2FLD(GPIO_AFRL_AFSEL4, 0b101);
     GPIOB->AFR[0] |=_VAL2FLD(GPIO_AFRL_AFSEL5, 0b101);
