@@ -6,7 +6,7 @@ Performance Grade:      High-Performance_1.2V
 PACKAGE:          SG48
 Package Status:                     Preliminary    Version 1.5
 
-Sat Nov 28 22:56:48 2026
+Sun Nov 29 23:06:48 2026
 
 Pinout by Port Name:
 +--------------------+----------+--------------+-------+------------------------------------------+
@@ -34,8 +34,8 @@ Pinout by Port Name:
 | display_rgb565[9]  | 9/1      | LVCMOS33_OUT | PL16A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
 | display_vsync      | 38/0     | LVCMOS33_OUT | PR9B  | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
 | sck                | 26/0     | LVCMOS33_IN  | PR19A | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
-| sdi                | 27/0     | LVCMOS33_IN  | PR19B | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
-| testing_flag       | 37/0     | LVCMOS33_OUT | PR14A | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
+| sdi                | 10/1     | LVCMOS33_IN  | PL17A | DRIVE:NA IO_TYPE:LVCMOS33 PULLMODE:100K  |
+| testing_flag       | 27/0     | LVCMOS33_OUT | PR19B | DRIVE:8mA IO_TYPE:LVCMOS33 PULLMODE:NA   |
 +--------------------+----------+--------------+-------+------------------------------------------+
 
 Vccio by Bank:
@@ -56,7 +56,7 @@ Pinout by Pin Number:
 | 4/2      | display_rgb565[6]   | LOCATED    | LVCMOS33_OUT | PL10A |                  |
 | 6/1      | display_rgb565[8]   | LOCATED    | LVCMOS33_OUT | PL14B |                  |
 | 9/1      | display_rgb565[9]   | LOCATED    | LVCMOS33_OUT | PL16A |                  |
-| 10/1     |     unused, PULL:UP |            |              | PL17A |                  |
+| 10/1     | sdi                 | LOCATED    | LVCMOS33_IN  | PL17A |                  |
 | 11/1     | display_rgb565[10]  | LOCATED    | LVCMOS33_OUT | PL18A |                  |
 | 12/1     | display_rgb565[4]   | LOCATED    | LVCMOS33_OUT | PL19A |                  |
 | 13/1     | display_rgb565[2]   | LOCATED    | LVCMOS33_OUT | PL20A |                  |
@@ -71,14 +71,14 @@ Pinout by Pin Number:
 | 23/0     |     unused, PULL:UP |            |              | PR20A |                  |
 | 25/0     |     unused, PULL:UP |            |              | PR20B |                  |
 | 26/0     | sck                 | LOCATED    | LVCMOS33_IN  | PR19A |                  |
-| 27/0     | sdi                 | LOCATED    | LVCMOS33_IN  | PR19B |                  |
+| 27/0     | testing_flag        | LOCATED    | LVCMOS33_OUT | PR19B |                  |
 | 28/0     | display_dotclk      | LOCATED    | LVCMOS33_OUT | PR18A |                  |
 | 31/0     |     unused, PULL:UP |            |              | PR17B |                  |
 | 32/0     |     unused, PULL:UP |            |              | PR17A |                  |
 | 34/0     |     unused, PULL:UP |            |              | PR14B |                  |
 | 35/0     |     unused, PULL:UP |            |              | PR13B | GPLL_IN/PCLKT0_1 |
 | 36/0     | display_de          | LOCATED    | LVCMOS33_OUT | PR10B |                  |
-| 37/0     | testing_flag        | LOCATED    | LVCMOS33_OUT | PR14A | PCLKT0_0         |
+| 37/0     |     unused, PULL:UP |            |              | PR14A | PCLKT0_0         |
 | 38/0     | display_vsync       | LOCATED    | LVCMOS33_OUT | PR9B  |                  |
 | 39/0     |                     |            |              | PR5A  | RGB0             |
 | 40/0     |                     |            |              | PR6A  | RGB1             |
@@ -134,8 +134,8 @@ ldc_set_location -site {6} [ get_ports {display_rgb565[8]} ]
 ldc_set_location -site {9} [ get_ports {display_rgb565[9]} ]
 ldc_set_location -site {38} [ get_ports {display_vsync} ]
 ldc_set_location -site {26} [ get_ports {sck} ]
-ldc_set_location -site {27} [ get_ports {sdi} ]
-ldc_set_location -site {37} [ get_ports {testing_flag} ]
+ldc_set_location -site {10} [ get_ports {sdi} ]
+ldc_set_location -site {27} [ get_ports {testing_flag} ]
 
 
 
@@ -143,5 +143,5 @@ ldc_set_location -site {37} [ get_ports {testing_flag} ]
 
 Copyright (c) 2002-2024 Lattice Semiconductor Corporation,  All rights reserved.
 
-Sat Nov 28 22:56:48 2026
+Sun Nov 29 23:06:48 2026
 

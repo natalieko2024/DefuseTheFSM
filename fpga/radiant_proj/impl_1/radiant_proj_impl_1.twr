@@ -1,6 +1,6 @@
 Lattice Timing Report -  Setup  and Hold, Version Radiant Software (64-bit) 2026.1.0.37.0
 
-Sat Nov 28 22:56:50 2026
+Sun Nov 29 23:06:52 2026
 
 Copyright (c) 1991-1994 by NeoCAD Inc. All rights reserved.
 Copyright (c) 1995 AT&T Corp.   All rights reserved.
@@ -8,7 +8,7 @@ Copyright (c) 1995-2001 Lucent Technologies Inc.  All rights reserved.
 Copyright (c) 2001 Agere Systems   All rights reserved.
 Copyright (c) 2002-2026 Lattice Semiconductor Corporation,  All rights reserved.
 
-Command line:    timing -sethld -v 10 -u 10 -endpoints 10 -nperend 1 -sp High-Performance_1.2V -hsp m -pwrprd -html -rpt radiant_proj_impl_1.twr radiant_proj_impl_1.udb -gui -msgset C:/Users/nko/Documents/GitHub/DefuseTheFSM/fpga/radiant_proj/promote.xml
+Command line:    timing -sethld -v 10 -u 10 -endpoints 10 -nperend 1 -sp High-Performance_1.2V -hsp m -pwrprd -html -rpt radiant_proj_impl_1.twr radiant_proj_impl_1.udb -gui -msgset D:/DefuseTheFSM/fpga/radiant_proj/promote.xml
 
 -----------------------------------------
 Design:          display_tests
@@ -52,7 +52,7 @@ create_clock -name {int_osc} -period 20.8333 [get_pins {hf_osc/CLKHF }]
 
 1.2  Constraint Coverage
 ---------------------------
-Constraint Coverage: 89.2601%
+Constraint Coverage: 90.1235%
 
 
 1.3  Overall Summary
@@ -70,8 +70,8 @@ Clocked but unconstrained timing start points
 -------------------------------------------------------------------
         Listing 10 Start Points         |           Type           
 -------------------------------------------------------------------
-display_rgb565__i15/Q                   |          No required time
 display_rgb565__i14/Q                   |          No required time
+display_rgb565__i15/Q                   |          No required time
 display_rgb565__i13/Q                   |          No required time
 display_rgb565__i12/Q                   |          No required time
 display_rgb565__i11/Q                   |          No required time
@@ -91,9 +91,9 @@ Clocked but unconstrained timing end points
 -------------------------------------------------------------------
           Listing 3 End Points          |           Type           
 -------------------------------------------------------------------
-spi_peripheral/cs_sync_i0/PADDI         |           No arrival time
-spi_peripheral/sdi_sync_i0/PADDI        |           No arrival time
-spi_peripheral/sck_sync_i0/PADDI        |           No arrival time
+spi_peripheral/sdi_sr__i0/D             |           No arrival time
+spi_peripheral/cs_sr__i0/D              |           No arrival time
+spi_peripheral/sck_sr__i0/D             |           No arrival time
 -------------------------------------------------------------------
                                         |                          
 Number of unconstrained timing end poin |                          
@@ -120,11 +120,11 @@ create_generated_clock,
 cs                                      |                     input
 sdi                                     |                     input
 sck                                     |                     input
-display_rgb565[2]                       |                    output
 display_rgb565[1]                       |                    output
-display_rgb565[3]                       |                    output
 display_rgb565[0]                       |                    output
+display_rgb565[2]                       |                    output
 testing_flag                            |                    output
+display_rgb565[3]                       |                    output
 display_rgb565[4]                       |                    output
 display_rgb565[5]                       |                    output
 -------------------------------------------------------------------
@@ -171,24 +171,16 @@ Clock Domain Crossing
 -------------------------------------------------------
           Listing 10 End Points          |    Slack    
 -------------------------------------------------------
-display_de_i1/DO0                        |    4.955 ns 
-{display_rgb565__i5/SR   display_rgb565__i4/SR}              
-                                         |    6.848 ns 
-{display_rgb565__i11/SR   display_rgb565__i10/SR}              
-                                         |    6.848 ns 
-{display_rgb565__i13/SR   display_rgb565__i12/SR}              
-                                         |    6.848 ns 
-{display_rgb565__i1/SR   display_rgb565__i0/SR}              
-                                         |    6.875 ns 
-{display_rgb565__i3/SR   display_rgb565__i2/SR}              
-                                         |    6.875 ns 
-display_hsync_i2/DO0                     |    6.885 ns 
-{counter2/count_178__i7/SR   counter2/count_178__i8/SR}              
-                                         |    7.231 ns 
-{counter2/count_178__i1/SR   counter2/count_178__i2/SR}              
-                                         |    7.310 ns 
-{counter2/count_178__i3/SR   counter2/count_178__i4/SR}              
-                                         |    7.310 ns 
+counter2/count_216__i8/D                 |    1.063 ns 
+counter2/count_216__i7/D                 |    1.340 ns 
+counter2/count_216__i6/D                 |    2.172 ns 
+counter2/count_216__i5/D                 |    2.449 ns 
+counter2/count_216__i4/D                 |    2.726 ns 
+counter1/count_215__i8/D                 |    3.060 ns 
+counter2/count_216__i3/D                 |    3.308 ns 
+counter1/count_215__i7/D                 |    3.337 ns 
+counter2/count_216__i2/D                 |    3.585 ns 
+counter1/count_215__i6/D                 |    4.169 ns 
 -------------------------------------------------------
                                          |             
 Setup # of endpoints with negative slack:|           0 
@@ -211,583 +203,762 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 ++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : display_de_i1/DO0  (IOLOGIC_IOL_R10B)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i8/D  (SLICE_R12C23A)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 4
-Delay Ratio      : 82.4% (route), 17.6% (logic)
+Logic Level      : 12
+Delay Ratio      : 71.5% (route), 28.5% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 4.955 ns  (Passed)
+Path Slack       : 1.063 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.449                 14.381  2       
-n107                                                         NET DELAY           6.794                 21.175  2       
-display_de_i1/DO0                                            ENDPOINT            0.000                 21.175  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY         1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY               2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY          0.476                  9.438  1       
+counter2/n914                                                NET DELAY               0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY          0.449                 10.191  1       
+counter2/n1349                                               NET DELAY               2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY          0.449                 12.808  2       
+counter1/n1359                                               NET DELAY               2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY          0.449                 15.425  9       
+counter1/n1073                                               NET DELAY               3.027                 18.452  9       
+counter1/i1_2_lut_adj_1/A->counter1/i1_2_lut_adj_1/Z
+                                          SLICE_R11C22D      C1_TO_F1_DELAY          0.449                 18.901  1       
+counter1/n15_adj_2                                           NET DELAY               3.027                 21.928  1       
+counter2/count_216_add_4_5/C0->counter2/count_216_add_4_5/CO0
+                                          SLICE_R12C22C      C0_TO_COUT0_DELAY       0.343                 22.271  2       
+counter2/n2019                                               NET DELAY               0.000                 22.271  2       
+counter2/count_216_add_4_5/CI1->counter2/count_216_add_4_5/CO1
+                                          SLICE_R12C22C      CIN1_TO_COUT1_DELAY     0.277                 22.548  2       
+counter2/n1618                                               NET DELAY               0.000                 22.548  2       
+counter2/count_216_add_4_7/CI0->counter2/count_216_add_4_7/CO0
+                                          SLICE_R12C22D      CIN0_TO_COUT0_DELAY     0.277                 22.825  2       
+counter2/n2022                                               NET DELAY               0.000                 22.825  2       
+counter2/count_216_add_4_7/CI1->counter2/count_216_add_4_7/CO1
+                                          SLICE_R12C22D      CIN1_TO_COUT1_DELAY     0.277                 23.102  2       
+counter2/n1620                                               NET DELAY               0.555                 23.657  2       
+counter2/count_216_add_4_9/CI0->counter2/count_216_add_4_9/CO0
+                                          SLICE_R12C23A      CIN0_TO_COUT0_DELAY     0.277                 23.934  2       
+counter2/n2025                                               NET DELAY               0.661                 24.595  2       
+counter2/count_216_add_4_9/D1->counter2/count_216_add_4_9/S1
+                                          SLICE_R12C23A      D1_TO_F1_DELAY          0.476                 25.071  1       
+counter2/n41[8]                                              NET DELAY               0.000                 25.071  1       
+counter2/count_216__i8/D                                     ENDPOINT                0.000                 25.071  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-display_de_i1/OUTCLK                                         CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.202)                 26.130  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          26.130  
-Arrival Time                                                                                        -(21.174)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    4.955  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter2/count_216__i7/CK   counter2/count_216__i8/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(25.070)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        1.063  
 
 
 
 
 ++++ Path 2 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : {display_rgb565__i5/SR   display_rgb565__i4/SR}  (SLICE_R9C3C)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i7/D  (SLICE_R12C23A)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.9% (route), 24.1% (logic)
+Logic Level      : 11
+Delay Ratio      : 72.5% (route), 27.5% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.848 ns  (Passed)
+Path Slack       : 1.340 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.476                 14.408  2       
-n107                                                         NET DELAY           0.304                 14.712  2       
-i195_2_lut/B->i195_2_lut/Z                SLICE_R8C8B        C1_TO_F1_DELAY      0.449                 15.161  8       
-n434                                                         NET DELAY           3.794                 18.955  8       
-{display_rgb565__i5/SR   display_rgb565__i4/SR}
-                                                             ENDPOINT            0.000                 18.955  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY         1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY               2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY          0.476                  9.438  1       
+counter2/n914                                                NET DELAY               0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY          0.449                 10.191  1       
+counter2/n1349                                               NET DELAY               2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY          0.449                 12.808  2       
+counter1/n1359                                               NET DELAY               2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY          0.449                 15.425  9       
+counter1/n1073                                               NET DELAY               3.027                 18.452  9       
+counter1/i1_2_lut_adj_1/A->counter1/i1_2_lut_adj_1/Z
+                                          SLICE_R11C22D      C1_TO_F1_DELAY          0.449                 18.901  1       
+counter1/n15_adj_2                                           NET DELAY               3.027                 21.928  1       
+counter2/count_216_add_4_5/C0->counter2/count_216_add_4_5/CO0
+                                          SLICE_R12C22C      C0_TO_COUT0_DELAY       0.343                 22.271  2       
+counter2/n2019                                               NET DELAY               0.000                 22.271  2       
+counter2/count_216_add_4_5/CI1->counter2/count_216_add_4_5/CO1
+                                          SLICE_R12C22C      CIN1_TO_COUT1_DELAY     0.277                 22.548  2       
+counter2/n1618                                               NET DELAY               0.000                 22.548  2       
+counter2/count_216_add_4_7/CI0->counter2/count_216_add_4_7/CO0
+                                          SLICE_R12C22D      CIN0_TO_COUT0_DELAY     0.277                 22.825  2       
+counter2/n2022                                               NET DELAY               0.000                 22.825  2       
+counter2/count_216_add_4_7/CI1->counter2/count_216_add_4_7/CO1
+                                          SLICE_R12C22D      CIN1_TO_COUT1_DELAY     0.277                 23.102  2       
+counter2/n1620                                               NET DELAY               1.216                 24.318  2       
+counter2/count_216_add_4_9/D0->counter2/count_216_add_4_9/S0
+                                          SLICE_R12C23A      D0_TO_F0_DELAY          0.476                 24.794  1       
+counter2/n41[7]                                              NET DELAY               0.000                 24.794  1       
+counter2/count_216__i7/D                                     ENDPOINT                0.000                 24.794  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{display_rgb565__i5/CK   display_rgb565__i4/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.954)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.848  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter2/count_216__i7/CK   counter2/count_216__i8/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(24.793)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        1.340  
 
 
 
 
 ++++ Path 3 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : {display_rgb565__i11/SR   display_rgb565__i10/SR}  (SLICE_R9C3B)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i6/D  (SLICE_R12C22D)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.9% (route), 24.1% (logic)
+Logic Level      : 10
+Delay Ratio      : 72.7% (route), 27.3% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.848 ns  (Passed)
+Path Slack       : 2.172 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.476                 14.408  2       
-n107                                                         NET DELAY           0.304                 14.712  2       
-i195_2_lut/B->i195_2_lut/Z                SLICE_R8C8B        C1_TO_F1_DELAY      0.449                 15.161  8       
-n434                                                         NET DELAY           3.794                 18.955  8       
-{display_rgb565__i11/SR   display_rgb565__i10/SR}
-                                                             ENDPOINT            0.000                 18.955  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY         1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY               2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY          0.476                  9.438  1       
+counter2/n914                                                NET DELAY               0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY          0.449                 10.191  1       
+counter2/n1349                                               NET DELAY               2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY          0.449                 12.808  2       
+counter1/n1359                                               NET DELAY               2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY          0.449                 15.425  9       
+counter1/n1073                                               NET DELAY               3.027                 18.452  9       
+counter1/i1_2_lut_adj_1/A->counter1/i1_2_lut_adj_1/Z
+                                          SLICE_R11C22D      C1_TO_F1_DELAY          0.449                 18.901  1       
+counter1/n15_adj_2                                           NET DELAY               3.027                 21.928  1       
+counter2/count_216_add_4_5/C0->counter2/count_216_add_4_5/CO0
+                                          SLICE_R12C22C      C0_TO_COUT0_DELAY       0.343                 22.271  2       
+counter2/n2019                                               NET DELAY               0.000                 22.271  2       
+counter2/count_216_add_4_5/CI1->counter2/count_216_add_4_5/CO1
+                                          SLICE_R12C22C      CIN1_TO_COUT1_DELAY     0.277                 22.548  2       
+counter2/n1618                                               NET DELAY               0.000                 22.548  2       
+counter2/count_216_add_4_7/CI0->counter2/count_216_add_4_7/CO0
+                                          SLICE_R12C22D      CIN0_TO_COUT0_DELAY     0.277                 22.825  2       
+counter2/n2022                                               NET DELAY               0.661                 23.486  2       
+counter2/count_216_add_4_7/D1->counter2/count_216_add_4_7/S1
+                                          SLICE_R12C22D      D1_TO_F1_DELAY          0.476                 23.962  1       
+counter2/n41[6]                                              NET DELAY               0.000                 23.962  1       
+counter2/count_216__i6/D                                     ENDPOINT                0.000                 23.962  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{display_rgb565__i11/CK   display_rgb565__i10/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.954)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.848  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(23.961)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        2.172  
 
 
 
 
 ++++ Path 4 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : {display_rgb565__i13/SR   display_rgb565__i12/SR}  (SLICE_R8C3A)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i5/D  (SLICE_R12C22D)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.9% (route), 24.1% (logic)
+Logic Level      : 9
+Delay Ratio      : 73.8% (route), 26.2% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.848 ns  (Passed)
+Path Slack       : 2.449 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.476                 14.408  2       
-n107                                                         NET DELAY           0.304                 14.712  2       
-i195_2_lut/B->i195_2_lut/Z                SLICE_R8C8B        C1_TO_F1_DELAY      0.449                 15.161  8       
-n434                                                         NET DELAY           3.794                 18.955  8       
-{display_rgb565__i13/SR   display_rgb565__i12/SR}
-                                                             ENDPOINT            0.000                 18.955  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY         1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY               2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY          0.476                  9.438  1       
+counter2/n914                                                NET DELAY               0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY          0.449                 10.191  1       
+counter2/n1349                                               NET DELAY               2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY          0.449                 12.808  2       
+counter1/n1359                                               NET DELAY               2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY          0.449                 15.425  9       
+counter1/n1073                                               NET DELAY               3.027                 18.452  9       
+counter1/i1_2_lut_adj_1/A->counter1/i1_2_lut_adj_1/Z
+                                          SLICE_R11C22D      C1_TO_F1_DELAY          0.449                 18.901  1       
+counter1/n15_adj_2                                           NET DELAY               3.027                 21.928  1       
+counter2/count_216_add_4_5/C0->counter2/count_216_add_4_5/CO0
+                                          SLICE_R12C22C      C0_TO_COUT0_DELAY       0.343                 22.271  2       
+counter2/n2019                                               NET DELAY               0.000                 22.271  2       
+counter2/count_216_add_4_5/CI1->counter2/count_216_add_4_5/CO1
+                                          SLICE_R12C22C      CIN1_TO_COUT1_DELAY     0.277                 22.548  2       
+counter2/n1618                                               NET DELAY               0.661                 23.209  2       
+counter2/count_216_add_4_7/D0->counter2/count_216_add_4_7/S0
+                                          SLICE_R12C22D      D0_TO_F0_DELAY          0.476                 23.685  1       
+counter2/n41[5]                                              NET DELAY               0.000                 23.685  1       
+counter2/count_216__i5/D                                     ENDPOINT                0.000                 23.685  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{display_rgb565__i13/CK   display_rgb565__i12/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.954)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.848  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(23.684)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        2.449  
 
 
 
 
 ++++ Path 5 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : {display_rgb565__i1/SR   display_rgb565__i0/SR}  (SLICE_R9C4C)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i4/D  (SLICE_R12C22C)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.9% (route), 24.1% (logic)
+Logic Level      : 8
+Delay Ratio      : 75.0% (route), 25.0% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.875 ns  (Passed)
+Path Slack       : 2.726 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY         0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY             5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN             0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.476                 14.408  2       
-n107                                                         NET DELAY           0.304                 14.712  2       
-i195_2_lut/B->i195_2_lut/Z                SLICE_R8C8B        C1_TO_F1_DELAY      0.449                 15.161  8       
-n434                                                         NET DELAY           3.767                 18.928  8       
-{display_rgb565__i1/SR   display_rgb565__i0/SR}
-                                                             ENDPOINT            0.000                 18.928  1       
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY       1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY             2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY        0.476                  9.438  1       
+counter2/n914                                                NET DELAY             0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY        0.449                 10.191  1       
+counter2/n1349                                               NET DELAY             2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY        0.449                 12.808  2       
+counter1/n1359                                               NET DELAY             2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY        0.449                 15.425  9       
+counter1/n1073                                               NET DELAY             3.027                 18.452  9       
+counter1/i1_2_lut_adj_1/A->counter1/i1_2_lut_adj_1/Z
+                                          SLICE_R11C22D      C1_TO_F1_DELAY        0.449                 18.901  1       
+counter1/n15_adj_2                                           NET DELAY             3.027                 21.928  1       
+counter2/count_216_add_4_5/C0->counter2/count_216_add_4_5/CO0
+                                          SLICE_R12C22C      C0_TO_COUT0_DELAY     0.343                 22.271  2       
+counter2/n2019                                               NET DELAY             0.661                 22.932  2       
+counter2/count_216_add_4_5/D1->counter2/count_216_add_4_5/S1
+                                          SLICE_R12C22C      D1_TO_F1_DELAY        0.476                 23.408  1       
+counter2/n41[4]                                              NET DELAY             0.000                 23.408  1       
+counter2/count_216__i4/D                                     ENDPOINT              0.000                 23.408  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{display_rgb565__i1/CK   display_rgb565__i0/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.927)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.875  
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+                                                             CONSTRAINT            0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY         0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY             5.499                 26.332  49      
+{counter2/count_216__i3/CK   counter2/count_216__i4/CK}
+                                                             CLOCK PIN             0.000                 26.332  1       
+                                                             Uncertainty        -(0.000)                 26.332  
+                                                             Setup time         -(0.198)                 26.134  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+Required Time                                                                                            26.134  
+Arrival Time                                                                                          -(23.407)  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                      2.726  
 
 
 
 
 ++++ Path 6 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter2/count_178__i4/Q  (SLICE_R6C8C)
-Path End         : {display_rgb565__i3/SR   display_rgb565__i2/SR}  (SLICE_R9C4D)
+Path Begin       : counter1/count_215__i7/Q  (SLICE_R10C19A)
+Path End         : counter1/count_215__i8/D  (SLICE_R10C19A)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.9% (route), 24.1% (logic)
+Logic Level      : 13
+Delay Ratio      : 68.7% (route), 31.3% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.875 ns  (Passed)
+Path Slack       : 3.060 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter1/count_215__i7/CK   counter1/count_215__i8/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter2/count_178__i4/CK->counter2/count_178__i4/Q
-                                          SLICE_R6C8C        CLK_TO_Q1_DELAY     1.388                  6.887  3       
-counter2/vpos_count[4]                                       NET DELAY           3.331                 10.218  3       
-i2_2_lut/B->i2_2_lut/Z                    SLICE_R8C9A        A0_TO_F0_DELAY      0.476                 10.694  1       
-n7_adj_82                                                    NET DELAY           0.304                 10.998  1       
-i4_4_lut/A->i4_4_lut/Z                    SLICE_R8C9A        C1_TO_F1_DELAY      0.449                 11.447  2       
-n609                                                         NET DELAY           2.485                 13.932  2       
-i3_4_lut_adj_3/A->i3_4_lut_adj_3/Z        SLICE_R8C8B        B0_TO_F0_DELAY      0.476                 14.408  2       
-n107                                                         NET DELAY           0.304                 14.712  2       
-i195_2_lut/B->i195_2_lut/Z                SLICE_R8C8B        C1_TO_F1_DELAY      0.449                 15.161  8       
-n434                                                         NET DELAY           3.767                 18.928  8       
-{display_rgb565__i3/SR   display_rgb565__i2/SR}
-                                                             ENDPOINT            0.000                 18.928  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter1/count_215__i7/CK->counter1/count_215__i7/Q
+                                          SLICE_R10C19A      CLK_TO_Q0_DELAY         1.388                  6.887  6       
+counter1/hpos_count[7]                                       NET DELAY               2.075                  8.962  6       
+counter1/i1_2_lut_3_lut/A->counter1/i1_2_lut_3_lut/Z
+                                          SLICE_R10C19D      B0_TO_F0_DELAY          0.449                  9.411  2       
+counter1/n827                                                NET DELAY               2.551                 11.962  2       
+counter1/i906_4_lut/C->counter1/i906_4_lut/Z
+                                          SLICE_R11C18A      A1_TO_F1_DELAY          0.449                 12.411  10      
+counter1/n1347                                               NET DELAY               3.146                 15.557  10      
+i6_2_lut_3_lut/D->i6_2_lut_3_lut/Z        SLICE_R11C19B      A0_TO_F0_DELAY          0.449                 16.006  1       
+counter1/n4                                                  NET DELAY               3.080                 19.086  1       
+counter1/count_215_add_4_1/B1->counter1/count_215_add_4_1/CO1
+                                          SLICE_R10C18A      B1_TO_COUT1_DELAY       0.357                 19.443  2       
+counter1/n1604                                               NET DELAY               0.000                 19.443  2       
+counter1/count_215_add_4_3/CI0->counter1/count_215_add_4_3/CO0
+                                          SLICE_R10C18B      CIN0_TO_COUT0_DELAY     0.277                 19.720  2       
+counter1/n2028                                               NET DELAY               0.000                 19.720  2       
+counter1/count_215_add_4_3/CI1->counter1/count_215_add_4_3/CO1
+                                          SLICE_R10C18B      CIN1_TO_COUT1_DELAY     0.277                 19.997  2       
+counter1/n1606                                               NET DELAY               0.000                 19.997  2       
+counter1/count_215_add_4_5/CI0->counter1/count_215_add_4_5/CO0
+                                          SLICE_R10C18C      CIN0_TO_COUT0_DELAY     0.277                 20.274  2       
+counter1/n2031                                               NET DELAY               0.000                 20.274  2       
+counter1/count_215_add_4_5/CI1->counter1/count_215_add_4_5/CO1
+                                          SLICE_R10C18C      CIN1_TO_COUT1_DELAY     0.277                 20.551  2       
+counter1/n1608                                               NET DELAY               0.000                 20.551  2       
+counter1/count_215_add_4_7/CI0->counter1/count_215_add_4_7/CO0
+                                          SLICE_R10C18D      CIN0_TO_COUT0_DELAY     0.277                 20.828  2       
+counter1/n2034                                               NET DELAY               0.000                 20.828  2       
+counter1/count_215_add_4_7/CI1->counter1/count_215_add_4_7/CO1
+                                          SLICE_R10C18D      CIN1_TO_COUT1_DELAY     0.277                 21.105  2       
+counter1/n1610                                               NET DELAY               0.555                 21.660  2       
+counter1/count_215_add_4_9/CI0->counter1/count_215_add_4_9/CO0
+                                          SLICE_R10C19A      CIN0_TO_COUT0_DELAY     0.277                 21.937  2       
+counter1/n2037                                               NET DELAY               0.661                 22.598  2       
+counter1/count_215_add_4_9/D1->counter1/count_215_add_4_9/S1
+                                          SLICE_R10C19A      D1_TO_F1_DELAY          0.476                 23.074  1       
+counter1/n41[8]                                              NET DELAY               0.000                 23.074  1       
+counter1/count_215__i8/D                                     ENDPOINT                0.000                 23.074  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{display_rgb565__i3/CK   display_rgb565__i2/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.927)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.875  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter1/count_215__i7/CK   counter1/count_215__i8/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(23.073)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        3.060  
 
 
 
 
 ++++ Path 7 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter1/count_176__i1/Q  (SLICE_R6C6B)
-Path End         : display_hsync_i2/DO0  (IOLOGIC_IOL_R9A)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i3/D  (SLICE_R12C22C)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 3
-Delay Ratio      : 83.4% (route), 16.6% (logic)
+Logic Level      : 9
+Delay Ratio      : 72.6% (route), 27.4% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 6.885 ns  (Passed)
+Path Slack       : 3.308 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter1/count_176__i1/CK   counter1/count_176__i2/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter1/count_176__i1/CK->counter1/count_176__i1/Q
-                                          SLICE_R6C6B        CLK_TO_Q0_DELAY     1.388                  6.887  4       
-odd_line/hpos_count[1]                                       NET DELAY           2.617                  9.504  4       
-counter1/i1_2_lut/A->counter1/i1_2_lut/Z  SLICE_R8C6A        C0_TO_F0_DELAY      0.449                  9.953  3       
-counter1/n1413                                               NET DELAY           2.168                 12.121  3       
-i3_4_lut/A->i3_4_lut/Z                    SLICE_R8C6D        D1_TO_F1_DELAY      0.449                 12.570  1       
-n1615                                                        NET DELAY           6.675                 19.245  1       
-display_hsync_i2/DO0                                         ENDPOINT            0.000                 19.245  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY         1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY               2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY          0.476                  9.438  1       
+counter2/n914                                                NET DELAY               0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY          0.449                 10.191  1       
+counter2/n1349                                               NET DELAY               2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY          0.449                 12.808  2       
+counter1/n1359                                               NET DELAY               2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY          0.449                 15.425  9       
+counter1/n1073                                               NET DELAY               2.763                 18.188  9       
+counter1/i1_2_lut_adj_6/A->counter1/i1_2_lut_adj_6/Z
+                                          SLICE_R12C23D      D1_TO_F1_DELAY          0.449                 18.637  1       
+counter1/n17_adj_10                                          NET DELAY               2.432                 21.069  1       
+counter2/count_216_add_4_3/C0->counter2/count_216_add_4_3/CO0
+                                          SLICE_R12C22B      C0_TO_COUT0_DELAY       0.343                 21.412  2       
+counter2/n2016                                               NET DELAY               0.000                 21.412  2       
+counter2/count_216_add_4_3/CI1->counter2/count_216_add_4_3/CO1
+                                          SLICE_R12C22B      CIN1_TO_COUT1_DELAY     0.277                 21.689  2       
+counter2/n1616                                               NET DELAY               0.661                 22.350  2       
+counter2/count_216_add_4_5/D0->counter2/count_216_add_4_5/S0
+                                          SLICE_R12C22C      D0_TO_F0_DELAY          0.476                 22.826  1       
+counter2/n41[3]                                              NET DELAY               0.000                 22.826  1       
+counter2/count_216__i3/D                                     ENDPOINT                0.000                 22.826  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-display_hsync_i2/OUTCLK                                      CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.202)                 26.130  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          26.130  
-Arrival Time                                                                                        -(19.244)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    6.885  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter2/count_216__i3/CK   counter2/count_216__i4/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(22.825)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        3.308  
 
 
 
 
 ++++ Path 8 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter0/count_174__i3/Q  (SLICE_R10C10C)
-Path End         : {counter2/count_178__i7/SR   counter2/count_178__i8/SR}  (SLICE_R6C9A)
+Path Begin       : counter1/count_215__i7/Q  (SLICE_R10C19A)
+Path End         : counter1/count_215__i7/D  (SLICE_R10C19A)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.2% (route), 24.8% (logic)
+Logic Level      : 12
+Delay Ratio      : 69.8% (route), 30.2% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 7.231 ns  (Passed)
+Path Slack       : 3.337 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter0/count_174__i3/CK   counter0/count_174__i2/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter1/count_215__i7/CK   counter1/count_215__i8/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter0/count_174__i3/CK->counter0/count_174__i3/Q
-                                          SLICE_R10C10C      CLK_TO_Q0_DELAY     1.388                  6.887  6       
-counter0/decimated_clk[3]                                    NET DELAY           3.133                 10.020  6       
-i676_2_lut/B->i676_2_lut/Z                SLICE_R8C9C        C0_TO_F0_DELAY      0.449                 10.469  1       
-n916                                                         NET DELAY           2.763                 13.232  1       
-i2_4_lut_adj_4/B->i2_4_lut_adj_4/Z        SLICE_R8C7A        D1_TO_F1_DELAY      0.476                 13.708  1       
-n7_adj_81                                                    NET DELAY           0.304                 14.012  1       
-i1242_4_lut/A->i1242_4_lut/Z              SLICE_R8C7B        C0_TO_F0_DELAY      0.476                 14.488  6       
-counter2/n697                                                NET DELAY           0.304                 14.792  6       
-counter2/i1238_4_lut/A->counter2/i1238_4_lut/Z
-                                          SLICE_R8C7B        C1_TO_F1_DELAY      0.449                 15.241  5       
-counter2/n715                                                NET DELAY           3.331                 18.572  5       
-{counter2/count_178__i7/SR   counter2/count_178__i8/SR}
-                                                             ENDPOINT            0.000                 18.572  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter1/count_215__i7/CK->counter1/count_215__i7/Q
+                                          SLICE_R10C19A      CLK_TO_Q0_DELAY         1.388                  6.887  6       
+counter1/hpos_count[7]                                       NET DELAY               2.075                  8.962  6       
+counter1/i1_2_lut_3_lut/A->counter1/i1_2_lut_3_lut/Z
+                                          SLICE_R10C19D      B0_TO_F0_DELAY          0.449                  9.411  2       
+counter1/n827                                                NET DELAY               2.551                 11.962  2       
+counter1/i906_4_lut/C->counter1/i906_4_lut/Z
+                                          SLICE_R11C18A      A1_TO_F1_DELAY          0.449                 12.411  10      
+counter1/n1347                                               NET DELAY               3.146                 15.557  10      
+i6_2_lut_3_lut/D->i6_2_lut_3_lut/Z        SLICE_R11C19B      A0_TO_F0_DELAY          0.449                 16.006  1       
+counter1/n4                                                  NET DELAY               3.080                 19.086  1       
+counter1/count_215_add_4_1/B1->counter1/count_215_add_4_1/CO1
+                                          SLICE_R10C18A      B1_TO_COUT1_DELAY       0.357                 19.443  2       
+counter1/n1604                                               NET DELAY               0.000                 19.443  2       
+counter1/count_215_add_4_3/CI0->counter1/count_215_add_4_3/CO0
+                                          SLICE_R10C18B      CIN0_TO_COUT0_DELAY     0.277                 19.720  2       
+counter1/n2028                                               NET DELAY               0.000                 19.720  2       
+counter1/count_215_add_4_3/CI1->counter1/count_215_add_4_3/CO1
+                                          SLICE_R10C18B      CIN1_TO_COUT1_DELAY     0.277                 19.997  2       
+counter1/n1606                                               NET DELAY               0.000                 19.997  2       
+counter1/count_215_add_4_5/CI0->counter1/count_215_add_4_5/CO0
+                                          SLICE_R10C18C      CIN0_TO_COUT0_DELAY     0.277                 20.274  2       
+counter1/n2031                                               NET DELAY               0.000                 20.274  2       
+counter1/count_215_add_4_5/CI1->counter1/count_215_add_4_5/CO1
+                                          SLICE_R10C18C      CIN1_TO_COUT1_DELAY     0.277                 20.551  2       
+counter1/n1608                                               NET DELAY               0.000                 20.551  2       
+counter1/count_215_add_4_7/CI0->counter1/count_215_add_4_7/CO0
+                                          SLICE_R10C18D      CIN0_TO_COUT0_DELAY     0.277                 20.828  2       
+counter1/n2034                                               NET DELAY               0.000                 20.828  2       
+counter1/count_215_add_4_7/CI1->counter1/count_215_add_4_7/CO1
+                                          SLICE_R10C18D      CIN1_TO_COUT1_DELAY     0.277                 21.105  2       
+counter1/n1610                                               NET DELAY               1.216                 22.321  2       
+counter1/count_215_add_4_9/D0->counter1/count_215_add_4_9/S0
+                                          SLICE_R10C19A      D0_TO_F0_DELAY          0.476                 22.797  1       
+counter1/n41[7]                                              NET DELAY               0.000                 22.797  1       
+counter1/count_215__i7/D                                     ENDPOINT                0.000                 22.797  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{counter2/count_178__i7/CK   counter2/count_178__i8/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.571)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    7.231  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter1/count_215__i7/CK   counter1/count_215__i8/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(22.796)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        3.337  
 
 
 
 
 ++++ Path 9 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter0/count_174__i3/Q  (SLICE_R10C10C)
-Path End         : {counter2/count_178__i1/SR   counter2/count_178__i2/SR}  (SLICE_R6C8B)
+Path Begin       : counter2/count_216__i5/Q  (SLICE_R12C22D)
+Path End         : counter2/count_216__i2/D  (SLICE_R12C22B)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.1% (route), 24.9% (logic)
+Logic Level      : 8
+Delay Ratio      : 73.7% (route), 26.3% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 7.310 ns  (Passed)
+Path Slack       : 3.585 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter0/count_174__i3/CK   counter0/count_174__i2/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY         0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY             5.499                  5.499  49      
+{counter2/count_216__i5/CK   counter2/count_216__i6/CK}
+                                                             CLOCK PIN             0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter0/count_174__i3/CK->counter0/count_174__i3/Q
-                                          SLICE_R10C10C      CLK_TO_Q0_DELAY     1.388                  6.887  6       
-counter0/decimated_clk[3]                                    NET DELAY           3.133                 10.020  6       
-i676_2_lut/B->i676_2_lut/Z                SLICE_R8C9C        C0_TO_F0_DELAY      0.449                 10.469  1       
-n916                                                         NET DELAY           2.763                 13.232  1       
-i2_4_lut_adj_4/B->i2_4_lut_adj_4/Z        SLICE_R8C7A        D1_TO_F1_DELAY      0.476                 13.708  1       
-n7_adj_81                                                    NET DELAY           0.304                 14.012  1       
-i1242_4_lut/A->i1242_4_lut/Z              SLICE_R8C7B        C0_TO_F0_DELAY      0.476                 14.488  6       
-counter2/n697                                                NET DELAY           0.304                 14.792  6       
-counter2/i1238_4_lut/A->counter2/i1238_4_lut/Z
-                                          SLICE_R8C7B        C1_TO_F1_DELAY      0.449                 15.241  5       
-counter2/n715                                                NET DELAY           3.252                 18.493  5       
-{counter2/count_178__i1/SR   counter2/count_178__i2/SR}
-                                                             ENDPOINT            0.000                 18.493  1       
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+counter2/count_216__i5/CK->counter2/count_216__i5/Q
+                                          SLICE_R12C22D      CLK_TO_Q0_DELAY       1.388                  6.887  4       
+counter1/vpos_count[5]                                       NET DELAY             2.075                  8.962  4       
+counter2/i2_3_lut/A->counter2/i2_3_lut/Z  SLICE_R12C21A      B0_TO_F0_DELAY        0.476                  9.438  1       
+counter2/n914                                                NET DELAY             0.304                  9.742  1       
+counter2/i908_4_lut/B->counter2/i908_4_lut/Z
+                                          SLICE_R12C21A      C1_TO_F1_DELAY        0.449                 10.191  1       
+counter2/n1349                                               NET DELAY             2.168                 12.359  1       
+counter2/i918_4_lut/A->counter2/i918_4_lut/Z
+                                          SLICE_R12C21B      D1_TO_F1_DELAY        0.449                 12.808  2       
+counter1/n1359                                               NET DELAY             2.168                 14.976  2       
+counter2/i1_4_lut/C->counter2/i1_4_lut/Z  SLICE_R12C20C      D0_TO_F0_DELAY        0.449                 15.425  9       
+counter1/n1073                                               NET DELAY             2.763                 18.188  9       
+counter1/i1_2_lut_adj_6/A->counter1/i1_2_lut_adj_6/Z
+                                          SLICE_R12C23D      D1_TO_F1_DELAY        0.449                 18.637  1       
+counter1/n17_adj_10                                          NET DELAY             2.432                 21.069  1       
+counter2/count_216_add_4_3/C0->counter2/count_216_add_4_3/CO0
+                                          SLICE_R12C22B      C0_TO_COUT0_DELAY     0.343                 21.412  2       
+counter2/n2016                                               NET DELAY             0.661                 22.073  2       
+counter2/count_216_add_4_3/D1->counter2/count_216_add_4_3/S1
+                                          SLICE_R12C22B      D1_TO_F1_DELAY        0.476                 22.549  1       
+counter2/n41[2]                                              NET DELAY             0.000                 22.549  1       
+counter2/count_216__i2/D                                     ENDPOINT              0.000                 22.549  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{counter2/count_178__i1/CK   counter2/count_178__i2/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.492)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    7.310  
+Name                                      Cell/Site Name     Delay Name         Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+                                                             CONSTRAINT            0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY         0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY             5.499                 26.332  49      
+{counter2/count_216__i1/CK   counter2/count_216__i2/CK}
+                                                             CLOCK PIN             0.000                 26.332  1       
+                                                             Uncertainty        -(0.000)                 26.332  
+                                                             Setup time         -(0.198)                 26.134  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+Required Time                                                                                            26.134  
+Arrival Time                                                                                          -(22.548)  
+----------------------------------------  -----------------  -----------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                      3.585  
 
 
 
 
 ++++ Path 10 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter0/count_174__i3/Q  (SLICE_R10C10C)
-Path End         : {counter2/count_178__i3/SR   counter2/count_178__i4/SR}  (SLICE_R6C8C)
+Path Begin       : counter1/count_215__i7/Q  (SLICE_R10C19A)
+Path End         : counter1/count_215__i6/D  (SLICE_R10C18D)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
-Logic Level      : 5
-Delay Ratio      : 75.1% (route), 24.9% (logic)
+Logic Level      : 11
+Delay Ratio      : 69.9% (route), 30.1% (logic)
 Clock Skew       : 0.000 ns 
 Setup Constraint : 20.833 ns 
-Path Slack       : 7.310 ns  (Passed)
+Path Slack       : 4.169 ns  (Passed)
 
 
 Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                  0.000  49      
-odd_line/int_osc                                             NET DELAY           5.499                  5.499  49      
-{counter0/count_174__i3/CK   counter0/count_174__i2/CK}
-                                                             CLOCK PIN           0.000                  5.499  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                  0.000  49      
+counter1/int_osc                                             NET DELAY               5.499                  5.499  49      
+{counter1/count_215__i7/CK   counter1/count_215__i8/CK}
+                                                             CLOCK PIN               0.000                  5.499  1       
 
 
 Data Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-counter0/count_174__i3/CK->counter0/count_174__i3/Q
-                                          SLICE_R10C10C      CLK_TO_Q0_DELAY     1.388                  6.887  6       
-counter0/decimated_clk[3]                                    NET DELAY           3.133                 10.020  6       
-i676_2_lut/B->i676_2_lut/Z                SLICE_R8C9C        C0_TO_F0_DELAY      0.449                 10.469  1       
-n916                                                         NET DELAY           2.763                 13.232  1       
-i2_4_lut_adj_4/B->i2_4_lut_adj_4/Z        SLICE_R8C7A        D1_TO_F1_DELAY      0.476                 13.708  1       
-n7_adj_81                                                    NET DELAY           0.304                 14.012  1       
-i1242_4_lut/A->i1242_4_lut/Z              SLICE_R8C7B        C0_TO_F0_DELAY      0.476                 14.488  6       
-counter2/n697                                                NET DELAY           0.304                 14.792  6       
-counter2/i1238_4_lut/A->counter2/i1238_4_lut/Z
-                                          SLICE_R8C7B        C1_TO_F1_DELAY      0.449                 15.241  5       
-counter2/n715                                                NET DELAY           3.252                 18.493  5       
-{counter2/count_178__i3/SR   counter2/count_178__i4/SR}
-                                                             ENDPOINT            0.000                 18.493  1       
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+counter1/count_215__i7/CK->counter1/count_215__i7/Q
+                                          SLICE_R10C19A      CLK_TO_Q0_DELAY         1.388                  6.887  6       
+counter1/hpos_count[7]                                       NET DELAY               2.075                  8.962  6       
+counter1/i1_2_lut_3_lut/A->counter1/i1_2_lut_3_lut/Z
+                                          SLICE_R10C19D      B0_TO_F0_DELAY          0.449                  9.411  2       
+counter1/n827                                                NET DELAY               2.551                 11.962  2       
+counter1/i906_4_lut/C->counter1/i906_4_lut/Z
+                                          SLICE_R11C18A      A1_TO_F1_DELAY          0.449                 12.411  10      
+counter1/n1347                                               NET DELAY               3.146                 15.557  10      
+i6_2_lut_3_lut/D->i6_2_lut_3_lut/Z        SLICE_R11C19B      A0_TO_F0_DELAY          0.449                 16.006  1       
+counter1/n4                                                  NET DELAY               3.080                 19.086  1       
+counter1/count_215_add_4_1/B1->counter1/count_215_add_4_1/CO1
+                                          SLICE_R10C18A      B1_TO_COUT1_DELAY       0.357                 19.443  2       
+counter1/n1604                                               NET DELAY               0.000                 19.443  2       
+counter1/count_215_add_4_3/CI0->counter1/count_215_add_4_3/CO0
+                                          SLICE_R10C18B      CIN0_TO_COUT0_DELAY     0.277                 19.720  2       
+counter1/n2028                                               NET DELAY               0.000                 19.720  2       
+counter1/count_215_add_4_3/CI1->counter1/count_215_add_4_3/CO1
+                                          SLICE_R10C18B      CIN1_TO_COUT1_DELAY     0.277                 19.997  2       
+counter1/n1606                                               NET DELAY               0.000                 19.997  2       
+counter1/count_215_add_4_5/CI0->counter1/count_215_add_4_5/CO0
+                                          SLICE_R10C18C      CIN0_TO_COUT0_DELAY     0.277                 20.274  2       
+counter1/n2031                                               NET DELAY               0.000                 20.274  2       
+counter1/count_215_add_4_5/CI1->counter1/count_215_add_4_5/CO1
+                                          SLICE_R10C18C      CIN1_TO_COUT1_DELAY     0.277                 20.551  2       
+counter1/n1608                                               NET DELAY               0.000                 20.551  2       
+counter1/count_215_add_4_7/CI0->counter1/count_215_add_4_7/CO0
+                                          SLICE_R10C18D      CIN0_TO_COUT0_DELAY     0.277                 20.828  2       
+counter1/n2034                                               NET DELAY               0.661                 21.489  2       
+counter1/count_215_add_4_7/D1->counter1/count_215_add_4_7/S1
+                                          SLICE_R10C18D      D1_TO_F1_DELAY          0.476                 21.965  1       
+counter1/n41[6]                                              NET DELAY               0.000                 21.965  1       
+counter1/count_215__i6/D                                     ENDPOINT                0.000                 21.965  1       
 
 
 Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr      Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-                                                             CONSTRAINT          0.000                 20.833  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY       0.000                 20.833  49      
-odd_line/int_osc                                             NET DELAY           5.499                 26.332  49      
-{counter2/count_178__i3/CK   counter2/count_178__i4/CK}
-                                                             CLOCK PIN           0.000                 26.332  1       
-                                                             Uncertainty      -(0.000)                 26.332  
-                                                             Setup time       -(0.529)                 25.803  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Required Time                                                                                          25.803  
-Arrival Time                                                                                        -(18.492)  
-----------------------------------------  -----------------  ---------------  --------  ---------------------  ------  
-Path Slack  (Passed)                                                                                    7.310  
+Name                                      Cell/Site Name     Delay Name           Incr      Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+                                                             CONSTRAINT              0.000                 20.833  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY           0.000                 20.833  49      
+counter1/int_osc                                             NET DELAY               5.499                 26.332  49      
+{counter1/count_215__i5/CK   counter1/count_215__i6/CK}
+                                                             CLOCK PIN               0.000                 26.332  1       
+                                                             Uncertainty          -(0.000)                 26.332  
+                                                             Setup time           -(0.198)                 26.134  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Required Time                                                                                              26.134  
+Arrival Time                                                                                            -(21.964)  
+----------------------------------------  -----------------  -------------------  --------  ---------------------  ------  
+Path Slack  (Passed)                                                                                        4.169  
 
 
 
@@ -809,16 +980,16 @@ Path Slack  (Passed)                                                            
 -------------------------------------------------------
           Listing 10 End Points          |    Slack    
 -------------------------------------------------------
-odd_line/hpos_count_0__I_0/RADDR0        |    1.432 ns 
-odd_line/hpos_count_0__I_0/RADDR1        |    1.432 ns 
-odd_line/hpos_count_0__I_0/RADDR2        |    1.432 ns 
-odd_line/hpos_count_0__I_0/RADDR3        |    1.432 ns 
-odd_line/hpos_count_0__I_0/RADDR4        |    1.432 ns 
-odd_line/hpos_count_0__I_0/WADDR0        |    1.454 ns 
-odd_line/hpos_count_0__I_0/WADDR1        |    1.454 ns 
-odd_line/hpos_count_0__I_0/WADDR2        |    1.454 ns 
-odd_line/hpos_count_0__I_0/WADDR4        |    1.454 ns 
-spi_peripheral/pwr_cnt_172__i1/D         |    1.743 ns 
+spi_peripheral/received_data__i7/D       |    1.743 ns 
+display_vsync_i3/D                       |    1.743 ns 
+display_dotclk_i0/D                      |    1.743 ns 
+pwr_on_reset_sreg_i6/D                   |    1.743 ns 
+pwr_on_reset_sreg_i7/D                   |    1.743 ns 
+pwr_on_reset_sreg_i1/D                   |    1.743 ns 
+pwr_on_reset_sreg_i3/D                   |    1.743 ns 
+pwr_on_reset_sreg_i2/D                   |    1.743 ns 
+pwr_on_reset_sreg_i5/D                   |    1.743 ns 
+pwr_on_reset_sreg_i4/D                   |    1.743 ns 
 -------------------------------------------------------
                                          |             
 Hold # of endpoints with negative slack: |           0 
@@ -841,447 +1012,8 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 ++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
-Path Begin       : counter1/count_176__i0/Q  (SLICE_R6C6A)
-Path End         : odd_line/hpos_count_0__I_0/RADDR0  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.432 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-counter1/count_176__i0/CK                                    CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i0/CK->counter1/count_176__i0/Q
-                                          SLICE_R6C6A        CLK_TO_Q1_DELAY  0.779                  3.863  5       
-odd_line/hpos_count[0]                                       NET DELAY        0.712                  4.575  5       
-odd_line/hpos_count_0__I_0/RADDR0                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/RCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.059                  3.143  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.143  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.432  
-
-
-
-
-++++ Path 2 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i1/Q  (SLICE_R6C6B)
-Path End         : odd_line/hpos_count_0__I_0/RADDR1  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.432 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i1/CK   counter1/count_176__i2/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i1/CK->counter1/count_176__i1/Q
-                                          SLICE_R6C6B        CLK_TO_Q0_DELAY  0.779                  3.863  4       
-odd_line/hpos_count[1]                                       NET DELAY        0.712                  4.575  4       
-odd_line/hpos_count_0__I_0/RADDR1                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/RCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.059                  3.143  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.143  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.432  
-
-
-
-
-++++ Path 3 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i2/Q  (SLICE_R6C6B)
-Path End         : odd_line/hpos_count_0__I_0/RADDR2  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.432 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i1/CK   counter1/count_176__i2/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i2/CK->counter1/count_176__i2/Q
-                                          SLICE_R6C6B        CLK_TO_Q1_DELAY  0.779                  3.863  4       
-odd_line/hpos_count[2]                                       NET DELAY        0.712                  4.575  4       
-odd_line/hpos_count_0__I_0/RADDR2                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/RCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.059                  3.143  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.143  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.432  
-
-
-
-
-++++ Path 4 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i3/Q  (SLICE_R6C6C)
-Path End         : odd_line/hpos_count_0__I_0/RADDR3  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.432 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i3/CK   counter1/count_176__i4/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i3/CK->counter1/count_176__i3/Q
-                                          SLICE_R6C6C        CLK_TO_Q0_DELAY  0.779                  3.863  6       
-odd_line/hpos_count[3]                                       NET DELAY        0.712                  4.575  6       
-odd_line/hpos_count_0__I_0/RADDR3                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/RCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.059                  3.143  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.143  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.432  
-
-
-
-
-++++ Path 5 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i4/Q  (SLICE_R6C6C)
-Path End         : odd_line/hpos_count_0__I_0/RADDR4  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.432 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i3/CK   counter1/count_176__i4/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i4/CK->counter1/count_176__i4/Q
-                                          SLICE_R6C6C        CLK_TO_Q1_DELAY  0.779                  3.863  7       
-odd_line/hpos_count[4]                                       NET DELAY        0.712                  4.575  7       
-odd_line/hpos_count_0__I_0/RADDR4                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/RCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.059                  3.143  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.143  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.432  
-
-
-
-
-++++ Path 6 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i0/Q  (SLICE_R6C6A)
-Path End         : odd_line/hpos_count_0__I_0/WADDR0  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.454 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-counter1/count_176__i0/CK                                    CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i0/CK->counter1/count_176__i0/Q
-                                          SLICE_R6C6A        CLK_TO_Q1_DELAY  0.779                  3.863  5       
-odd_line/hpos_count[0]                                       NET DELAY        0.712                  4.575  5       
-odd_line/hpos_count_0__I_0/WADDR0                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/WCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.037                  3.121  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.121  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.454  
-
-
-
-
-++++ Path 7 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i1/Q  (SLICE_R6C6B)
-Path End         : odd_line/hpos_count_0__I_0/WADDR1  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.454 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i1/CK   counter1/count_176__i2/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i1/CK->counter1/count_176__i1/Q
-                                          SLICE_R6C6B        CLK_TO_Q0_DELAY  0.779                  3.863  4       
-odd_line/hpos_count[1]                                       NET DELAY        0.712                  4.575  4       
-odd_line/hpos_count_0__I_0/WADDR1                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/WCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.037                  3.121  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.121  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.454  
-
-
-
-
-++++ Path 8 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i2/Q  (SLICE_R6C6B)
-Path End         : odd_line/hpos_count_0__I_0/WADDR2  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.454 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i1/CK   counter1/count_176__i2/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i2/CK->counter1/count_176__i2/Q
-                                          SLICE_R6C6B        CLK_TO_Q1_DELAY  0.779                  3.863  4       
-odd_line/hpos_count[2]                                       NET DELAY        0.712                  4.575  4       
-odd_line/hpos_count_0__I_0/WADDR2                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/WCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.037                  3.121  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.121  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.454  
-
-
-
-
-++++ Path 9 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : counter1/count_176__i4/Q  (SLICE_R6C6C)
-Path End         : odd_line/hpos_count_0__I_0/WADDR4  (EBR_EBR_R7C6)
-Source Clock     : int_osc (R)
-Destination Clock: int_osc (R)
-Logic Level      : 1
-Delay Ratio      : 47.8% (route), 52.2% (logic)
-Clock Skew       : 0.000 ns 
-Hold Constraint  : 0.000 ns 
-Path Slack       : 1.454 ns  (Passed)
-
-
-Source Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{counter1/count_176__i3/CK   counter1/count_176__i4/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
-
-
-Data Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-counter1/count_176__i4/CK->counter1/count_176__i4/Q
-                                          SLICE_R6C6C        CLK_TO_Q1_DELAY  0.779                  3.863  7       
-odd_line/hpos_count[4]                                       NET DELAY        0.712                  4.575  7       
-odd_line/hpos_count_0__I_0/WADDR4                            ENDPOINT         0.000                  4.575  1       
-
-
-Destination Clock Path
-Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-                                                             CONSTRAINT       0.000                  0.000  1       
-hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-odd_line/hpos_count_0__I_0/WCLK                              CLOCK PIN        0.000                  3.084  1       
-                                                             Uncertainty      0.000                  3.084  
-                                                             Hold time        0.037                  3.121  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Required Time                                                                                       -3.121  
-Arrival Time                                                                                         4.575  
-----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-Path Slack  (Passed)                                                                                 1.454  
-
-
-
-
-++++ Path 10 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-
-Path Begin       : spi_peripheral/pwr_cnt_172__i1/Q  (SLICE_R17C22D)
-Path End         : spi_peripheral/pwr_cnt_172__i1/D  (SLICE_R17C22D)
+Path Begin       : spi_peripheral/receive_sr__i7/Q  (SLICE_R15C18B)
+Path End         : spi_peripheral/received_data__i7/D  (SLICE_R15C19A)
 Source Clock     : int_osc (R)
 Destination Clock: int_osc (R)
 Logic Level      : 2
@@ -1295,21 +1027,21 @@ Source Clock Path
 Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
 ----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
 hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{spi_peripheral/pwr_cnt_172__i0/CK   spi_peripheral/pwr_cnt_172__i1/CK}
-                                                             CLOCK PIN        0.000                  3.084  1       
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+spi_peripheral/receive_sr__i7/CK                             CLOCK PIN        0.000                  3.084  1       
 
 
 Data Path
 Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
 ----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
-spi_peripheral/pwr_cnt_172__i1/CK->spi_peripheral/pwr_cnt_172__i1/Q
-                                          SLICE_R17C22D      CLK_TO_Q1_DELAY  0.779                  3.863  5       
-spi_peripheral/pwr_cnt[1]                                    NET DELAY        0.712                  4.575  5       
-spi_peripheral.i974_2_lut_3_lut/A->spi_peripheral.i974_2_lut_3_lut/Z
-                                          SLICE_R17C22D      D1_TO_F1_DELAY   0.252                  4.827  1       
-spi_peripheral/pwr_cnt_3__N_27[1]                            NET DELAY        0.000                  4.827  1       
-spi_peripheral/pwr_cnt_172__i1/D                             ENDPOINT         0.000                  4.827  1       
+spi_peripheral/receive_sr__i7/CK->spi_peripheral/receive_sr__i7/Q
+                                          SLICE_R15C18B      CLK_TO_Q0_DELAY  0.779                  3.863  1       
+spi_peripheral/receive_sr[6]                                 NET DELAY        0.712                  4.575  1       
+spi_peripheral.SLICE_37/D1->spi_peripheral.SLICE_37/F1
+                                          SLICE_R15C19A      D1_TO_F1_DELAY   0.252                  4.827  1       
+spi_peripheral.receive_sr[6].sig_044.FeedThruLUT
+                                                             NET DELAY        0.000                  4.827  1       
+spi_peripheral/received_data__i7/D                           ENDPOINT         0.000                  4.827  1       
 
 
 Destination Clock Path
@@ -1317,8 +1049,474 @@ Name                                      Cell/Site Name     Delay Name       In
 ----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
                                                              CONSTRAINT       0.000                  0.000  1       
 hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
-odd_line/int_osc                                             NET DELAY        3.084                  3.084  50      
-{spi_peripheral/pwr_cnt_172__i0/CK   spi_peripheral/pwr_cnt_172__i1/CK}
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{spi_peripheral/received_data__i6/CK   spi_peripheral/received_data__i7/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 2 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : counter2/count_216__i1/Q  (SLICE_R12C22B)
+Path End         : display_vsync_i3/D  (SLICE_R11C23A)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{counter2/count_216__i1/CK   counter2/count_216__i2/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+counter2/count_216__i1/CK->counter2/count_216__i1/Q
+                                          SLICE_R12C22B      CLK_TO_Q0_DELAY  0.779                  3.863  3       
+counter1/vpos_count[1]                                       NET DELAY        0.712                  4.575  3       
+SLICE_36/D0->SLICE_36/F0                  SLICE_R11C23A      D0_TO_F0_DELAY   0.252                  4.827  1       
+vpos_count[1].sig_023.FeedThruLUT                            NET DELAY        0.000                  4.827  1       
+display_vsync_i3/D                                           ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+display_vsync_i3/CK                                          CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 3 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : counter0/count_214__i3/Q  (SLICE_R13C20C)
+Path End         : display_dotclk_i0/D  (SLICE_R12C21D)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{counter0/count_214__i2/CK   counter0/count_214__i3/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+counter0/count_214__i3/CK->counter0/count_214__i3/Q
+                                          SLICE_R13C20C      CLK_TO_Q1_DELAY  0.779                  3.863  6       
+counter0/decimated_clk[3]                                    NET DELAY        0.712                  4.575  6       
+i499_4_lut/D->i499_4_lut/Z                SLICE_R12C21D      D0_TO_F0_DELAY   0.252                  4.827  1       
+n943                                                         NET DELAY        0.000                  4.827  1       
+display_dotclk_i0/D                                          ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+display_dotclk_i0/CK                                         CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 4 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i5/Q  (SLICE_R15C21C)
+Path End         : pwr_on_reset_sreg_i6/D  (SLICE_R15C21D)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i5/CK   pwr_on_reset_sreg_i4/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i5/CK->pwr_on_reset_sreg_i5/Q
+                                          SLICE_R15C21C      CLK_TO_Q0_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[5]                                         NET DELAY        0.712                  4.575  1       
+SLICE_28/D0->SLICE_28/F0                  SLICE_R15C21D      D0_TO_F0_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[5].sig_017.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i6/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i6/CK   pwr_on_reset_sreg_i7/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 5 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i6/Q  (SLICE_R15C21D)
+Path End         : pwr_on_reset_sreg_i7/D  (SLICE_R15C21D)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i6/CK   pwr_on_reset_sreg_i7/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i6/CK->pwr_on_reset_sreg_i6/Q
+                                          SLICE_R15C21D      CLK_TO_Q0_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[6]                                         NET DELAY        0.712                  4.575  1       
+SLICE_28/D1->SLICE_28/F1                  SLICE_R15C21D      D1_TO_F1_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[6].sig_022.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i7/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i6/CK   pwr_on_reset_sreg_i7/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 6 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i0/Q  (SLICE_R15C21A)
+Path End         : pwr_on_reset_sreg_i1/D  (SLICE_R15C21A)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i1/CK   pwr_on_reset_sreg_i0/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i0/CK->pwr_on_reset_sreg_i0/Q
+                                          SLICE_R15C21A      CLK_TO_Q1_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[0]                                         NET DELAY        0.712                  4.575  1       
+SLICE_14/D0->SLICE_14/F0                  SLICE_R15C21A      D0_TO_F0_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[0].sig_004.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i1/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i1/CK   pwr_on_reset_sreg_i0/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 7 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i2/Q  (SLICE_R15C21B)
+Path End         : pwr_on_reset_sreg_i3/D  (SLICE_R15C21B)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i3/CK   pwr_on_reset_sreg_i2/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i2/CK->pwr_on_reset_sreg_i2/Q
+                                          SLICE_R15C21B      CLK_TO_Q1_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[2]                                         NET DELAY        0.712                  4.575  1       
+SLICE_12/D0->SLICE_12/F0                  SLICE_R15C21B      D0_TO_F0_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[2].sig_002.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i3/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i3/CK   pwr_on_reset_sreg_i2/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 8 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i1/Q  (SLICE_R15C21A)
+Path End         : pwr_on_reset_sreg_i2/D  (SLICE_R15C21B)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i1/CK   pwr_on_reset_sreg_i0/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i1/CK->pwr_on_reset_sreg_i1/Q
+                                          SLICE_R15C21A      CLK_TO_Q0_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[1]                                         NET DELAY        0.712                  4.575  1       
+SLICE_12/D1->SLICE_12/F1                  SLICE_R15C21B      D1_TO_F1_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[1].sig_003.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i2/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i3/CK   pwr_on_reset_sreg_i2/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 9 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i4/Q  (SLICE_R15C21C)
+Path End         : pwr_on_reset_sreg_i5/D  (SLICE_R15C21C)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i5/CK   pwr_on_reset_sreg_i4/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i4/CK->pwr_on_reset_sreg_i4/Q
+                                          SLICE_R15C21C      CLK_TO_Q1_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[4]                                         NET DELAY        0.712                  4.575  1       
+SLICE_10/D0->SLICE_10/F0                  SLICE_R15C21C      D0_TO_F0_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[4].sig_000.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i5/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i5/CK   pwr_on_reset_sreg_i4/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+                                                             Uncertainty      0.000                  3.084  
+                                                             Hold time        0.000                  3.084  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Required Time                                                                                       -3.084  
+Arrival Time                                                                                         4.827  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+Path Slack  (Passed)                                                                                 1.743  
+
+
+
+
+++++ Path 10 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+Path Begin       : pwr_on_reset_sreg_i3/Q  (SLICE_R15C21B)
+Path End         : pwr_on_reset_sreg_i4/D  (SLICE_R15C21C)
+Source Clock     : int_osc (R)
+Destination Clock: int_osc (R)
+Logic Level      : 2
+Delay Ratio      : 40.8% (route), 59.2% (logic)
+Clock Skew       : 0.000 ns 
+Hold Constraint  : 0.000 ns 
+Path Slack       : 1.743 ns  (Passed)
+
+
+Source Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i3/CK   pwr_on_reset_sreg_i2/CK}
+                                                             CLOCK PIN        0.000                  3.084  1       
+
+
+Data Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+pwr_on_reset_sreg_i3/CK->pwr_on_reset_sreg_i3/Q
+                                          SLICE_R15C21B      CLK_TO_Q0_DELAY  0.779                  3.863  1       
+pwr_on_reset_sreg[3]                                         NET DELAY        0.712                  4.575  1       
+SLICE_10/D1->SLICE_10/F1                  SLICE_R15C21C      D1_TO_F1_DELAY   0.252                  4.827  1       
+pwr_on_reset_sreg[3].sig_001.FeedThruLUT                     NET DELAY        0.000                  4.827  1       
+pwr_on_reset_sreg_i4/D                                       ENDPOINT         0.000                  4.827  1       
+
+
+Destination Clock Path
+Name                                      Cell/Site Name     Delay Name       Incr   Arrival/Required Time  Fanout  
+----------------------------------------  -----------------  ---------------  -----  ---------------------  ------  
+                                                             CONSTRAINT       0.000                  0.000  1       
+hf_osc/CLKHF                              HFOSC_HFOSC_R1C32  CLOCK LATENCY    0.000                  0.000  50      
+counter1/int_osc                                             NET DELAY        3.084                  3.084  50      
+{pwr_on_reset_sreg_i5/CK   pwr_on_reset_sreg_i4/CK}
                                                              CLOCK PIN        0.000                  3.084  1       
                                                              Uncertainty      0.000                  3.084  
                                                              Hold time        0.000                  3.084  

@@ -1,15 +1,15 @@
 // Verilog netlist produced by program LSE :  version Radiant Software (64-bit) 2026.1.0.37.0
-// Netlist written on Sat Nov 28 22:56:38 2026
+// Netlist written on Sun Nov 29 23:06:32 2026
 // Source file index table: 
 // Object locations will have the form @<file_index>(<first_ line>[<left_column>],<last_line>[<right_column>])
-// file 0 "c:/users/nko/documents/github/defusethefsm/fpga/src/counter.sv"
-// file 1 "c:/users/nko/documents/github/defusethefsm/fpga/src/display_tests.sv"
-// file 2 "c:/users/nko/documents/github/defusethefsm/fpga/src/line_buffer.sv"
-// file 3 "c:/users/nko/documents/github/defusethefsm/fpga/src/palette_decoder.sv"
-// file 4 "c:/users/nko/documents/github/defusethefsm/fpga/src/spi.sv"
+// file 0 "d:/defusethefsm/fpga/src/counter.sv"
+// file 1 "d:/defusethefsm/fpga/src/display_tests.sv"
+// file 2 "d:/defusethefsm/fpga/src/line_buffer.sv"
+// file 3 "d:/defusethefsm/fpga/src/palette_decoder.sv"
+// file 4 "d:/defusethefsm/fpga/src/spi.sv"
 // file 5 "c:/lscc/radiant/2026.1/ip/pmi/pmi_ice40up.v"
 // file 6 "c:/lscc/radiant/2026.1/ip/pmi/pmi_ice40up.vhd"
-// file 7 "c:/users/nko/documents/github/defusethefsm/fpga/src/color_palette.mem"
+// file 7 "d:/defusethefsm/fpga/src/color_palette.mem"
 // file 8 "c:/lscc/radiant/2026.1/ip/lfmxo4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v"
 // file 9 "c:/lscc/radiant/2026.1/ip/lfmxo4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_distributed_ram.v"
 // file 10 "c:/lscc/radiant/2026.1/ip/lfmxo4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_ecc.v"
@@ -102,164 +102,212 @@ module display_tests (input sck, input sdi, input cs, output display_dotclk,
     wire display_hsync_c;
     wire display_vsync_c;
     wire [15:0]display_rgb565_c;
+    wire cs_sync;
     (* is_clock=1 *) wire int_osc;
+    (* keep=1 *) wire [7:0]pwr_on_reset_sreg;
+    wire pwr_on_reset_sreg_7__N_71;
+    wire received_flag;
+    wire [7:0]received_data;
     wire testing_flag_c;
     wire [8:0]hpos_count;
     wire [7:0]odd_pixel;
+    wire [2:0]sck_sr;
     wire [3:0]decimated_clk;
     wire [8:0]vpos_count;
     wire [15:0]decoded_color;
-    wire n7;
-    wire n8;
-    wire hpos_count_5__N_26;
+    wire cs_c_N_74;
+    wire n33;
+    wire n34;
+    wire hpos_count_5__N_38;
+    wire [2:0]bit_count;
     
-    wire VCC_net, int_osc_enable_2, n107, n916, n1458, n6, n1, 
-        n434, n1615, n1001, n6_adj_80, n1244, n7_N_24, n702, n701, 
-        n697, n1413, n7_adj_81, n735, n7_adj_82, n676, n609;
+    wire VCC_net, int_osc_enable_2, n1154, n814, n1162, n1359, n18, 
+        n1347, n1345, n1265, n1966, n676, n1086, n13, n10, n1313, 
+        n6, n482, n14, n1694, n945;
+    wire [8:0]n51;
+    
+    wire n1828, n943, n672, n33_adj_84, n1343, n1169, n1776, n1820, 
+        n4, n6_adj_85, n38, n914;
+    wire [8:0]n51_adj_82;
+    
+    wire n1073, n827, n920, n935, n4_adj_86, n6_adj_87, n16, n15;
     
     VHI i2 (.Z(VCC_net));
-    (* lse_init_val=0 *) IOL_B display_de_i1 (.PADDI(GND_net), .DO1(GND_net), 
-            .DO0(n107), .CE(int_osc_enable_2), .IOLTO(GND_net), .HOLD(GND_net), 
-            .INCLK(GND_net), .OUTCLK(int_osc), .PADDO(display_de_c));
-    defparam display_de_i1.LATCHIN = "LATCH_REG";
-    defparam display_de_i1.DDROUT = "NO";
-    (* lse_init_val=0 *) FD1P3XZ display_rgb565__i15 (.D(decoded_color[15]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[15]));
-    defparam display_rgb565__i15.REGSET = "RESET";
-    defparam display_rgb565__i15.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A (B+(C+(D)))+!A (B+(C)))" *) LUT4 i3_4_lut (.A(n1413), 
-            .B(n6), .C(hpos_count[4]), .D(hpos_count[3]), .Z(n1615));
-    defparam i3_4_lut.INIT = "0xfefc";
-    (* lut_function="(!(A+((C+(D))+!B)))" *) LUT4 i289_4_lut (.A(decimated_clk[0]), 
-            .B(decimated_clk[2]), .C(decimated_clk[1]), .D(decimated_clk[3]), 
-            .Z(int_osc_enable_2));
-    defparam i289_4_lut.INIT = "0x0004";
-    (* lut_function="(!((B)+!A))" *) LUT4 i195_2_lut (.A(int_osc_enable_2), 
-            .B(n107), .Z(n434));
-    defparam i195_2_lut.INIT = "0x2222";
-    (* lut_function="(!(((C (D))+!B)+!A))" *) LUT4 i3_4_lut_adj_3 (.A(n609), 
-            .B(n6_adj_80), .C(n1001), .D(vpos_count[8]), .Z(n107));
-    defparam i3_4_lut_adj_3.INIT = "0x0888";
-    (* lut_function="(A (B)+!A !(B))" *) LUT4 i1_2_lut (.A(hpos_count[6]), 
-            .B(hpos_count[5]), .Z(n8));
-    defparam i1_2_lut.INIT = "0x9999";
-    (* lut_function="(A (B))" *) LUT4 i676_2_lut (.A(decimated_clk[2]), .B(decimated_clk[3]), 
-            .Z(n916));
-    defparam i676_2_lut.INIT = "0x8888";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=37, LSE_RCOL=134, LSE_LLINE=39, LSE_RLINE=39 *) \counter(CMAX=327)  counter2 (vpos_count[5], 
-            n697, int_osc, vpos_count[4], vpos_count[3], vpos_count[6], 
-            vpos_count[2], n676, vpos_count[1], vpos_count[7], vpos_count[8]);
-    OB \display_rgb565_pad[2]  (.I(display_rgb565_c[2]), .O(display_rgb565[2]));
-    (* lut_function="(!(A))" *) LUT4 hpos_count_5__I_0_1_lut (.A(hpos_count[5]), 
-            .Z(hpos_count_5__N_26));
-    defparam hpos_count_5__I_0_1_lut.INIT = "0x5555";
-    (* lut_function="(A+(B))" *) LUT4 i243_2_lut (.A(hpos_count[6]), .B(hpos_count[5]), 
-            .Z(n7_N_24));
-    defparam i243_2_lut.INIT = "0xeeee";
-    (* lut_function="(!(A (B (C)+!B (C+!(D)))+!A (B (C)+!B (C (D)+!C !(D)))))" *) LUT4 i2_4_lut (.A(hpos_count[4]), 
-            .B(n7_N_24), .C(hpos_count[8]), .D(hpos_count[7]), .Z(n6_adj_80));
-    defparam i2_4_lut.INIT = "0x0f1c";
-    (* lse_init_val=0 *) IOL_B display_hsync_i2 (.PADDI(GND_net), .DO1(GND_net), 
-            .DO0(n1615), .CE(int_osc_enable_2), .IOLTO(GND_net), .HOLD(GND_net), 
-            .INCLK(GND_net), .OUTCLK(int_osc), .PADDO(display_hsync_c));
-    defparam display_hsync_i2.LATCHIN = "LATCH_REG";
-    defparam display_hsync_i2.DDROUT = "NO";
-    (* lut_function="(A ((C+(D))+!B)+!A !((C+!(D))+!B))" *) LUT4 i493_4_lut (.A(display_dotclk_c), 
-            .B(n1244), .C(decimated_clk[2]), .D(decimated_clk[3]), .Z(n735));
-    defparam i493_4_lut.INIT = "0xaea2";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i5 (.D(pwr_on_reset_sreg[4]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[5]));
+    defparam pwr_on_reset_sreg_i5.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i5.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i4 (.D(pwr_on_reset_sreg[3]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[4]));
+    defparam pwr_on_reset_sreg_i4.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i4.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i3 (.D(pwr_on_reset_sreg[2]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[3]));
+    defparam pwr_on_reset_sreg_i3.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i3.SRMODE = "CE_OVER_LSR";
     (* syn_instantiated=1 *) HSOSC_CORE hf_osc (.CLKHFPU(VCC_net), .CLKHFEN(VCC_net), 
             .TRIM9(GND_net), .TRIM8(GND_net), .TRIM7(GND_net), .TRIM6(GND_net), 
             .TRIM5(GND_net), .TRIM4(GND_net), .TRIM3(GND_net), .TRIM2(GND_net), 
             .TRIM1(GND_net), .TRIM0(GND_net), .CLKHF(int_osc));
     defparam hf_osc.CLKHF_DIV = "0b00";
     defparam hf_osc.FABRIC_TRIME = "DISABLE";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) spi spi_peripheral (sdi_c, 
-            cs_c, int_osc, sck_c, testing_flag_c);
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i2 (.D(pwr_on_reset_sreg[1]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[2]));
+    defparam pwr_on_reset_sreg_i2.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i2.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i1 (.D(pwr_on_reset_sreg[0]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[1]));
+    defparam pwr_on_reset_sreg_i1.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i1.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i0 (.D(VCC_net), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[0]));
+    defparam pwr_on_reset_sreg_i0.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i0.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A+(B+(C+(D))))" *) LUT4 i4_4_lut (.A(vpos_count[7]), 
+            .B(vpos_count[8]), .C(vpos_count[2]), .D(n6_adj_85), .Z(n814));
+    defparam i4_4_lut.INIT = "0xfffe";
     OB \display_rgb565_pad[1]  (.I(display_rgb565_c[1]), .O(display_rgb565[1]));
-    OB \display_rgb565_pad[3]  (.I(display_rgb565_c[3]), .O(display_rgb565[3]));
+    (* lut_function="(A+(B))" *) LUT4 i181_2_lut (.A(hpos_count[5]), .B(hpos_count[6]), 
+            .Z(n14));
+    defparam i181_2_lut.INIT = "0xeeee";
     OB \display_rgb565_pad[0]  (.I(display_rgb565_c[0]), .O(display_rgb565[0]));
-    (* lut_function="(A (B (C (D))))" *) LUT4 i1170_4_lut (.A(hpos_count[0]), 
-            .B(hpos_count[4]), .C(hpos_count[3]), .D(decimated_clk[1]), 
-            .Z(n1458));
-    defparam i1170_4_lut.INIT = "0x8000";
-    (* lut_function="(A+!(B (C (D))))" *) LUT4 i2_4_lut_adj_4 (.A(n7_N_24), 
-            .B(n916), .C(n1458), .D(hpos_count[8]), .Z(n7_adj_81));
-    defparam i2_4_lut_adj_4.INIT = "0xbfff";
-    OB testing_flag_pad (.I(testing_flag_c), .O(testing_flag));
-    (* lut_function="(!(A+(B+(C+!(D)))))" *) LUT4 i1242_4_lut (.A(n7_adj_81), 
-            .B(n1413), .C(hpos_count[7]), .D(decimated_clk[0]), .Z(n697));
-    defparam i1242_4_lut.INIT = "0x0100";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i14 (.D(decoded_color[14]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[14]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[14]));
     defparam display_rgb565__i14.REGSET = "RESET";
     defparam display_rgb565__i14.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i13 (.D(decoded_color[13]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[13]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[13]));
     defparam display_rgb565__i13.REGSET = "RESET";
     defparam display_rgb565__i13.SRMODE = "CE_OVER_LSR";
+    OB \display_rgb565_pad[2]  (.I(display_rgb565_c[2]), .O(display_rgb565[2]));
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i871_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[8]), .Z(n51_adj_82[8]));
+    defparam i871_2_lut_4_lut.INIT = "0x7f00";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i12 (.D(decoded_color[12]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[12]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[12]));
     defparam display_rgb565__i12.REGSET = "RESET";
     defparam display_rgb565__i12.SRMODE = "CE_OVER_LSR";
+    OB testing_flag_pad (.I(testing_flag_c), .O(testing_flag));
+    (* lut_function="(!((B)+!A))" *) LUT4 i1_2_lut (.A(int_osc_enable_2), 
+            .B(n1086), .Z(n676));
+    defparam i1_2_lut.INIT = "0x2222";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i11 (.D(decoded_color[11]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[11]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[11]));
     defparam display_rgb565__i11.REGSET = "RESET";
     defparam display_rgb565__i11.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A+(B))" *) LUT4 i872_2_lut (.A(vpos_count[2]), .B(n914), 
+            .Z(n1313));
+    defparam i872_2_lut.INIT = "0xeeee";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i10 (.D(decoded_color[10]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[10]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[10]));
     defparam display_rgb565__i10.REGSET = "RESET";
     defparam display_rgb565__i10.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i9 (.D(decoded_color[9]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[9]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[9]));
     defparam display_rgb565__i9.REGSET = "RESET";
     defparam display_rgb565__i9.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i8 (.D(decoded_color[8]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[8]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[8]));
     defparam display_rgb565__i8.REGSET = "RESET";
     defparam display_rgb565__i8.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i7 (.D(decoded_color[7]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[7]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[7]));
     defparam display_rgb565__i7.REGSET = "RESET";
     defparam display_rgb565__i7.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A (B (C+(D)))+!A (B (C)))" *) LUT4 i902_4_lut (.A(n1313), 
+            .B(vpos_count[8]), .C(vpos_count[7]), .D(vpos_count[6]), .Z(n1343));
+    defparam i902_4_lut.INIT = "0xc8c0";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i6 (.D(decoded_color[6]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[6]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[6]));
     defparam display_rgb565__i6.REGSET = "RESET";
     defparam display_rgb565__i6.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i5 (.D(decoded_color[5]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[5]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[5]));
     defparam display_rgb565__i5.REGSET = "RESET";
     defparam display_rgb565__i5.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i4 (.D(decoded_color[4]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[4]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[4]));
     defparam display_rgb565__i4.REGSET = "RESET";
     defparam display_rgb565__i4.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i3 (.D(decoded_color[3]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[3]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[3]));
     defparam display_rgb565__i3.REGSET = "RESET";
     defparam display_rgb565__i3.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i6 (.D(pwr_on_reset_sreg[5]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[6]));
+    defparam pwr_on_reset_sreg_i6.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i6.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(!((B)+!A))" *) LUT4 i1_2_lut_adj_7 (.A(pwr_on_reset_sreg[7]), 
+            .B(cs_sync), .Z(n672));
+    defparam i1_2_lut_adj_7.INIT = "0x2222";
+    (* lut_function="(A (B+(C))+!A (B+(C (D))))" *) LUT4 i2_4_lut (.A(hpos_count[4]), 
+            .B(n1343), .C(hpos_count[8]), .D(n827), .Z(n6_adj_87));
+    defparam i2_4_lut.INIT = "0xfcec";
+    (* lut_function="(!(A (B)))" *) LUT4 i1391_2_lut (.A(pwr_on_reset_sreg[7]), 
+            .B(cs_sync), .Z(n482));
+    defparam i1391_2_lut.INIT = "0x7777";
+    (* lut_function="(A+!(B+!(C (D))))" *) LUT4 i1_4_lut (.A(pwr_on_reset_sreg_7__N_71), 
+            .B(n6), .C(n38), .D(cs_sync), .Z(n1162));
+    defparam i1_4_lut.INIT = "0xbaaa";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i837_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[7]), .Z(n51_adj_82[7]));
+    defparam i837_2_lut_4_lut.INIT = "0x7f00";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i2 (.D(decoded_color[2]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[2]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[2]));
     defparam display_rgb565__i2.REGSET = "RESET";
     defparam display_rgb565__i2.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i1 (.D(decoded_color[1]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[1]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[1]));
     defparam display_rgb565__i1.REGSET = "RESET";
     defparam display_rgb565__i1.SRMODE = "CE_OVER_LSR";
     (* lse_init_val=0 *) FD1P3XZ display_rgb565__i0 (.D(decoded_color[0]), 
-            .SP(int_osc_enable_2), .CK(int_osc), .SR(n434), .Q(display_rgb565_c[0]));
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[0]));
     defparam display_rgb565__i0.REGSET = "RESET";
     defparam display_rgb565__i0.SRMODE = "CE_OVER_LSR";
-    (* lse_init_val=0 *) FD1P3XZ display_vsync_i3 (.D(vpos_count[1]), .SP(int_osc_enable_2), 
-            .CK(int_osc), .SR(n702), .Q(display_vsync_c));
-    defparam display_vsync_i3.REGSET = "SET";
-    defparam display_vsync_i3.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A (B))" *) LUT4 i460_2_lut (.A(int_osc_enable_2), .B(n609), 
-            .Z(n702));
-    defparam i460_2_lut.INIT = "0x8888";
-    (* lut_function="(A (B (C (D))))" *) LUT4 i752_2_lut_4_lut (.A(decimated_clk[1]), 
-            .B(decimated_clk[0]), .C(decimated_clk[2]), .D(decimated_clk[3]), 
-            .Z(n701));
-    defparam i752_2_lut_4_lut.INIT = "0x8000";
+    (* lut_function="(A+(B))" *) LUT4 i1_2_lut_adj_8 (.A(hpos_count[7]), .B(hpos_count[8]), 
+            .Z(n920));
+    defparam i1_2_lut_adj_8.INIT = "0xeeee";
+    (* lse_init_val=0 *) IOL_B display_hsync_i2 (.PADDI(GND_net), .DO1(GND_net), 
+            .DO0(n1966), .CE(int_osc_enable_2), .IOLTO(GND_net), .HOLD(GND_net), 
+            .INCLK(GND_net), .OUTCLK(int_osc), .PADDO(display_hsync_c));
+    defparam display_hsync_i2.LATCHIN = "LATCH_REG";
+    defparam display_hsync_i2.DDROUT = "NO";
+    (* lse_init_val=0 *) IOL_B display_de_i1 (.PADDI(GND_net), .DO1(GND_net), 
+            .DO0(n1086), .CE(int_osc_enable_2), .IOLTO(GND_net), .HOLD(GND_net), 
+            .INCLK(GND_net), .OUTCLK(int_osc), .PADDO(display_de_c));
+    defparam display_de_i1.LATCHIN = "LATCH_REG";
+    defparam display_de_i1.DDROUT = "NO";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=37, LSE_RCOL=136, LSE_LLINE=59, LSE_RLINE=59 *) \counter(CMAX=327)  counter2 ({vpos_count}, 
+            n914, int_osc, pwr_on_reset_sreg_7__N_71, n4_adj_86, n1073, 
+            n1359, n51[1], n51[3], hpos_count[1], hpos_count[4], n51[7], 
+            n51[5], n51[4], n51[6], n1776, n51[0]);
+    (* lse_init_val=0 *) FD1P3XZ display_rgb565__i15 (.D(decoded_color[15]), 
+            .SP(int_osc_enable_2), .CK(int_osc), .SR(n676), .Q(display_rgb565_c[15]));
+    defparam display_rgb565__i15.REGSET = "RESET";
+    defparam display_rgb565__i15.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A+(B))" *) LUT4 i1_2_lut_adj_9 (.A(vpos_count[6]), .B(n914), 
+            .Z(n6_adj_85));
+    defparam i1_2_lut_adj_9.INIT = "0xeeee";
+    (* lut_function="(A ((C+(D))+!B)+!A !((C+!(D))+!B))" *) LUT4 i499_4_lut (.A(display_dotclk_c), 
+            .B(n1265), .C(decimated_clk[2]), .D(decimated_clk[3]), .Z(n943));
+    defparam i499_4_lut.INIT = "0xaea2";
+    FD1P3XZ display_configured (.D(n945), .SP(VCC_net), .CK(int_osc), 
+            .SR(GND_net), .Q(testing_flag_c));
+    defparam display_configured.REGSET = "RESET";
+    defparam display_configured.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(!(A+((C+(D))+!B)))" *) LUT4 i108_4_lut (.A(decimated_clk[0]), 
+            .B(decimated_clk[2]), .C(decimated_clk[1]), .D(decimated_clk[3]), 
+            .Z(int_osc_enable_2));
+    defparam i108_4_lut.INIT = "0x0004";
+    (* lse_init_val=0 *) FD1P3XZ display_dotclk_i0 (.D(n943), .SP(VCC_net), 
+            .CK(int_osc), .SR(GND_net), .Q(display_dotclk_c));
+    defparam display_dotclk_i0.REGSET = "RESET";
+    defparam display_dotclk_i0.SRMODE = "CE_OVER_LSR";
+    (* lse_init_val=0, syn_preserve=1 *) FD1P3XZ pwr_on_reset_sreg_i7 (.D(pwr_on_reset_sreg[6]), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(pwr_on_reset_sreg[7]));
+    defparam pwr_on_reset_sreg_i7.REGSET = "RESET";
+    defparam pwr_on_reset_sreg_i7.SRMODE = "CE_OVER_LSR";
+    OB \display_rgb565_pad[3]  (.I(display_rgb565_c[3]), .O(display_rgb565[3]));
     OB \display_rgb565_pad[4]  (.I(display_rgb565_c[4]), .O(display_rgb565[4]));
     OB \display_rgb565_pad[5]  (.I(display_rgb565_c[5]), .O(display_rgb565[5]));
     OB \display_rgb565_pad[6]  (.I(display_rgb565_c[6]), .O(display_rgb565[6]));
@@ -279,40 +327,113 @@ module display_tests (input sck, input sdi, input cs, output display_dotclk,
     IB cs_pad (.I(cs), .O(cs_c));
     IB sdi_pad (.I(sdi), .O(sdi_c));
     IB sck_pad (.I(sck), .O(sck_c));
-    (* lut_function="(!(A))" *) LUT4 i278_1_lut (.A(decimated_clk[0]), .Z(n1));
-    defparam i278_1_lut.INIT = "0x5555";
-    (* lse_init_val=0 *) FD1P3XZ display_dotclk_i0 (.D(n735), .SP(VCC_net), 
-            .CK(int_osc), .SR(GND_net), .Q(display_dotclk_c));
-    defparam display_dotclk_i0.REGSET = "RESET";
-    defparam display_dotclk_i0.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A+(B+(C+(D))))" *) LUT4 i2_2_lut_3_lut_4_lut (.A(hpos_count[7]), 
-            .B(hpos_count[8]), .C(hpos_count[6]), .D(hpos_count[5]), .Z(n6));
-    defparam i2_2_lut_3_lut_4_lut.INIT = "0xfffe";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=21, LSE_RCOL=73, LSE_LLINE=42, LSE_RLINE=42 *) palette_decoder color_decoder ({odd_pixel}, 
-            {decoded_color}, int_osc);
-    (* lut_function="(A (C+(D))+!A (B (C+(D))+!B (C)))" *) LUT4 i761_3_lut_4_lut (.A(n676), 
-            .B(vpos_count[2]), .C(vpos_count[7]), .D(vpos_count[6]), .Z(n1001));
-    defparam i761_3_lut_4_lut.INIT = "0xfef0";
-    (* lut_function="(A (B+(C))+!A !(B+(C)))" *) LUT4 i1_2_lut_3_lut (.A(hpos_count[7]), 
-            .B(hpos_count[6]), .C(hpos_count[5]), .Z(n7));
-    defparam i1_2_lut_3_lut.INIT = "0xa9a9";
-    (* lut_function="(A+(B+(C+(D))))" *) LUT4 i4_4_lut (.A(n7_adj_82), .B(vpos_count[7]), 
-            .C(vpos_count[6]), .D(vpos_count[8]), .Z(n609));
-    defparam i4_4_lut.INIT = "0xfffe";
-    (* lut_function="(A+(B+(C)))" *) LUT4 i2_3_lut (.A(vpos_count[3]), .B(vpos_count[4]), 
-            .C(vpos_count[5]), .Z(n676));
-    defparam i2_3_lut.INIT = "0xfefe";
+    (* lut_function="(!(A))" *) LUT4 cs_c_I_0_1_lut (.A(cs_c), .Z(cs_c_N_74));
+    defparam cs_c_I_0_1_lut.INIT = "0x5555";
+    (* lut_function="(!((B)+!A))" *) LUT4 i1_2_lut_adj_10 (.A(received_data[6]), 
+            .B(received_data[2]), .Z(n10));
+    defparam i1_2_lut_adj_10.INIT = "0x2222";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i1_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[4]), .Z(n51_adj_82[4]));
+    defparam i1_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(!(A+(B+!(C (D)))))" *) LUT4 i7_4_lut (.A(received_data[3]), 
+            .B(received_data[1]), .C(received_data[0]), .D(n10), .Z(n16));
+    defparam i7_4_lut.INIT = "0x1000";
+    (* lut_function="(!(((C)+!B)+!A))" *) LUT4 i6_2_lut_3_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .Z(n4));
+    defparam i6_2_lut_3_lut.INIT = "0x0808";
+    (* lut_function="(!(A))" *) LUT4 pwr_on_reset_sreg_7__I_0_1_lut (.A(pwr_on_reset_sreg[7]), 
+            .Z(pwr_on_reset_sreg_7__N_71));
+    defparam pwr_on_reset_sreg_7__I_0_1_lut.INIT = "0x5555";
+    (* lut_function="(!(A+(B+(C+!(D)))))" *) LUT4 i6_4_lut (.A(received_data[4]), 
+            .B(received_data[7]), .C(received_data[5]), .D(received_flag), 
+            .Z(n15));
+    defparam i6_4_lut.INIT = "0x0100";
+    (* lut_function="((B (C))+!A)" *) LUT4 i1_3_lut (.A(pwr_on_reset_sreg[7]), 
+            .B(cs_sync), .C(n33_adj_84), .Z(n1154));
+    defparam i1_3_lut.INIT = "0xd5d5";
+    (* lse_init_val=0 *) FD1P3XZ display_vsync_i3 (.D(vpos_count[1]), .SP(int_osc_enable_2), 
+            .CK(int_osc), .SR(n935), .Q(display_vsync_c));
+    defparam display_vsync_i3.REGSET = "SET";
+    defparam display_vsync_i3.SRMODE = "CE_OVER_LSR";
     VLO i1 (.Z(GND_net));
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=21, LSE_RCOL=78, LSE_LLINE=36, LSE_RLINE=36 *) \counter(CMAX=32'b01111)  counter0 ({decimated_clk}, 
-            n1244, int_osc, n1, testing_flag_c);
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=37, LSE_RCOL=92, LSE_LLINE=37, LSE_RLINE=37 *) \counter(CMAX=281)  counter1 ({hpos_count}, 
-            n701, int_osc, n1413);
-    (* lut_function="(A+(B))" *) LUT4 i2_2_lut (.A(n676), .B(vpos_count[2]), 
-            .Z(n7_adj_82));
-    defparam i2_2_lut.INIT = "0xeeee";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=17, LSE_RCOL=85, LSE_LLINE=27, LSE_RLINE=27 *) line_buffer odd_line (hpos_count[3], 
-            n8, hpos_count_5__N_26, hpos_count[0], hpos_count[1], {odd_pixel}, 
-            hpos_count[2], hpos_count[4], n7, int_osc);
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) spi spi_peripheral ({received_data}, 
+            n1154, int_osc, n6, pwr_on_reset_sreg_7__N_71, cs_c_N_74, 
+            sdi_c, n1694, sck_sr[1], sck_sr[2], sck_c, n1162, n33_adj_84, 
+            pwr_on_reset_sreg[7], bit_count[0], received_flag, n672, 
+            cs_sync, n38, n1169, n482);
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i833_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[2]), .Z(n51_adj_82[2]));
+    defparam i833_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i832_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[1]), .Z(n51_adj_82[1]));
+    defparam i832_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(A (B+(C (D))))" *) LUT4 i1_4_lut_adj_11 (.A(pwr_on_reset_sreg[7]), 
+            .B(testing_flag_c), .C(n15), .D(n16), .Z(n945));
+    defparam i1_4_lut_adj_11.INIT = "0xa888";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i836_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[6]), .Z(n51_adj_82[6]));
+    defparam i836_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="((B)+!A)" *) LUT4 i3_2_lut (.A(hpos_count[0]), .B(hpos_count[7]), 
+            .Z(n13));
+    defparam i3_2_lut.INIT = "0xdddd";
+    (* lut_function="(A (B (C (D))))" *) LUT4 i1331_4_lut (.A(hpos_count[3]), 
+            .B(n1828), .C(decimated_clk[1]), .D(hpos_count[8]), .Z(n1820));
+    defparam i1331_4_lut.INIT = "0x8000";
+    (* lut_function="((B+(C+!(D)))+!A)" *) LUT4 i3_4_lut (.A(decimated_clk[0]), 
+            .B(n14), .C(hpos_count[2]), .D(n1820), .Z(n18));
+    defparam i3_4_lut.INIT = "0xfdff";
+    (* lut_function="(A+(B))" *) LUT4 i1_2_lut_adj_12 (.A(n18), .B(n13), 
+            .Z(n4_adj_86));
+    defparam i1_2_lut_adj_12.INIT = "0xeeee";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i835_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[5]), .Z(n51_adj_82[5]));
+    defparam i835_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i834_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[3]), .Z(n51_adj_82[3]));
+    defparam i834_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(A (B+(C))+!A !(B+(C)))" *) LUT4 i1_2_lut_3_lut (.A(hpos_count[7]), 
+            .B(hpos_count[5]), .C(hpos_count[6]), .Z(n33));
+    defparam i1_2_lut_3_lut.INIT = "0xa9a9";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_13 (.A(int_osc_enable_2), 
+            .B(n814), .Z(n935));
+    defparam i1_2_lut_adj_13.INIT = "0x8888";
+    (* lut_function="(A (B)+!A !(B))" *) LUT4 i1_2_lut_adj_14 (.A(hpos_count[6]), 
+            .B(hpos_count[5]), .Z(n34));
+    defparam i1_2_lut_adj_14.INIT = "0x9999";
+    (* lut_function="(!(A))" *) LUT4 hpos_count_5__I_0_1_lut (.A(hpos_count[5]), 
+            .Z(hpos_count_5__N_38));
+    defparam hpos_count_5__I_0_1_lut.INIT = "0x5555";
+    (* lut_function="(A (B)+!A (B (C)))" *) LUT4 i904_3_lut (.A(hpos_count[1]), 
+            .B(hpos_count[3]), .C(hpos_count[2]), .Z(n1345));
+    defparam i904_3_lut.INIT = "0xc8c8";
+    (* lut_function="(A+(B+(C+(D))))" *) LUT4 i3_4_lut_adj_15 (.A(n1345), 
+            .B(n14), .C(hpos_count[4]), .D(n920), .Z(n1966));
+    defparam i3_4_lut_adj_15.INIT = "0xfffe";
+    (* lut_function="(!((B ((D)+!C)+!B !(C (D)))+!A))" *) LUT4 i2_4_lut_adj_16 (.A(cs_sync), 
+            .B(bit_count[0]), .C(pwr_on_reset_sreg[7]), .D(n38), .Z(n1694));
+    defparam i2_4_lut_adj_16.INIT = "0x2080";
+    (* lut_function="(!(A (B (C+!(D))+!B !(D))+!A !(D)))" *) LUT4 i800_2_lut_4_lut (.A(n1265), 
+            .B(n1828), .C(n1347), .D(hpos_count[0]), .Z(n51_adj_82[0]));
+    defparam i800_2_lut_4_lut.INIT = "0x7f00";
+    (* lut_function="(A (B))" *) LUT4 i824_2_lut (.A(decimated_clk[0]), .B(decimated_clk[1]), 
+            .Z(n1265));
+    defparam i824_2_lut.INIT = "0x8888";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=17, LSE_RCOL=85, LSE_LLINE=47, LSE_RLINE=47 *) line_buffer odd_line (hpos_count[0], 
+            hpos_count[3], hpos_count[1], hpos_count[2], n33, hpos_count[4], 
+            hpos_count_5__N_38, n34, {odd_pixel}, int_osc);
+    (* lut_function="(!(A (C (D))+!A !(B+!(C (D)))))" *) LUT4 i1_2_lut_4_lut_adj_17 (.A(sck_sr[2]), 
+            .B(sck_sr[1]), .C(pwr_on_reset_sreg[7]), .D(cs_sync), .Z(n1169));
+    defparam i1_2_lut_4_lut_adj_17.INIT = "0x4fff";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=21, LSE_RCOL=73, LSE_LLINE=62, LSE_RLINE=62 *) palette_decoder color_decoder ({decoded_color}, 
+            {odd_pixel}, int_osc);
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=21, LSE_RCOL=80, LSE_LLINE=56, LSE_RLINE=56 *) \counter(CMAX=32'b01111)  counter0 (pwr_on_reset_sreg_7__N_71, 
+            testing_flag_c, {decimated_clk}, int_osc, n1828);
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=37, LSE_RCOL=94, LSE_LLINE=57, LSE_RLINE=57 *) \counter(CMAX=281)  counter1 ({n51_adj_82}, 
+            n1776, n827, n4, {hpos_count}, n1359, n1347, n13, 
+            n51[3], vpos_count[5], int_osc, vpos_count[3], pwr_on_reset_sreg_7__N_71, 
+            n1073, n6_adj_87, vpos_count[4], n51[5], n51[4], vpos_count[6], 
+            n51[6], vpos_count[7], n51[7], n14, n814, vpos_count[1], 
+            n920, n1086, vpos_count[0], n18, n51[0], n51[1]);
     
 endmodule
 
@@ -320,95 +441,104 @@ endmodule
 // Verilog Description of module \counter(CMAX=327) 
 //
 
-module \counter(CMAX=327)  (output \vpos_count[5] , input n697, input int_osc, 
-            output \vpos_count[4] , output \vpos_count[3] , output \vpos_count[6] , 
-            output \vpos_count[2] , input n676, output \vpos_count[1] , 
-            output \vpos_count[7] , output \vpos_count[8] );
+module \counter(CMAX=327)  (output [8:0]vpos_count, output n914, input int_osc, 
+            input pwr_on_reset_sreg_7__N_71, input n4, output n1073, output n1359, 
+            input n17, input n15, input \hpos_count[1] , input \hpos_count[4] , 
+            input n11, input n13, input n14, input n12, input n1776, 
+            input n18);
     
     (* is_clock=1 *) wire int_osc;
-    wire [8:0]vpos_count;
     
-    wire GND_net, VCC_net;
+    wire GND_net;
     wire [8:0]n41;
     
-    wire n1264, n715, n1667, n1268, n1266, n1688, n4, n1029, 
-        n1262, n1664, n1682, n1661;
+    wire n1327;
+    wire [8:0]n51;
     
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i0 (.D(n41[0]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(vpos_count[0]));
-    defparam count_178__i0.REGSET = "RESET";
-    defparam count_178__i0.SRMODE = "CE_OVER_LSR";
-    FA2 count_178_add_4_5 (.A0(GND_net), .B0(GND_net), .C0(\vpos_count[3] ), 
-        .D0(n1264), .CI0(n1264), .A1(GND_net), .B1(GND_net), .C1(\vpos_count[4] ), 
-        .D1(n1667), .CI1(n1667), .CO0(n1667), .CO1(n1266), .S0(n41[3]), 
-        .S1(n41[4]));
-    defparam count_178_add_4_5.INIT0 = "0xc33c";
-    defparam count_178_add_4_5.INIT1 = "0xc33c";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i2 (.D(n41[2]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[2] ));
-    defparam count_178__i2.REGSET = "RESET";
-    defparam count_178__i2.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i6 (.D(n41[6]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[6] ));
-    defparam count_178__i6.REGSET = "RESET";
-    defparam count_178__i6.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A (B (C+(D)))+!A (B (C)))" *) LUT4 i789_4_lut (.A(\vpos_count[2] ), 
-            .B(\vpos_count[6] ), .C(n676), .D(n4), .Z(n1029));
-    defparam i789_4_lut.INIT = "0xc8c0";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i1 (.D(n41[1]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[1] ));
-    defparam count_178__i1.REGSET = "RESET";
-    defparam count_178__i1.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i7 (.D(n41[7]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[7] ));
-    defparam count_178__i7.REGSET = "RESET";
-    defparam count_178__i7.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i8 (.D(n41[8]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[8] ));
-    defparam count_178__i8.REGSET = "RESET";
-    defparam count_178__i8.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i3 (.D(n41[3]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[3] ));
-    defparam count_178__i3.REGSET = "RESET";
-    defparam count_178__i3.SRMODE = "CE_OVER_LSR";
-    FA2 count_178_add_4_9 (.A0(GND_net), .B0(GND_net), .C0(\vpos_count[7] ), 
-        .D0(n1268), .CI0(n1268), .A1(GND_net), .B1(GND_net), .C1(\vpos_count[8] ), 
-        .D1(n1688), .CI1(n1688), .CO0(n1688), .S0(n41[7]), .S1(n41[8]));
-    defparam count_178_add_4_9.INIT0 = "0xc33c";
-    defparam count_178_add_4_9.INIT1 = "0xc33c";
-    (* lut_function="(A (B))" *) LUT4 i1_2_lut (.A(vpos_count[0]), .B(\vpos_count[1] ), 
-            .Z(n4));
-    defparam i1_2_lut.INIT = "0x8888";
-    (* lut_function="(A (B (C)+!B (C (D))))" *) LUT4 i1238_4_lut (.A(n697), 
-            .B(n1029), .C(\vpos_count[8] ), .D(\vpos_count[7] ), .Z(n715));
-    defparam i1238_4_lut.INIT = "0xa080";
-    FA2 count_178_add_4_3 (.A0(GND_net), .B0(GND_net), .C0(\vpos_count[1] ), 
-        .D0(n1262), .CI0(n1262), .A1(GND_net), .B1(GND_net), .C1(\vpos_count[2] ), 
-        .D1(n1664), .CI1(n1664), .CO0(n1664), .CO1(n1264), .S0(n41[1]), 
-        .S1(n41[2]));
-    defparam count_178_add_4_3.INIT0 = "0xc33c";
-    defparam count_178_add_4_3.INIT1 = "0xc33c";
-    FA2 count_178_add_4_7 (.A0(GND_net), .B0(GND_net), .C0(\vpos_count[5] ), 
-        .D0(n1266), .CI0(n1266), .A1(GND_net), .B1(GND_net), .C1(\vpos_count[6] ), 
-        .D1(n1682), .CI1(n1682), .CO0(n1682), .CO1(n1268), .S0(n41[5]), 
-        .S1(n41[6]));
-    defparam count_178_add_4_7.INIT0 = "0xc33c";
-    defparam count_178_add_4_7.INIT1 = "0xc33c";
-    FA2 count_178_add_4_1 (.A0(GND_net), .B0(GND_net), .C0(GND_net), .A1(GND_net), 
-        .B1(VCC_net), .C1(vpos_count[0]), .D1(n1661), .CI1(n1661), .CO0(n1661), 
-        .CO1(n1262), .S1(n41[0]));
-    defparam count_178_add_4_1.INIT0 = "0xc33c";
-    defparam count_178_add_4_1.INIT1 = "0xc33c";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i5 (.D(n41[5]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[5] ));
-    defparam count_178__i5.REGSET = "RESET";
-    defparam count_178__i5.SRMODE = "CE_OVER_LSR";
+    wire n2016, n1349, n1618, n1614, n1616, n2025, n1620, n2022, 
+        n2019, n2010, VCC_net;
+    
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i1 (.D(n41[1]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[1]));
+    defparam count_216__i1.REGSET = "RESET";
+    defparam count_216__i1.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A+(B+(C)))" *) LUT4 i2_3_lut (.A(vpos_count[5]), .B(vpos_count[3]), 
+            .C(vpos_count[4]), .Z(n914));
+    defparam i2_3_lut.INIT = "0xfefe";
+    (* lut_function="(A (B))" *) LUT4 i870_2_lut (.A(vpos_count[8]), .B(n1073), 
+            .Z(n51[8]));
+    defparam i870_2_lut.INIT = "0x8888";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i2 (.D(n41[2]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[2]));
+    defparam count_216__i2.REGSET = "RESET";
+    defparam count_216__i2.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i3 (.D(n41[3]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[3]));
+    defparam count_216__i3.REGSET = "RESET";
+    defparam count_216__i3.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i4 (.D(n41[4]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[4]));
+    defparam count_216__i4.REGSET = "RESET";
+    defparam count_216__i4.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i5 (.D(n41[5]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[5]));
+    defparam count_216__i5.REGSET = "RESET";
+    defparam count_216__i5.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i6 (.D(n41[6]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[6]));
+    defparam count_216__i6.REGSET = "RESET";
+    defparam count_216__i6.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i7 (.D(n41[7]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[7]));
+    defparam count_216__i7.REGSET = "RESET";
+    defparam count_216__i7.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i8 (.D(n41[8]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[8]));
+    defparam count_216__i8.REGSET = "RESET";
+    defparam count_216__i8.SRMODE = "CE_OVER_LSR";
     VLO i1 (.Z(GND_net));
+    (* lut_function="(A (B+(C (D)))+!A (B))" *) LUT4 i908_4_lut (.A(vpos_count[1]), 
+            .B(n914), .C(vpos_count[0]), .D(vpos_count[2]), .Z(n1349));
+    defparam i908_4_lut.INIT = "0xeccc";
+    (* lut_function="(A (B (C+(D)))+!A (B (C)))" *) LUT4 i918_4_lut (.A(n1349), 
+            .B(vpos_count[8]), .C(vpos_count[7]), .D(vpos_count[6]), .Z(n1359));
+    defparam i918_4_lut.INIT = "0xc8c0";
+    FA2 count_216_add_4_3 (.A0(GND_net), .B0(GND_net), .C0(n17), .D0(n1614), 
+        .CI0(n1614), .A1(GND_net), .B1(GND_net), .C1(n1327), .D1(n2016), 
+        .CI1(n2016), .CO0(n2016), .CO1(n1616), .S0(n41[1]), .S1(n41[2]));
+    defparam count_216_add_4_3.INIT0 = "0xc33c";
+    defparam count_216_add_4_3.INIT1 = "0xc33c";
+    (* lut_function="(A+(((D)+!C)+!B))" *) LUT4 i1_4_lut (.A(\hpos_count[1] ), 
+            .B(\hpos_count[4] ), .C(n1359), .D(n4), .Z(n1073));
+    defparam i1_4_lut.INIT = "0xffbf";
+    FA2 count_216_add_4_9 (.A0(GND_net), .B0(GND_net), .C0(n11), .D0(n1620), 
+        .CI0(n1620), .A1(GND_net), .B1(GND_net), .C1(n51[8]), .D1(n2025), 
+        .CI1(n2025), .CO0(n2025), .S0(n41[7]), .S1(n41[8]));
+    defparam count_216_add_4_9.INIT0 = "0xc33c";
+    defparam count_216_add_4_9.INIT1 = "0xc33c";
+    (* lut_function="(A (B))" *) LUT4 i886_2_lut (.A(n1073), .B(vpos_count[2]), 
+            .Z(n1327));
+    defparam i886_2_lut.INIT = "0x8888";
+    FA2 count_216_add_4_7 (.A0(GND_net), .B0(GND_net), .C0(n13), .D0(n1618), 
+        .CI0(n1618), .A1(GND_net), .B1(GND_net), .C1(n12), .D1(n2022), 
+        .CI1(n2022), .CO0(n2022), .CO1(n1620), .S0(n41[5]), .S1(n41[6]));
+    defparam count_216_add_4_7.INIT0 = "0xc33c";
+    defparam count_216_add_4_7.INIT1 = "0xc33c";
+    FA2 count_216_add_4_5 (.A0(GND_net), .B0(GND_net), .C0(n15), .D0(n1616), 
+        .CI0(n1616), .A1(GND_net), .B1(GND_net), .C1(n14), .D1(n2019), 
+        .CI1(n2019), .CO0(n2019), .CO1(n1618), .S0(n41[3]), .S1(n41[4]));
+    defparam count_216_add_4_5.INIT0 = "0xc33c";
+    defparam count_216_add_4_5.INIT1 = "0xc33c";
+    FA2 count_216_add_4_1 (.A0(GND_net), .B0(GND_net), .C0(GND_net), .A1(GND_net), 
+        .B1(n1776), .C1(n18), .D1(n2010), .CI1(n2010), .CO0(n2010), 
+        .CO1(n1614), .S1(n41[0]));
+    defparam count_216_add_4_1.INIT0 = "0xc33c";
+    defparam count_216_add_4_1.INIT1 = "0xc33c";
     VHI i2 (.Z(VCC_net));
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_178__i4 (.D(n41[4]), .SP(n697), 
-            .CK(int_osc), .SR(n715), .Q(\vpos_count[4] ));
-    defparam count_178__i4.REGSET = "RESET";
-    defparam count_178__i4.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_216__i0 (.D(n41[0]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(vpos_count[0]));
+    defparam count_216__i0.REGSET = "RESET";
+    defparam count_216__i0.SRMODE = "CE_OVER_LSR";
     
 endmodule
 
@@ -416,229 +546,225 @@ endmodule
 // Verilog Description of module spi
 //
 
-module spi (input sdi_c, input cs_c, input int_osc, input sck_c, output testing_flag_c);
+module spi (output [7:0]received_data, input n1154, input int_osc, output n6, 
+            input pwr_on_reset_sreg_7__N_71, input cs_c_N_74, input sdi_c, 
+            input n1694, output \sck_sr[1] , output \sck_sr[2] , input sck_c, 
+            input n1162, output n33, input \pwr_on_reset_sreg[7] , output \bit_count[0] , 
+            output received_flag, input n672, output cs_sync, output n38, 
+            input n1169, input n482);
     
-    wire [1:0]sdi_sync;
-    wire [7:0]receive_data;
+    wire [7:0]receive_sr;
+    wire [2:0]bit_count;
     (* is_clock=1 *) wire int_osc;
-    wire [7:0]receive_shift;
-    wire [2:0]cs_sync;
-    wire [2:0]clk_count;
-    wire stall;
-    wire [3:0]pwr_cnt;
-    wire [2:0]sck_sync;
-    wire receive_flag;
+    wire [1:0]sdi_sr;
+    wire sdi_sync;
+    wire [1:0]cs_sr;
+    wire [2:0]sck_sr;
+    (* keep=1 *) wire \pwr_on_reset_sreg[7] ;
     
-    wire VCC_net, n330, n733;
-    wire [2:0]n52;
+    wire VCC_net;
+    wire [2:0]n30;
     
-    wire n460;
-    wire [3:0]pwr_cnt_3__N_27;
+    wire GND_net;
     
-    wire n44, n11, n2, n1355, n730, n6, n1495, n1215, n771, 
-        n1409, n328, n1462, n737, GND_net;
-    
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) IOL_B cs_sync_i0 (.PADDI(cs_c), 
-            .DO1(GND_net), .DO0(GND_net), .CE(VCC_net), .IOLTO(GND_net), 
-            .HOLD(GND_net), .INCLK(int_osc), .OUTCLK(GND_net), .DI0(cs_sync[0]));
-    defparam cs_sync_i0.LATCHIN = "NONE_REG";
-    defparam cs_sync_i0.DDROUT = "NO";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) IOL_B sdi_sync_i0 (.PADDI(sdi_c), 
-            .DO1(GND_net), .DO0(GND_net), .CE(VCC_net), .IOLTO(GND_net), 
-            .HOLD(GND_net), .INCLK(int_osc), .OUTCLK(GND_net), .DI0(sdi_sync[0]));
-    defparam sdi_sync_i0.LATCHIN = "NONE_REG";
-    defparam sdi_sync_i0.DDROUT = "NO";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ stall_c (.D(n44), 
-            .SP(VCC_net), .CK(int_osc), .SR(n11), .Q(stall));
-    defparam stall_c.REGSET = "RESET";
-    defparam stall_c.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ pwr_cnt_172__i0 (.D(n1355), .SP(VCC_net), .CK(int_osc), .SR(GND_net), 
-            .Q(pwr_cnt[0]));
-    defparam pwr_cnt_172__i0.REGSET = "RESET";
-    defparam pwr_cnt_172__i0.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(!(A+!(B)))" *) LUT4 i1_2_lut (.A(cs_sync[1]), .B(cs_sync[2]), 
-            .Z(n2));
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i6 (.D(receive_sr[5]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[6]));
+    defparam received_data__i6.REGSET = "RESET";
+    defparam received_data__i6.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i5 (.D(receive_sr[4]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[5]));
+    defparam received_data__i5.REGSET = "RESET";
+    defparam received_data__i5.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i4 (.D(receive_sr[3]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[4]));
+    defparam received_data__i4.REGSET = "RESET";
+    defparam received_data__i4.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i3 (.D(receive_sr[2]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[3]));
+    defparam received_data__i3.REGSET = "RESET";
+    defparam received_data__i3.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i2 (.D(receive_sr[1]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[2]));
+    defparam received_data__i2.REGSET = "RESET";
+    defparam received_data__i2.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i1 (.D(receive_sr[0]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[1]));
+    defparam received_data__i1.REGSET = "RESET";
+    defparam received_data__i1.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ sdi_sr__i1 (.D(sdi_sr[0]), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(sdi_sync));
+    defparam sdi_sr__i1.REGSET = "RESET";
+    defparam sdi_sr__i1.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ cs_sr__i0 (.D(cs_c_N_74), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(cs_sr[0]));
+    defparam cs_sr__i0.REGSET = "RESET";
+    defparam cs_sr__i0.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ sdi_sr__i0 (.D(sdi_c), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(sdi_sr[0]));
+    defparam sdi_sr__i0.REGSET = "RESET";
+    defparam sdi_sr__i0.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ sck_sr__i1 (.D(sck_sr[0]), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(\sck_sr[1] ));
+    defparam sck_sr__i1.REGSET = "RESET";
+    defparam sck_sr__i1.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i0 (.D(sdi_sync), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[0]));
+    defparam received_data__i0.REGSET = "RESET";
+    defparam received_data__i0.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ sck_sr__i0 (.D(sck_c), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(sck_sr[0]));
+    defparam sck_sr__i0.REGSET = "RESET";
+    defparam sck_sr__i0.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i1 (.D(sdi_sync), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[0]));
+    defparam receive_sr__i1.REGSET = "RESET";
+    defparam receive_sr__i1.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_flag_c (.D(n33), 
+            .SP(\pwr_on_reset_sreg[7] ), .CK(int_osc), .SR(n672), .Q(received_flag));
+    defparam received_flag_c.REGSET = "RESET";
+    defparam received_flag_c.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ cs_sr__i1 (.D(cs_sr[0]), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(cs_sync));
+    defparam cs_sr__i1.REGSET = "RESET";
+    defparam cs_sr__i1.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(!(A (B (C))+!A !(B (C))))" *) LUT4 i1107_3_lut (.A(bit_count[2]), 
+            .B(bit_count[1]), .C(\bit_count[0] ), .Z(n30[2]));
+    defparam i1107_3_lut.INIT = "0x6a6a";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ sck_sr__i2 (.D(\sck_sr[1] ), 
+            .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(\sck_sr[2] ));
+    defparam sck_sr__i2.REGSET = "RESET";
+    defparam sck_sr__i2.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ bit_count__i1 (.D(n30[1]), 
+            .SP(n1169), .CK(int_osc), .SR(n482), .Q(bit_count[1]));
+    defparam bit_count__i1.REGSET = "RESET";
+    defparam bit_count__i1.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(!(A (B)+!A !(B)))" *) LUT4 i10_2_lut (.A(bit_count[1]), 
+            .B(\bit_count[0] ), .Z(n30[1]));
+    defparam i10_2_lut.INIT = "0x6666";
+    (* lut_function="(A (B (C)))" *) LUT4 i2_3_lut (.A(bit_count[1]), .B(\bit_count[0] ), 
+            .C(bit_count[2]), .Z(n6));
+    defparam i2_3_lut.INIT = "0x8080";
+    (* lut_function="(!(A+!(B)))" *) LUT4 i1_2_lut (.A(\sck_sr[2] ), .B(\sck_sr[1] ), 
+            .Z(n38));
     defparam i1_2_lut.INIT = "0x4444";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) IOL_B sck_sync_i0 (.PADDI(sck_c), 
-            .DO1(GND_net), .DO0(GND_net), .CE(VCC_net), .IOLTO(GND_net), 
-            .HOLD(GND_net), .INCLK(int_osc), .OUTCLK(GND_net), .DI0(sck_sync[0]));
-    defparam sck_sync_i0.LATCHIN = "NONE_REG";
-    defparam sck_sync_i0.DDROUT = "NO";
-    (* lut_function="(!(A (B)+!A !(B)))" *) LUT4 i1_2_lut_adj_1 (.A(n11), 
-            .B(pwr_cnt[0]), .Z(n1355));
-    defparam i1_2_lut_adj_1.INIT = "0x6666";
-    (* lut_function="(!(A (B (C)+!B !(C))+!A !(C)))" *) LUT4 i974_2_lut_3_lut (.A(n11), 
-            .B(pwr_cnt[0]), .C(pwr_cnt[1]), .Z(pwr_cnt_3__N_27[1]));
-    defparam i974_2_lut_3_lut.INIT = "0x7878";
-    FD1P3XZ receive_shift__0__i1 (.D(sdi_sync[1]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[0]));
-    defparam receive_shift__0__i1.REGSET = "RESET";
-    defparam receive_shift__0__i1.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(!(A (B (C (D)))))" *) LUT4 i1236_4_lut (.A(pwr_cnt[1]), 
-            .B(pwr_cnt[2]), .C(pwr_cnt[3]), .D(pwr_cnt[0]), .Z(n11));
-    defparam i1236_4_lut.INIT = "0x7fff";
-    (* lut_function="(A (B+!(C+(D)))+!A (B))" *) LUT4 i491_4_lut (.A(receive_flag), 
-            .B(n330), .C(n11), .D(n2), .Z(n733));
-    defparam i491_4_lut.INIT = "0xccce";
-    (* lut_function="(!(A+!(B)))" *) LUT4 i1_2_lut_adj_2 (.A(receive_data[1]), 
-            .B(receive_data[0]), .Z(n6));
-    defparam i1_2_lut_adj_2.INIT = "0x4444";
-    (* lut_function="(A (B (C)))" *) LUT4 i977_2_lut_3_lut (.A(n11), .B(pwr_cnt[0]), 
-            .C(pwr_cnt[1]), .Z(n1215));
-    defparam i977_2_lut_3_lut.INIT = "0x8080";
-    (* lut_function="(A ((C)+!B)+!A !(B+!(C)))" *) LUT4 i607_3_lut (.A(stall), 
-            .B(cs_sync[1]), .C(cs_sync[2]), .Z(n44));
-    defparam i607_3_lut.INIT = "0xb2b2";
-    (* lut_function="(!(A (B ((D)+!C)+!B (C+(D)))+!A ((D)+!C)))" *) LUT4 i1_3_lut_4_lut (.A(sck_sync[1]), 
-            .B(sck_sync[2]), .C(clk_count[0]), .D(cs_sync[1]), .Z(n730));
-    defparam i1_3_lut_4_lut.INIT = "0x00d2";
-    (* lut_function="(!((B+(C+!(D)))+!A))" *) LUT4 i4_4_lut (.A(receive_data[6]), 
-            .B(receive_data[3]), .C(cs_sync[2]), .D(n6), .Z(n1409));
-    defparam i4_4_lut.INIT = "0x0200";
-    (* lut_function="(!((B+(C))+!A))" *) LUT4 i1230_2_lut_3_lut (.A(sck_sync[1]), 
-            .B(sck_sync[2]), .C(cs_sync[1]), .Z(n328));
-    defparam i1230_2_lut_3_lut.INIT = "0x0202";
-    (* lut_function="(A ((C)+!B)+!A (C))" *) LUT4 i529_2_lut_3_lut (.A(sck_sync[1]), 
-            .B(sck_sync[2]), .C(cs_sync[1]), .Z(n771));
-    defparam i529_2_lut_3_lut.INIT = "0xf2f2";
-    (* lut_function="(A+(B+(C+(D))))" *) LUT4 i1174_4_lut (.A(receive_data[7]), 
-            .B(receive_data[4]), .C(receive_data[2]), .D(receive_data[5]), 
-            .Z(n1462));
-    defparam i1174_4_lut.INIT = "0xfffe";
-    FD1P3XZ pwr_cnt_172__i3 (.D(pwr_cnt_3__N_27[3]), .SP(VCC_net), .CK(int_osc), 
-            .SR(GND_net), .Q(pwr_cnt[3]));
-    defparam pwr_cnt_172__i3.REGSET = "RESET";
-    defparam pwr_cnt_172__i3.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A (B (C (D))))" *) LUT4 i1201_4_lut (.A(stall), .B(receive_flag), 
-            .C(cs_sync[1]), .D(n1409), .Z(n1495));
-    defparam i1201_4_lut.INIT = "0x8000";
-    FD1P3XZ pwr_cnt_172__i2 (.D(pwr_cnt_3__N_27[2]), .SP(VCC_net), .CK(int_osc), 
-            .SR(GND_net), .Q(pwr_cnt[2]));
-    defparam pwr_cnt_172__i2.REGSET = "RESET";
-    defparam pwr_cnt_172__i2.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(!(A (B (C (D)))+!A !(B (C (D)))))" *) LUT4 i981_2_lut_4_lut (.A(pwr_cnt[2]), 
-            .B(n11), .C(pwr_cnt[0]), .D(pwr_cnt[1]), .Z(pwr_cnt_3__N_27[2]));
-    defparam i981_2_lut_4_lut.INIT = "0x6aaa";
-    (* lut_function="(A (B))" *) LUT4 i218_2_lut (.A(clk_count[1]), .B(clk_count[0]), 
-            .Z(n460));
-    defparam i218_2_lut.INIT = "0x8888";
-    (* lut_function="(!(A (B+!(C+!(D)))+!A (B+!(C))))" *) LUT4 i598_4_lut (.A(n1495), 
-            .B(n11), .C(testing_flag_c), .D(n1462), .Z(n737));
-    defparam i598_4_lut.INIT = "0x3032";
-    (* lut_function="(!(A (B (C))+!A !(B (C))))" *) LUT4 i223_2_lut_3_lut (.A(clk_count[2]), 
-            .B(clk_count[1]), .C(clk_count[0]), .Z(n52[2]));
-    defparam i223_2_lut_3_lut.INIT = "0x6a6a";
-    (* lut_function="(!(A+!(B (C (D)))))" *) LUT4 i3_4_lut (.A(receive_flag), 
-            .B(n328), .C(clk_count[2]), .D(n460), .Z(n330));
-    defparam i3_4_lut.INIT = "0x4000";
-    FD1P3XZ pwr_cnt_172__i1 (.D(pwr_cnt_3__N_27[1]), .SP(VCC_net), .CK(int_osc), 
-            .SR(GND_net), .Q(pwr_cnt[1]));
-    defparam pwr_cnt_172__i1.REGSET = "RESET";
-    defparam pwr_cnt_172__i1.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ sck_sync_i2 (.D(sck_sync[1]), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(sck_sync[2]));
-    defparam sck_sync_i2.REGSET = "RESET";
-    defparam sck_sync_i2.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ sck_sync_i1 (.D(sck_sync[0]), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(sck_sync[1]));
-    defparam sck_sync_i1.REGSET = "RESET";
-    defparam sck_sync_i1.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ sdi_sync_i1 (.D(sdi_sync[0]), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(sdi_sync[1]));
-    defparam sdi_sync_i1.REGSET = "RESET";
-    defparam sdi_sync_i1.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ cs_sync_i2 (.D(cs_sync[1]), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(cs_sync[2]));
-    defparam cs_sync_i2.REGSET = "RESET";
-    defparam cs_sync_i2.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ cs_sync_i1 (.D(cs_sync[0]), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(cs_sync[1]));
-    defparam cs_sync_i1.REGSET = "RESET";
-    defparam cs_sync_i1.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i7 (.D(receive_shift[6]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[7]));
-    defparam receive_data_i0_i7.REGSET = "RESET";
-    defparam receive_data_i0_i7.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i6 (.D(receive_shift[5]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[6]));
-    defparam receive_data_i0_i6.REGSET = "RESET";
-    defparam receive_data_i0_i6.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i5 (.D(receive_shift[4]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[5]));
-    defparam receive_data_i0_i5.REGSET = "RESET";
-    defparam receive_data_i0_i5.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i4 (.D(receive_shift[3]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[4]));
-    defparam receive_data_i0_i4.REGSET = "RESET";
-    defparam receive_data_i0_i4.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i3 (.D(receive_shift[2]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[3]));
-    defparam receive_data_i0_i3.REGSET = "RESET";
-    defparam receive_data_i0_i3.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i2 (.D(receive_shift[1]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[2]));
-    defparam receive_data_i0_i2.REGSET = "RESET";
-    defparam receive_data_i0_i2.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i1 (.D(receive_shift[0]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[1]));
-    defparam receive_data_i0_i1.REGSET = "RESET";
-    defparam receive_data_i0_i1.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ clk_count__i2 (.D(n52[2]), 
-            .SP(n771), .CK(int_osc), .SR(cs_sync[1]), .Q(clk_count[2]));
-    defparam clk_count__i2.REGSET = "RESET";
-    defparam clk_count__i2.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ clk_count__i1 (.D(n52[1]), 
-            .SP(n771), .CK(int_osc), .SR(cs_sync[1]), .Q(clk_count[1]));
-    defparam clk_count__i1.REGSET = "RESET";
-    defparam clk_count__i1.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i2 (.D(receive_shift[0]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[1]));
-    defparam receive_shift__0__i2.REGSET = "RESET";
-    defparam receive_shift__0__i2.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i3 (.D(receive_shift[1]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[2]));
-    defparam receive_shift__0__i3.REGSET = "RESET";
-    defparam receive_shift__0__i3.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i4 (.D(receive_shift[2]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[3]));
-    defparam receive_shift__0__i4.REGSET = "RESET";
-    defparam receive_shift__0__i4.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i5 (.D(receive_shift[3]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[4]));
-    defparam receive_shift__0__i5.REGSET = "RESET";
-    defparam receive_shift__0__i5.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i6 (.D(receive_shift[4]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[5]));
-    defparam receive_shift__0__i6.REGSET = "RESET";
-    defparam receive_shift__0__i6.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ receive_shift__0__i7 (.D(receive_shift[5]), .SP(n328), .CK(int_osc), 
-            .SR(GND_net), .Q(receive_shift[6]));
-    defparam receive_shift__0__i7.REGSET = "RESET";
-    defparam receive_shift__0__i7.SRMODE = "CE_OVER_LSR";
-    (* lse_init_val=0, LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ display_configured (.D(n737), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(testing_flag_c));
-    defparam display_configured.REGSET = "RESET";
-    defparam display_configured.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(!(A (B)+!A !(B)))" *) LUT4 i216_2_lut (.A(clk_count[1]), 
-            .B(clk_count[0]), .Z(n52[1]));
-    defparam i216_2_lut.INIT = "0x6666";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_flag_c (.D(n733), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(receive_flag));
-    defparam receive_flag_c.REGSET = "RESET";
-    defparam receive_flag_c.SRMODE = "CE_OVER_LSR";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ clk_count__i0 (.D(n730), 
-            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(clk_count[0]));
-    defparam clk_count__i0.REGSET = "RESET";
-    defparam clk_count__i0.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ bit_count__i2 (.D(n30[2]), 
+            .SP(n1169), .CK(int_osc), .SR(n482), .Q(bit_count[2]));
+    defparam bit_count__i2.REGSET = "RESET";
+    defparam bit_count__i2.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i2 (.D(receive_sr[0]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[1]));
+    defparam receive_sr__i2.REGSET = "RESET";
+    defparam receive_sr__i2.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i3 (.D(receive_sr[1]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[2]));
+    defparam receive_sr__i3.REGSET = "RESET";
+    defparam receive_sr__i3.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i4 (.D(receive_sr[2]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[3]));
+    defparam receive_sr__i4.REGSET = "RESET";
+    defparam receive_sr__i4.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i5 (.D(receive_sr[3]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[4]));
+    defparam receive_sr__i5.REGSET = "RESET";
+    defparam receive_sr__i5.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i6 (.D(receive_sr[4]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[5]));
+    defparam receive_sr__i6.REGSET = "RESET";
+    defparam receive_sr__i6.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ receive_sr__i7 (.D(receive_sr[5]), 
+            .SP(n1162), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(receive_sr[6]));
+    defparam receive_sr__i7.REGSET = "RESET";
+    defparam receive_sr__i7.SRMODE = "CE_OVER_LSR";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ bit_count__i0 (.D(n1694), 
+            .SP(VCC_net), .CK(int_osc), .SR(GND_net), .Q(\bit_count[0] ));
+    defparam bit_count__i0.REGSET = "RESET";
+    defparam bit_count__i0.SRMODE = "CE_OVER_LSR";
     VLO i2 (.Z(GND_net));
-    (* lut_function="(!(A (B (C))+!A !(B (C))))" *) LUT4 i988_3_lut (.A(pwr_cnt[3]), 
-            .B(pwr_cnt[2]), .C(n1215), .Z(pwr_cnt_3__N_27[3]));
-    defparam i988_3_lut.INIT = "0x6a6a";
-    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=84, LSE_LLINE=22, LSE_RLINE=22 *) FD1P3XZ receive_data_i0_i0 (.D(sdi_sync[1]), 
-            .SP(n330), .CK(int_osc), .SR(GND_net), .Q(receive_data[0]));
-    defparam receive_data_i0_i0.REGSET = "RESET";
-    defparam receive_data_i0_i0.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(!(A+!(B (C))))" *) LUT4 i3_2_lut_3_lut (.A(\sck_sr[2] ), 
+            .B(\sck_sr[1] ), .C(n6), .Z(n33));
+    defparam i3_2_lut_3_lut.INIT = "0x4040";
+    (* LSE_LINE_FILE_ID=28, LSE_LCOL=9, LSE_RCOL=108, LSE_LLINE=31, LSE_RLINE=31 *) FD1P3XZ received_data__i7 (.D(receive_sr[6]), 
+            .SP(n1154), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(received_data[7]));
+    defparam received_data__i7.REGSET = "RESET";
+    defparam received_data__i7.SRMODE = "CE_OVER_LSR";
     VHI i1 (.Z(VCC_net));
+    
+endmodule
+
+//
+// Verilog Description of module line_buffer
+//
+
+module line_buffer (input \hpos_count[0] , input \hpos_count[3] , input \hpos_count[1] , 
+            input \hpos_count[2] , input n33, input \hpos_count[4] , input hpos_count_5__N_38, 
+            input n34, output [7:0]odd_pixel, input int_osc);
+    
+    (* is_clock=1 *) wire int_osc;
+    
+    wire GND_net, VCC_net;
+    
+    VLO i1 (.Z(GND_net));
+    VHI i2 (.Z(VCC_net));
+    (* ECO_MEM_TYPE="EBR", ECO_MEM_ID="\\odd_line/display_line", ECO_MEM_SIZE="[8, 256]", ECO_MEM_BLOCK_SIZE="[8, 256]", ECO_MEM_BLOCK_POS="[0, 0]" *) EBR_B hpos_count_0__I_0 (.RADDR10(GND_net), 
+            .RADDR9(GND_net), .RADDR8(GND_net), .RADDR7(n33), .RADDR6(n34), 
+            .RADDR5(hpos_count_5__N_38), .RADDR4(\hpos_count[4] ), .RADDR3(\hpos_count[3] ), 
+            .RADDR2(\hpos_count[2] ), .RADDR1(\hpos_count[1] ), .RADDR0(\hpos_count[0] ), 
+            .WADDR10(GND_net), .WADDR9(GND_net), .WADDR8(GND_net), .WADDR7(n33), 
+            .WADDR6(n34), .WADDR5(hpos_count_5__N_38), .WADDR4(\hpos_count[4] ), 
+            .WADDR3(\hpos_count[3] ), .WADDR2(\hpos_count[2] ), .WADDR1(\hpos_count[1] ), 
+            .WADDR0(\hpos_count[0] ), .MASK_N15(GND_net), .MASK_N14(GND_net), 
+            .MASK_N13(GND_net), .MASK_N12(GND_net), .MASK_N11(GND_net), 
+            .MASK_N10(GND_net), .MASK_N9(GND_net), .MASK_N8(GND_net), 
+            .MASK_N7(GND_net), .MASK_N6(GND_net), .MASK_N5(GND_net), .MASK_N4(GND_net), 
+            .MASK_N3(GND_net), .MASK_N2(GND_net), .MASK_N1(GND_net), .MASK_N0(GND_net), 
+            .WDATA15(GND_net), .WDATA14(GND_net), .WDATA13(GND_net), .WDATA12(GND_net), 
+            .WDATA11(GND_net), .WDATA10(GND_net), .WDATA9(GND_net), .WDATA8(GND_net), 
+            .WDATA7(GND_net), .WDATA6(GND_net), .WDATA5(GND_net), .WDATA4(GND_net), 
+            .WDATA3(GND_net), .WDATA2(GND_net), .WDATA1(GND_net), .WDATA0(GND_net), 
+            .RCLKE(VCC_net), .RCLK(int_osc), .RE(VCC_net), .WCLKE(VCC_net), 
+            .WCLK(int_osc), .WE(GND_net), .RDATA14(odd_pixel[7]), .RDATA12(odd_pixel[6]), 
+            .RDATA10(odd_pixel[5]), .RDATA8(odd_pixel[4]), .RDATA6(odd_pixel[3]), 
+            .RDATA4(odd_pixel[2]), .RDATA2(odd_pixel[1]), .RDATA0(odd_pixel[0]));
+    defparam hpos_count_0__I_0.INIT_0 = "0x0050005000500050004500450045004500440044004400440041004100410041";
+    defparam hpos_count_0__I_0.INIT_1 = "0x0044004400440044004100410041004100540054005400540051005100510051";
+    defparam hpos_count_0__I_0.INIT_2 = "0x0054005400540054005100510051005100500050005000500045004500450045";
+    defparam hpos_count_0__I_0.INIT_3 = "0x0050005000500050004500450045004500440044004400440041004100410041";
+    defparam hpos_count_0__I_0.INIT_4 = "0x0044004400440044004100410041004100540054005400540051005100510051";
+    defparam hpos_count_0__I_0.INIT_5 = "0x0054005400540054005100510051005100500050005000500045004500450045";
+    defparam hpos_count_0__I_0.INIT_6 = "0x0050005000500050004500450045004500440044004400440041004100410041";
+    defparam hpos_count_0__I_0.INIT_7 = "0x0044004400440044004100410041004100540054005400540051005100510051";
+    defparam hpos_count_0__I_0.INIT_8 = "0x0054005400540054005100510051005100500050005000500045004500450045";
+    defparam hpos_count_0__I_0.INIT_9 = "0x0050005000500050004500450045004500440044004400440041004100410041";
+    defparam hpos_count_0__I_0.INIT_A = "0x0044004400440044004100410041004100540054005400540051005100510051";
+    defparam hpos_count_0__I_0.INIT_B = "0x0054005400540054005100510051005100500050005000500045004500450045";
+    defparam hpos_count_0__I_0.INIT_C = "0x0050005000500050004500450045004500440044004400440041004100410041";
+    defparam hpos_count_0__I_0.INIT_D = "0x0044004400440044004100410041004100540054005400540051005100510051";
+    defparam hpos_count_0__I_0.INIT_E = "0x0054005400540054005100510051005100500050005000500045004500450045";
+    defparam hpos_count_0__I_0.INIT_F = "0x0000000000000000000000000000000000000000000000000000000000000000";
+    defparam hpos_count_0__I_0.DATA_WIDTH_W = "8";
+    defparam hpos_count_0__I_0.DATA_WIDTH_R = "8";
     
 endmodule
 
@@ -646,7 +772,7 @@ endmodule
 // Verilog Description of module palette_decoder
 //
 
-module palette_decoder (input [7:0]odd_pixel, output [15:0]decoded_color, 
+module palette_decoder (output [15:0]decoded_color, input [7:0]odd_pixel, 
             input int_osc);
     
     (* is_clock=1 *) wire int_osc;
@@ -655,7 +781,7 @@ module palette_decoder (input [7:0]odd_pixel, output [15:0]decoded_color,
     
     VLO i2 (.Z(GND_net));
     VHI i1 (.Z(VCC_net));
-    (* ECO_MEM_TYPE="EBR", ECO_MEM_ID="mux_66", ECO_MEM_SIZE="[16, 256]", ECO_MEM_BLOCK_SIZE="[16, 256]", ECO_MEM_BLOCK_POS="[0, 0]" *) EBR_B odd_pixel_0__I_0 (.RADDR10(GND_net), 
+    (* ECO_MEM_TYPE="EBR", ECO_MEM_ID="mux_95", ECO_MEM_SIZE="[16, 256]", ECO_MEM_BLOCK_SIZE="[16, 256]", ECO_MEM_BLOCK_POS="[0, 0]" *) EBR_B odd_pixel_0__I_0 (.RADDR10(GND_net), 
             .RADDR9(GND_net), .RADDR8(GND_net), .RADDR7(odd_pixel[7]), 
             .RADDR6(odd_pixel[6]), .RADDR5(odd_pixel[5]), .RADDR4(odd_pixel[4]), 
             .RADDR3(odd_pixel[3]), .RADDR2(odd_pixel[2]), .RADDR1(odd_pixel[1]), 
@@ -703,49 +829,57 @@ endmodule
 // Verilog Description of module \counter(CMAX=32'b01111) 
 //
 
-module \counter(CMAX=32'b01111)  (output [3:0]decimated_clk, output n1244, 
-            input int_osc, input n1, input testing_flag_c);
+module \counter(CMAX=32'b01111)  (input pwr_on_reset_sreg_7__N_71, input testing_flag_c, 
+            output [3:0]decimated_clk, input int_osc, output n1828);
     
     (* is_clock=1 *) wire int_osc;
+    
+    wire n1751;
     wire [3:0]n21;
     
-    wire n6, n727;
+    wire n1745, n635, n1778, n1765, VCC_net;
     
-    (* lut_function="(A (B))" *) LUT4 i1006_2_lut (.A(decimated_clk[1]), .B(decimated_clk[0]), 
-            .Z(n1244));
-    defparam i1006_2_lut.INIT = "0x8888";
-    (* lut_function="(!(A (B)+!A !(B)))" *) LUT4 i1003_2_lut (.A(decimated_clk[1]), 
-            .B(decimated_clk[0]), .Z(n21[1]));
-    defparam i1003_2_lut.INIT = "0x6666";
-    (* lut_function="(A (B))" *) LUT4 i1_2_lut (.A(testing_flag_c), .B(decimated_clk[3]), 
-            .Z(n6));
-    defparam i1_2_lut.INIT = "0x8888";
-    (* lut_function="(A (B (C (D))))" *) LUT4 i4_4_lut (.A(decimated_clk[1]), 
-            .B(decimated_clk[0]), .C(decimated_clk[2]), .D(n6), .Z(n727));
-    defparam i4_4_lut.INIT = "0x8000";
-    FD1P3XZ count_174__i3 (.D(n21[3]), .SP(testing_flag_c), .CK(int_osc), 
-            .SR(n727), .Q(decimated_clk[3]));
-    defparam count_174__i3.REGSET = "RESET";
-    defparam count_174__i3.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(!(A (B (C (D)))+!A !(B (C (D)))))" *) LUT4 i1017_3_lut_4_lut (.A(decimated_clk[3]), 
-            .B(decimated_clk[2]), .C(decimated_clk[1]), .D(decimated_clk[0]), 
-            .Z(n21[3]));
-    defparam i1017_3_lut_4_lut.INIT = "0x6aaa";
-    (* lut_function="(!(A (B (C))+!A !(B (C))))" *) LUT4 i1010_2_lut_3_lut (.A(decimated_clk[2]), 
-            .B(decimated_clk[1]), .C(decimated_clk[0]), .Z(n21[2]));
-    defparam i1010_2_lut_3_lut.INIT = "0x6a6a";
-    FD1P3XZ count_174__i2 (.D(n21[2]), .SP(testing_flag_c), .CK(int_osc), 
-            .SR(n727), .Q(decimated_clk[2]));
-    defparam count_174__i2.REGSET = "RESET";
-    defparam count_174__i2.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ count_174__i1 (.D(n21[1]), .SP(testing_flag_c), .CK(int_osc), 
-            .SR(n727), .Q(decimated_clk[1]));
-    defparam count_174__i1.REGSET = "RESET";
-    defparam count_174__i1.SRMODE = "CE_OVER_LSR";
-    FD1P3XZ count_174__i0 (.D(n1), .SP(testing_flag_c), .CK(int_osc), 
-            .SR(n727), .Q(decimated_clk[0]));
-    defparam count_174__i0.REGSET = "RESET";
-    defparam count_174__i0.SRMODE = "CE_OVER_LSR";
+    FD1P3XZ count_214__i1 (.D(n1745), .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(decimated_clk[1]));
+    defparam count_214__i1.REGSET = "RESET";
+    defparam count_214__i1.SRMODE = "CE_OVER_LSR";
+    FD1P3XZ count_214__i2 (.D(n21[2]), .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(decimated_clk[2]));
+    defparam count_214__i2.REGSET = "RESET";
+    defparam count_214__i2.SRMODE = "CE_OVER_LSR";
+    FD1P3XZ count_214__i3 (.D(n21[3]), .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(decimated_clk[3]));
+    defparam count_214__i3.REGSET = "RESET";
+    defparam count_214__i3.SRMODE = "CE_OVER_LSR";
+    VHI i1 (.Z(VCC_net));
+    (* lut_function="(!(A (B (C)+!B !(C))+!A !(C)))" *) LUT4 i1365_2_lut_3_lut (.A(testing_flag_c), 
+            .B(decimated_clk[0]), .C(decimated_clk[1]), .Z(n1745));
+    defparam i1365_2_lut_3_lut.INIT = "0x7878";
+    (* lut_function="(A (B (C)))" *) LUT4 i1_2_lut_3_lut (.A(testing_flag_c), 
+            .B(decimated_clk[0]), .C(decimated_clk[1]), .Z(n1778));
+    defparam i1_2_lut_3_lut.INIT = "0x8080";
+    (* lut_function="(!(A (B (C))+!A !(B (C))))" *) LUT4 i1158_4_lut_3_lut (.A(decimated_clk[3]), 
+            .B(testing_flag_c), .C(n1765), .Z(n21[3]));
+    defparam i1158_4_lut_3_lut.INIT = "0x6a6a";
+    (* lut_function="(!(A (B)+!A !(B)))" *) LUT4 i15_2_lut (.A(decimated_clk[0]), 
+            .B(testing_flag_c), .Z(n1751));
+    defparam i15_2_lut.INIT = "0x6666";
+    (* lut_function="(A (B (C)))" *) LUT4 i2_3_lut (.A(decimated_clk[0]), 
+            .B(decimated_clk[2]), .C(decimated_clk[1]), .Z(n1765));
+    defparam i2_3_lut.INIT = "0x8080";
+    (* lut_function="(A (B))" *) LUT4 i1339_2_lut (.A(decimated_clk[2]), .B(decimated_clk[3]), 
+            .Z(n1828));
+    defparam i1339_2_lut.INIT = "0x8888";
+    (* lut_function="(A (B (C)))" *) LUT4 i201_3_lut (.A(testing_flag_c), 
+            .B(n1765), .C(decimated_clk[3]), .Z(n635));
+    defparam i201_3_lut.INIT = "0x8080";
+    (* lut_function="(!(A (B (C (D)+!C !(D))+!B (C))+!A ((D)+!B)))" *) LUT4 i1151_4_lut (.A(decimated_clk[2]), 
+            .B(n1778), .C(n635), .D(n1828), .Z(n21[2]));
+    defparam i1151_4_lut.INIT = "0x0ac6";
+    FD1P3XZ count_214__i0 (.D(n1751), .SP(VCC_net), .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), 
+            .Q(decimated_clk[0]));
+    defparam count_214__i0.REGSET = "RESET";
+    defparam count_214__i0.SRMODE = "CE_OVER_LSR";
     
 endmodule
 
@@ -753,149 +887,126 @@ endmodule
 // Verilog Description of module \counter(CMAX=281) 
 //
 
-module \counter(CMAX=281)  (output [8:0]hpos_count, input n701, input int_osc, 
-            output n1413);
+module \counter(CMAX=281)  (input [8:0]n51, output n1776, output n827, 
+            input n4, output [8:0]hpos_count, input n1359, output n1347, 
+            input n13_adj_1, output n15_adj_2, input \vpos_count[5] , 
+            input int_osc, input \vpos_count[3] , input pwr_on_reset_sreg_7__N_71, 
+            input n1073, input n6, input \vpos_count[4] , output n13_adj_3, 
+            output n14_adj_4, input \vpos_count[6] , output n12_adj_5, 
+            input \vpos_count[7] , output n11_adj_6, input n14_adj_7, 
+            input n814, input \vpos_count[1] , input n920, output n1086, 
+            input \vpos_count[0] , input n18_adj_8, output n18_adj_9, 
+            output n17_adj_10);
     
     (* is_clock=1 *) wire int_osc;
     
-    wire GND_net, VCC_net, n1670;
+    wire GND_net, n4_adj_78, n1824;
     wire [8:0]n41;
     
-    wire n1272, n1011, n1685, n1278, n1276, n1679, n1346, n621, 
-        n1673, n1274, n1676;
+    wire n1608, n2034, n2013, n1604, n1606, n2031, n2028, n1610, 
+        n2037, VCC_net;
     
-    FA2 count_176_add_4_1 (.A0(GND_net), .B0(GND_net), .C0(GND_net), .A1(GND_net), 
-        .B1(VCC_net), .C1(hpos_count[0]), .D1(n1670), .CI1(n1670), .CO0(n1670), 
-        .CO1(n1272), .S1(n41[0]));
-    defparam count_176_add_4_1.INIT0 = "0xc33c";
-    defparam count_176_add_4_1.INIT1 = "0xc33c";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i6 (.D(n41[6]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[6]));
-    defparam count_176__i6.REGSET = "RESET";
-    defparam count_176__i6.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i3 (.D(n41[3]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[3]));
-    defparam count_176__i3.REGSET = "RESET";
-    defparam count_176__i3.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i2 (.D(n41[2]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[2]));
-    defparam count_176__i2.REGSET = "RESET";
-    defparam count_176__i2.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i0 (.D(n41[0]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[0]));
-    defparam count_176__i0.REGSET = "RESET";
-    defparam count_176__i0.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i7 (.D(n41[7]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[7]));
-    defparam count_176__i7.REGSET = "RESET";
-    defparam count_176__i7.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i8 (.D(n41[8]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[8]));
-    defparam count_176__i8.REGSET = "RESET";
-    defparam count_176__i8.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i5 (.D(n41[5]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[5]));
-    defparam count_176__i5.REGSET = "RESET";
-    defparam count_176__i5.SRMODE = "CE_OVER_LSR";
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i1 (.D(n41[1]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[1]));
-    defparam count_176__i1.REGSET = "RESET";
-    defparam count_176__i1.SRMODE = "CE_OVER_LSR";
-    (* lut_function="(A+(B))" *) LUT4 i1_2_lut (.A(hpos_count[1]), .B(hpos_count[2]), 
-            .Z(n1413));
-    defparam i1_2_lut.INIT = "0xeeee";
-    FA2 count_176_add_4_9 (.A0(GND_net), .B0(GND_net), .C0(hpos_count[7]), 
-        .D0(n1278), .CI0(n1278), .A1(GND_net), .B1(GND_net), .C1(hpos_count[8]), 
-        .D1(n1685), .CI1(n1685), .CO0(n1685), .S0(n41[7]), .S1(n41[8]));
-    defparam count_176_add_4_9.INIT0 = "0xc33c";
-    defparam count_176_add_4_9.INIT1 = "0xc33c";
-    FA2 count_176_add_4_7 (.A0(GND_net), .B0(GND_net), .C0(hpos_count[5]), 
-        .D0(n1276), .CI0(n1276), .A1(GND_net), .B1(GND_net), .C1(hpos_count[6]), 
-        .D1(n1679), .CI1(n1679), .CO0(n1679), .CO1(n1278), .S0(n41[5]), 
-        .S1(n41[6]));
-    defparam count_176_add_4_7.INIT0 = "0xc33c";
-    defparam count_176_add_4_7.INIT1 = "0xc33c";
-    (* lut_function="(A (B (C)+!B (C (D))))" *) LUT4 i2_4_lut (.A(hpos_count[4]), 
-            .B(hpos_count[0]), .C(hpos_count[3]), .D(n1413), .Z(n1346));
-    defparam i2_4_lut.INIT = "0xa080";
-    (* lut_function="(A (B (C)+!B (C (D))))" *) LUT4 i771_4_lut (.A(n701), 
-            .B(n1346), .C(hpos_count[8]), .D(n621), .Z(n1011));
-    defparam i771_4_lut.INIT = "0xa080";
-    FA2 count_176_add_4_3 (.A0(GND_net), .B0(GND_net), .C0(hpos_count[1]), 
-        .D0(n1272), .CI0(n1272), .A1(GND_net), .B1(GND_net), .C1(hpos_count[2]), 
-        .D1(n1673), .CI1(n1673), .CO0(n1673), .CO1(n1274), .S0(n41[1]), 
-        .S1(n41[2]));
-    defparam count_176_add_4_3.INIT0 = "0xc33c";
-    defparam count_176_add_4_3.INIT1 = "0xc33c";
+    (* lut_function="(A (B (C+(D)))+!A (B (C)))" *) LUT4 i906_4_lut (.A(hpos_count[4]), 
+            .B(hpos_count[8]), .C(n827), .D(n4_adj_78), .Z(n1347));
+    defparam i906_4_lut.INIT = "0xc8c0";
+    (* lut_function="(!(A+((C+(D))+!B)))" *) LUT4 i2_4_lut (.A(n13_adj_1), 
+            .B(hpos_count[4]), .C(n1824), .D(n1359), .Z(n1776));
+    defparam i2_4_lut.INIT = "0x0004";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i1 (.D(n41[1]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[1]));
+    defparam count_215__i1.REGSET = "RESET";
+    defparam count_215__i1.SRMODE = "CE_OVER_LSR";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut (.A(n1073), .B(\vpos_count[4] ), 
+            .Z(n14_adj_4));
+    defparam i1_2_lut.INIT = "0x8888";
+    FA2 count_215_add_4_1 (.A0(GND_net), .B0(GND_net), .C0(GND_net), .A1(GND_net), 
+        .B1(n4), .C1(n51[0]), .D1(n2013), .CI1(n2013), .CO0(n2013), 
+        .CO1(n1604), .S1(n41[0]));
+    defparam count_215_add_4_1.INIT0 = "0xc33c";
+    defparam count_215_add_4_1.INIT1 = "0xc33c";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_1 (.A(n1073), .B(\vpos_count[3] ), 
+            .Z(n15_adj_2));
+    defparam i1_2_lut_adj_1.INIT = "0x8888";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_2 (.A(n1073), .B(\vpos_count[6] ), 
+            .Z(n12_adj_5));
+    defparam i1_2_lut_adj_2.INIT = "0x8888";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_3 (.A(n1073), .B(\vpos_count[5] ), 
+            .Z(n13_adj_3));
+    defparam i1_2_lut_adj_3.INIT = "0x8888";
+    FA2 count_215_add_4_5 (.A0(GND_net), .B0(GND_net), .C0(n51[3]), .D0(n1606), 
+        .CI0(n1606), .A1(GND_net), .B1(GND_net), .C1(n51[4]), .D1(n2031), 
+        .CI1(n2031), .CO0(n2031), .CO1(n1608), .S0(n41[3]), .S1(n41[4]));
+    defparam count_215_add_4_5.INIT0 = "0xc33c";
+    defparam count_215_add_4_5.INIT1 = "0xc33c";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_4 (.A(n1073), .B(\vpos_count[7] ), 
+            .Z(n11_adj_6));
+    defparam i1_2_lut_adj_4.INIT = "0x8888";
+    (* lut_function="(!(A (B+!(C))+!A (B+!(C (D)))))" *) LUT4 i1396_4_lut (.A(n14_adj_7), 
+            .B(n6), .C(n814), .D(n920), .Z(n1086));
+    defparam i1396_4_lut.INIT = "0x3020";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i2 (.D(n41[2]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[2]));
+    defparam count_215__i2.REGSET = "RESET";
+    defparam count_215__i2.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i3 (.D(n41[3]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[3]));
+    defparam count_215__i3.REGSET = "RESET";
+    defparam count_215__i3.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i4 (.D(n41[4]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[4]));
+    defparam count_215__i4.REGSET = "RESET";
+    defparam count_215__i4.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i5 (.D(n41[5]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[5]));
+    defparam count_215__i5.REGSET = "RESET";
+    defparam count_215__i5.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i6 (.D(n41[6]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[6]));
+    defparam count_215__i6.REGSET = "RESET";
+    defparam count_215__i6.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i7 (.D(n41[7]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[7]));
+    defparam count_215__i7.REGSET = "RESET";
+    defparam count_215__i7.SRMODE = "CE_OVER_LSR";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i8 (.D(n41[8]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[8]));
+    defparam count_215__i8.REGSET = "RESET";
+    defparam count_215__i8.SRMODE = "CE_OVER_LSR";
+    VLO i1 (.Z(GND_net));
+    FA2 count_215_add_4_9 (.A0(GND_net), .B0(GND_net), .C0(n51[7]), .D0(n1610), 
+        .CI0(n1610), .A1(GND_net), .B1(GND_net), .C1(n51[8]), .D1(n2037), 
+        .CI1(n2037), .CO0(n2037), .S0(n41[7]), .S1(n41[8]));
+    defparam count_215_add_4_9.INIT0 = "0xc33c";
+    defparam count_215_add_4_9.INIT1 = "0xc33c";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_5 (.A(n1073), .B(\vpos_count[0] ), 
+            .Z(n18_adj_9));
+    defparam i1_2_lut_adj_5.INIT = "0x8888";
+    (* lut_function="(A+(B))" *) LUT4 i1335_2_lut (.A(n18_adj_8), .B(hpos_count[1]), 
+            .Z(n1824));
+    defparam i1335_2_lut.INIT = "0xeeee";
+    FA2 count_215_add_4_7 (.A0(GND_net), .B0(GND_net), .C0(n51[5]), .D0(n1608), 
+        .CI0(n1608), .A1(GND_net), .B1(GND_net), .C1(n51[6]), .D1(n2034), 
+        .CI1(n2034), .CO0(n2034), .CO1(n1610), .S0(n41[5]), .S1(n41[6]));
+    defparam count_215_add_4_7.INIT0 = "0xc33c";
+    defparam count_215_add_4_7.INIT1 = "0xc33c";
+    FA2 count_215_add_4_3 (.A0(GND_net), .B0(GND_net), .C0(n51[1]), .D0(n1604), 
+        .CI0(n1604), .A1(GND_net), .B1(GND_net), .C1(n51[2]), .D1(n2028), 
+        .CI1(n2028), .CO0(n2028), .CO1(n1606), .S0(n41[1]), .S1(n41[2]));
+    defparam count_215_add_4_3.INIT0 = "0xc33c";
+    defparam count_215_add_4_3.INIT1 = "0xc33c";
+    (* lut_function="(A (B))" *) LUT4 i1_2_lut_adj_6 (.A(n1073), .B(\vpos_count[1] ), 
+            .Z(n17_adj_10));
+    defparam i1_2_lut_adj_6.INIT = "0x8888";
+    (* lut_function="(A (B)+!A (B (C+(D))))" *) LUT4 i1_4_lut (.A(hpos_count[2]), 
+            .B(hpos_count[3]), .C(hpos_count[0]), .D(hpos_count[1]), .Z(n4_adj_78));
+    defparam i1_4_lut.INIT = "0xccc8";
     (* lut_function="(A+(B+(C)))" *) LUT4 i1_2_lut_3_lut (.A(hpos_count[7]), 
-            .B(hpos_count[6]), .C(hpos_count[5]), .Z(n621));
+            .B(hpos_count[5]), .C(hpos_count[6]), .Z(n827));
     defparam i1_2_lut_3_lut.INIT = "0xfefe";
-    VLO i1 (.Z(GND_net));
-    FA2 count_176_add_4_5 (.A0(GND_net), .B0(GND_net), .C0(hpos_count[3]), 
-        .D0(n1274), .CI0(n1274), .A1(GND_net), .B1(GND_net), .C1(hpos_count[4]), 
-        .D1(n1676), .CI1(n1676), .CO0(n1676), .CO1(n1276), .S0(n41[3]), 
-        .S1(n41[4]));
-    defparam count_176_add_4_5.INIT0 = "0xc33c";
-    defparam count_176_add_4_5.INIT1 = "0xc33c";
     VHI i2 (.Z(VCC_net));
-    (* syn_use_carry_chain=1 *) FD1P3XZ count_176__i4 (.D(n41[4]), .SP(n701), 
-            .CK(int_osc), .SR(n1011), .Q(hpos_count[4]));
-    defparam count_176__i4.REGSET = "RESET";
-    defparam count_176__i4.SRMODE = "CE_OVER_LSR";
-    
-endmodule
-
-//
-// Verilog Description of module line_buffer
-//
-
-module line_buffer (input \hpos_count[3] , input n8, input hpos_count_5__N_26, 
-            input \hpos_count[0] , input \hpos_count[1] , output [7:0]odd_pixel, 
-            input \hpos_count[2] , input \hpos_count[4] , input n7, input int_osc);
-    
-    (* is_clock=1 *) wire int_osc;
-    
-    wire GND_net, VCC_net;
-    
-    VLO i1 (.Z(GND_net));
-    VHI i2 (.Z(VCC_net));
-    (* ECO_MEM_TYPE="EBR", ECO_MEM_ID="\\odd_line/display_line", ECO_MEM_SIZE="[8, 256]", ECO_MEM_BLOCK_SIZE="[8, 256]", ECO_MEM_BLOCK_POS="[0, 0]" *) EBR_B hpos_count_0__I_0 (.RADDR10(GND_net), 
-            .RADDR9(GND_net), .RADDR8(GND_net), .RADDR7(n7), .RADDR6(n8), 
-            .RADDR5(hpos_count_5__N_26), .RADDR4(\hpos_count[4] ), .RADDR3(\hpos_count[3] ), 
-            .RADDR2(\hpos_count[2] ), .RADDR1(\hpos_count[1] ), .RADDR0(\hpos_count[0] ), 
-            .WADDR10(GND_net), .WADDR9(GND_net), .WADDR8(GND_net), .WADDR7(n7), 
-            .WADDR6(n8), .WADDR5(hpos_count_5__N_26), .WADDR4(\hpos_count[4] ), 
-            .WADDR3(\hpos_count[3] ), .WADDR2(\hpos_count[2] ), .WADDR1(\hpos_count[1] ), 
-            .WADDR0(\hpos_count[0] ), .MASK_N15(GND_net), .MASK_N14(GND_net), 
-            .MASK_N13(GND_net), .MASK_N12(GND_net), .MASK_N11(GND_net), 
-            .MASK_N10(GND_net), .MASK_N9(GND_net), .MASK_N8(GND_net), 
-            .MASK_N7(GND_net), .MASK_N6(GND_net), .MASK_N5(GND_net), .MASK_N4(GND_net), 
-            .MASK_N3(GND_net), .MASK_N2(GND_net), .MASK_N1(GND_net), .MASK_N0(GND_net), 
-            .WDATA15(GND_net), .WDATA14(GND_net), .WDATA13(GND_net), .WDATA12(GND_net), 
-            .WDATA11(GND_net), .WDATA10(GND_net), .WDATA9(GND_net), .WDATA8(GND_net), 
-            .WDATA7(GND_net), .WDATA6(GND_net), .WDATA5(GND_net), .WDATA4(GND_net), 
-            .WDATA3(GND_net), .WDATA2(GND_net), .WDATA1(GND_net), .WDATA0(GND_net), 
-            .RCLKE(VCC_net), .RCLK(int_osc), .RE(VCC_net), .WCLKE(VCC_net), 
-            .WCLK(int_osc), .WE(GND_net), .RDATA14(odd_pixel[7]), .RDATA12(odd_pixel[6]), 
-            .RDATA10(odd_pixel[5]), .RDATA8(odd_pixel[4]), .RDATA6(odd_pixel[3]), 
-            .RDATA4(odd_pixel[2]), .RDATA2(odd_pixel[1]), .RDATA0(odd_pixel[0]));
-    defparam hpos_count_0__I_0.INIT_0 = "0x0050005000500050004500450045004500440044004400440041004100410041";
-    defparam hpos_count_0__I_0.INIT_1 = "0x0044004400440044004100410041004100540054005400540051005100510051";
-    defparam hpos_count_0__I_0.INIT_2 = "0x0054005400540054005100510051005100500050005000500045004500450045";
-    defparam hpos_count_0__I_0.INIT_3 = "0x0050005000500050004500450045004500440044004400440041004100410041";
-    defparam hpos_count_0__I_0.INIT_4 = "0x0044004400440044004100410041004100540054005400540051005100510051";
-    defparam hpos_count_0__I_0.INIT_5 = "0x0054005400540054005100510051005100500050005000500045004500450045";
-    defparam hpos_count_0__I_0.INIT_6 = "0x0050005000500050004500450045004500440044004400440041004100410041";
-    defparam hpos_count_0__I_0.INIT_7 = "0x0044004400440044004100410041004100540054005400540051005100510051";
-    defparam hpos_count_0__I_0.INIT_8 = "0x0054005400540054005100510051005100500050005000500045004500450045";
-    defparam hpos_count_0__I_0.INIT_9 = "0x0050005000500050004500450045004500440044004400440041004100410041";
-    defparam hpos_count_0__I_0.INIT_A = "0x0044004400440044004100410041004100540054005400540051005100510051";
-    defparam hpos_count_0__I_0.INIT_B = "0x0054005400540054005100510051005100500050005000500045004500450045";
-    defparam hpos_count_0__I_0.INIT_C = "0x0050005000500050004500450045004500440044004400440041004100410041";
-    defparam hpos_count_0__I_0.INIT_D = "0x0044004400440044004100410041004100540054005400540051005100510051";
-    defparam hpos_count_0__I_0.INIT_E = "0x0054005400540054005100510051005100500050005000500045004500450045";
-    defparam hpos_count_0__I_0.INIT_F = "0x0000000000000000000000000000000000000000000000000000000000000000";
-    defparam hpos_count_0__I_0.DATA_WIDTH_W = "8";
-    defparam hpos_count_0__I_0.DATA_WIDTH_R = "8";
+    (* syn_use_carry_chain=1 *) FD1P3XZ count_215__i0 (.D(n41[0]), .SP(VCC_net), 
+            .CK(int_osc), .SR(pwr_on_reset_sreg_7__N_71), .Q(hpos_count[0]));
+    defparam count_215__i0.REGSET = "RESET";
+    defparam count_215__i0.SRMODE = "CE_OVER_LSR";
     
 endmodule
