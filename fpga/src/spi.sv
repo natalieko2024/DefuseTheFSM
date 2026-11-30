@@ -1,53 +1,63 @@
-module spi(input logic clk,
+module spi(input logic clk, reset,
            input  logic sck, sdi, cs,
            output logic sdo,
-           output  logic display_configured = 1'b0);
+           output logic received_flag,
+           output  logic [7:0] received_data);
 
-    // shift registers so that sdi_sync[1] lines upu with sck_sync[1]
-    logic [2:0] sck_sync, cs_sync;
-    logic [1:0] sdi_sync;
+    // 3-FF synchronizer for edge detection on sck, 2-FF for cs and sdi
+    logic [2:0] sck_sr;
+    logic [1:0] cs_sr, sdi_sr;
 
     always_ff @(posedge clk) begin
-        sck_sync <= {sck_sync[1:0], sck};
-        cs_sync <= {cs_sync[1:0], cs};
-        sdi_sync <= {sdi_sync[0], sdi};
+        if (reset) begin
+            sck_sr  <= 3'b000;
+            cs_sr <= 2'b00;
+            sdi_sr <= 2'b00;
+        end else begin
+            sck_sr  <= {sck_sr[1:0], sck};
+            cs_sr <= {cs_sr[0], cs};
+            sdi_sr <= {sdi_sr[0], sdi};
+        end
     end
 
-    // control signals
-    logic cs_active, frame_start, frame_end, sck_rise;
-    assign cs_active = ~cs_sync[1];
-    assign frame_start = (cs_sync[2:1] == 2'b10);
-    assign frame_end = (cs_sync[2:1] == 2'b01);
-    assign sck_rise = (sck_sync[2:1] == 2'b01); // check for rising edge
+    // Edge detection and signal sync
+    logic sck_posedge;
+    logic cs_sync;
+    logic sdi_sync;
 
-    logic [2:0] clk_count; // count SCK edges to determine which bit of the frame we're on
-    logic [7:0] receive_shift; // shift register for receiving data
-    logic [7:0] receive_data; // copy of received data packet
-    logic receive_flag; // flag to indicate full packet received
-    logic stall; // flag to indicate gap between CS falling and CS rising edge
+    assign sck_posedge = (sck_sr[2:1] == 2'b01);
+    assign cs_sync = cs_sr[1];
+    assign sdi_sync = sdi_sr[1];
+
+    logic [2:0] bit_count; // count SCK edges to determine which bit of the frame we're on
+    logic [7:0] receive_sr; // shift register for receiving data
 
     always_ff @(posedge clk) begin
-        // packet receiving (check CS edges)
-        if (frame_start) begin
-            stall <= 1'b1;
-            receive_flag <= 1'b0;
-        end else if (frame_end && stall) begin
-            stall <= 1'b0;
-            if (receive_flag && receive_data == 8'b01000001) display_configured <= 1'b1; // display is configured
-        end
+        if (reset) begin
+            receive_sr <= 8'b0;
+            bit_count <= 3'b0;
+            received_data <= 8'b0;
 
-        // bit receiving (check SCK edges)
-        if (!cs_active) clk_count <= 3'b000;
-        else if (sck_rise) begin
-            receive_shift <= {receive_shift[6:0], sdi_sync[1]};
-            clk_count <= clk_count + 3'b001;
-            if (clk_count == 3'b111 && !receive_flag) begin //8th bit of byte and full next packet first byte
-                receive_data <= {receive_shift[6:0], sdi_sync[1]}; // save full byte
-                receive_flag <= 1'b1; // set flag to indicate full byte received
+        end else begin
+            received_flag <= 1'b0; // Default: 1-cycle pulse
+
+            if (!cs_sync) begin // if aborted mid-cycle
+                bit_count <= 3'b0;
+            end else if (sck_posedge) begin
+                if (bit_count == 3'd7) begin
+                    received_data <= {receive_sr[6:0], sdi_sync};
+                    received_flag <= 1'b1;
+                    bit_count <= 3'b0;
+                end else begin
+                    receive_sr <= {receive_sr[6:0], sdi_sync};
+                    bit_count <= bit_count + 1'b1;
+                end
             end
         end
     end
 
     // send nothing back
     assign sdo = 1'b0;
+
 endmodule
+
