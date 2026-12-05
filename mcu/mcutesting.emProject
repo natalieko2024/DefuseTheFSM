@@ -45,7 +45,8 @@
       target_reset_script="Reset();" />
     <configuration
       Name="Debug"
-      c_user_include_directories=".;$(ProjectDir)/src;$(ProjectDir)/lib" />
+      c_user_include_directories=".;$(ProjectDir)/src;$(ProjectDir)/lib"
+      linker_printf_fp_enabled="Float" />
     <folder Name="CMSIS Files">
       <file file_name="STM32L4xx/Device/Include/stm32l4xx.h" />
       <file file_name="STM32L4xx/Device/Source/system_stm32l4xx.c">
@@ -64,6 +65,7 @@
       <configuration Name="Common" filter="c;cpp;cxx;cc;h;s;asm;inc" />
       <folder Name="lib" exclude="" filter="" path="lib" recurse="No" />
       <folder Name="src" exclude="" filter="" path="src" recurse="No" />
+      <file file_name="../../../../../../Desktop/libPDMFilter_CM4_GCC_wc32.a" />
       <file file_name="main.c">
         <configuration Name="Debug" build_exclude_from_build="Yes" />
       </file>

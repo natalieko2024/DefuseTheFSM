@@ -14,7 +14,7 @@
 #define MISO_PIN PB4
 #define SCK_PIN PA5
 #define CE_PIN PB0
-#define REGDATA_PIN PA8
+#define REGDATA_PIN PA12//PA8
 
 // reset display pin
 # define LCD_RST PA11

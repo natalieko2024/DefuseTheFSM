@@ -4,25 +4,20 @@
 #include "STM32L432KC_RCC.h"
 
 void configurePLL() {
-   // Set clock to 80 MHz
-   // Output freq = (src_clk) * (N/M) / P
-   // (4 MHz) * (80/2) * 2  = 80 MHz
-   // M:, N:, P:
-   // Use HSI as PLLSRC
+   // 80 MHz = 4 MHz (MSI) / M(1) * N(40) / R(2); PLL input stays at 4 MHz (in spec: 4-16 MHz)
+   RCC->CR &= ~RCC_CR_PLLON;                        // turn off PLL
+   while (RCC->CR & RCC_CR_PLLRDY);                 // wait until it's off
 
-   RCC->CR &= ~_FLD2VAL(RCC_CR_PLLON, RCC->CR); // Turn off PLL
-   while (_FLD2VAL(RCC_CR_PLLRDY, 1) != 0); // Wait till PLL is unlocked (e.g., off)
+   RCC->PLLCFGR = (RCC->PLLCFGR & ~(RCC_PLLCFGR_PLLSRC | RCC_PLLCFGR_PLLM |
+                                    RCC_PLLCFGR_PLLN   | RCC_PLLCFGR_PLLR))
+                | RCC_PLLCFGR_PLLSRC_MSI
+                | (0U  << RCC_PLLCFGR_PLLM_Pos)     // M = 1
+                | (40U << RCC_PLLCFGR_PLLN_Pos)     // N = 40
+                | (0U  << RCC_PLLCFGR_PLLR_Pos)     // R = 2
+                | RCC_PLLCFGR_PLLREN;
 
-   // Load configuration
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLSRC, RCC_PLLCFGR_PLLSRC_MSI);
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLM, 0b001); // M = 2
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLN, 80);    // N = 80
-   RCC->PLLCFGR |= _VAL2FLD(RCC_PLLCFGR_PLLR, 0b00);  // R = 2
-   RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN;                // Enable PLLCLK output
-
-   // Enable PLL and wait until it's locked
    RCC->CR |= RCC_CR_PLLON;
-   while(_FLD2VAL(RCC_CR_PLLRDY, RCC->CR) == 0);
+   while (!(RCC->CR & RCC_CR_PLLRDY));              // wait for lock
 }
 
 void configureClock(){
