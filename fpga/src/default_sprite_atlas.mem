@@ -1,0 +1,20 @@
+// Header is 4 words (size 16 bits) that is an index of the active sprites
+// first bit being set means an active sprite at 0x04, this continues in ascending order
+
+// Every sprite has data structured as follows:
+// w0: BLANK[6:0], y_pos[8:0]
+// w1: scale[2:0], BLANK[3:0], height[8:0]
+// w2: width[7:0], x_pos[7:0]
+// w3: spram_sel[1:0], spram_addr[13:0]
+
+// Index and header for EBR
+1000_0000_0000_0000 // [0x00]
+0000_0000_0000_0000 // [0x01]
+0000_0000_0000_0000 // [0x02]
+0000_0000_0000_0000 // [0x03]
+
+// First sprite
+0000000_011000110 // [0x04]
+101_0000_000000011 // [0x05]
+00000110_00100110 // [0x06]
+00_10100010000000 // [0x07]

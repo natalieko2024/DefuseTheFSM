@@ -15,10 +15,10 @@ module top(input logic sck, sdi, cs,
     logic display_configured;
     spi_data_handler spi_handler(.clk, .reset, .sck, .sdi, .cs, .display_configured);
 
+    logic [8:0] vpos_count;
     logic [8:0] next_y;
     assign next_y = vpos_count - 9'(VSYNC + VBP - 1); // 0..319 during pre-fill lines
     logic [8:0] hpos_count; // position on visible & invisible canvas
-    logic [8:0] vpos_count;
 
     logic spram1_we;
     logic [13:0] startup_addr;
@@ -27,7 +27,6 @@ module top(input logic sck, sdi, cs,
 
     // WRITE BACKGROUND PIXELS TO LINE BUFFERS
     logic [3:0] dotclk_count;
-    
 
     logic [7:0] background_pixel;
     logic copy_background;
@@ -37,10 +36,18 @@ module top(input logic sck, sdi, cs,
         .count(background_pixel)); // only active until background written
 
 
+    logic [8:0] next_y_sync;
+    logic in_prefill_lines;
+    assign in_prefill_lines = (vpos_count >= (VSYNC + VBP - 1)) && (vpos_count <= (VSYNC + VBP + VDAT - 2));
+
+    always_ff @(posedge clk) begin
+        next_y_sync <= next_y;
+    end
+
     always_ff @(posedge clk) begin
         if (reset) begin
             copy_background <= 1'b0;
-        end else if (hpos_count == 0 && dotclk_count == 0 && vpos_count >= (VSYNC + VBP - 1) && vpos_count <= (VSYNC + VBP + VDAT - 2)) begin
+        end else if (hpos_count == 0 && dotclk_count == 0 && in_prefill_lines) begin
             // valid vertical data region - 1
             copy_background <= 1'b1; // Start at HSYNC for lines 0..319
         end else if (background_pixel >= HDAT-1) begin
@@ -48,32 +55,53 @@ module top(input logic sck, sdi, cs,
         end
     end
 
-    logic [13:0] spram1_read_addr;
-    assign spram1_read_addr = {next_y[8:1], background_pixel[7:2]};
-    logic [15:0] spram1_data_out;
+    logic sprite_reset, sprite_enable, sprite_done;
 
-    // write it on every single count, but something something
-    SP256K spram1( // TODO this stays in the top module (with lower-down interconnects)
+    // Hold sprite FSM in reset until background finishes writing to the linebuffer, then run until sprite_done
+    assign sprite_reset = reset || !in_prefill_lines || copy_background || bg_lb_write_en;
+    assign sprite_enable = !sprite_reset && !sprite_done;
+
+    logic [13:0] spram1_background_addr;
+    assign spram1_background_addr = {next_y[8:1], background_pixel[7:2]};
+    logic [15:0] spram1_data_out;
+    logic [1:0]  sprite_spram_idx;
+    logic [13:0] sprite_spram_addr;
+
+    SP256K spram1(
         .DI(startup_data),
-        .AD(spram1_we ? startup_addr : spram1_read_addr),
+        .AD(spram1_we ? startup_addr : (sprite_enable ? sprite_spram_addr : spram1_background_addr)),
         .MASKWE(4'b1111),
         .WE(spram1_we),
-        .CS(1'b1), //fuck power efficiency
+        .CS(1'b1),
         .CK(clk),
         .STDBY(1'b0),
         .SLEEP(1'b0),
         .PWROFF_N(1'b1),
         .DO(spram1_data_out));
 
-    // TODO expand this to also MUX the signals if coming from background or overlay
+    // Background write
+    logic [7:0] bg_lb_write_idx;
+    logic bg_lb_write_en;
+    always_ff @(posedge clk) begin
+        bg_lb_write_en  <= copy_background;
+        bg_lb_write_idx <= background_pixel;  // 1-cycle delayed background_pixel to match SPRAM latency
+    end
+    logic [7:0] bg_lb_write_data;
+    assign bg_lb_write_data = bg_lb_write_idx[1] ? spram1_data_out[15:8] : spram1_data_out[7:0];
+
+    // Sprite write
+    logic spr_lb_write_en;
+    logic [7:0] spr_lb_write_addr;
+    logic [7:0] spr_lb_write_data;
+
+    // muxing background and sprite signals
+    logic lb_write_en;
     logic [7:0] lb_write_idx;
     logic [7:0] lb_write_data;
-    logic lb_write_en;
-    always_ff @(posedge clk) begin
-        lb_write_en <= copy_background;
-        lb_write_idx <= background_pixel; // 1-cycle delayed background_pixel to match SPRAM latency
-    end
-    assign lb_write_data = lb_write_idx[1] ? spram1_data_out[15:8] : spram1_data_out[7:0];
+
+    assign lb_write_en = sprite_enable ? spr_lb_write_en : bg_lb_write_en;
+    assign lb_write_idx = sprite_enable ? spr_lb_write_addr : bg_lb_write_idx;
+    assign lb_write_data = sprite_enable ? spr_lb_write_data : bg_lb_write_data;
 
 
     // LINE BUFFERS
@@ -110,11 +138,40 @@ module top(input logic sck, sdi, cs,
         .display_vsync,
         .display_rgb565);
 
+
+    logic [7:0]  atlas_read_addr, atlas_write_addr;
+    logic [15:0] atlas_data_in, atlas_data_out;
+    logic atlas_write_en;
+
+    assign atlas_write_en = 1'b0;
+    assign atlas_write_addr = 8'd0;
+    assign atlas_data_in = 16'd0;
+
+    // TODO timing issues here, need a synchronizer
+    sprite_atlas sprite_atlas_inst (.clk,
+        .write_en (atlas_write_en),
+        .read_index (atlas_read_addr),
+        .write_index(atlas_write_addr),
+        .data_in (atlas_data_in),
+        .data_out (atlas_data_out));
+
+    sprites_to_linebuffers sprites_to_lb_inst (.clk,
+        .reset (sprite_reset),
+        .enable (sprite_enable),
+        .current_y_pos (next_y_sync),
+        .atlas_data_out,
+        .spram_data_out (spram1_data_out),
+        .atlas_read_addr,
+        .current_sprite_spram_idx (sprite_spram_idx),
+        .spram_fetch_sprite_px_addr (sprite_spram_addr),
+        .line_buf_write_en (spr_lb_write_en),
+        .line_buf_write_addr (spr_lb_write_addr),
+        .line_buf_write_data (spr_lb_write_data),
+        .done (sprite_done));
+
     // RANDOM TESTS
 
     assign testing_flag = lb_write_en;
 
 endmodule
 
-
-// TODO write 1 more module: background fetcher/handler
