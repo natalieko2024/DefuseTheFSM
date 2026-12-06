@@ -23,6 +23,8 @@ verilator --cc --exe --build -j 0 \
   src/HDL_parameters.sv \
   src/clk_and_rst.sv \
   src/generate_startup_data.sv\
+  src/sprites_to_linebuffers.sv\
+  src/sprite_atlas.sv\
   sim/tb_display_tests.cpp
 
 cd sim
