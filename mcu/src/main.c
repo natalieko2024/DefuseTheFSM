@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 #include "main.h"
 #include "ILI9341V.h"
 #include "sprite.h"
@@ -14,16 +15,28 @@
 #include "sd.h"
 #include "spriteload.h"
 #include "mic.h"
+#include "encoder.h"
 
-static const float whistle_hz[4] = { 697.0f, 770.0f, 852.0f, 941.0f };
+// The four speeds, in rev/s (measure what's comfortable by hand and adjust)
+static const float target_speed[4] = { 0.5f, 1.0f, 1.5f, 2.0f };
 
-#define MIN_ENERGY     5e7f   // below this: treat as silence (set from real readings)
-#define DOMINANCE      3.0f   // best tone must be at least 4x the second-best
-#define HOLD_BLOCKS    3      // same winner for ~100 ms
+static const float whistle_hz[4] = { 680.0f, 747.0f, 820.0f, 905.0f };
 
 static FATFS    fs;
 static uint8_t  sprite_buf[10240];
 static sprite_t spr;
+
+// Function used by printf to send characters to the laptop
+int _write(int file, char *ptr, int len) {
+  int i = 0;
+  for (i = 0; i < len; i++) {
+    ITM_SendChar((*ptr++));
+  }
+  return len;
+}
+
+int waiting = 0;         // 1 = between stages: waiting for the player to stop
+int rest    = 0;         // blocks the player has been stopped while waiting
 
 int main(void) {
 
@@ -33,6 +46,9 @@ int main(void) {
     gpioEnable(GPIO_PORT_A);
     gpioEnable(GPIO_PORT_B);
     gpioEnable(GPIO_PORT_C);
+
+    pinMode(SOLENOID_PIN, GPIO_OUTPUT);
+    digitalWrite(SOLENOID_PIN, 0);
 
     // SD card deselected before anything uses the shared SPI bus
     pinMode(SD_CE_PIN, GPIO_OUTPUT);
@@ -63,41 +79,93 @@ int main(void) {
     (void)fpccr;                            // breakpoint here, then look at fpccr
     float level[4], energy;
     int   candidate = -1, count = 0;
-    pinMode(PB3, GPIO_OUTPUT);
-    digitalWrite(PB3, 0);
-    pinMode(PA9, GPIO_OUTPUT);
-    digitalWrite(PA9, 0);
+
+    encoder_init();
+
+    int   stage    = 0;      // 0-3: whistle 'stage' at target_speed[stage]; 4 = passed
+    int lost = 0;            // 1 = player broke off too long: game over
+    float speed    = 0.0f;   // latest measured speed
+    int   progress = 0;      // blocks held so far in this stage
+    int wrong = 0;           // wrong blocks in a row
+    int idle  = 0;           // idle blocks in a row
 
     while (1) {
-        if (!mic_read(level, &energy)) continue;          // wait for the next 32.8 ms block
+        float s;
+        if (encoder_update(&s)) speed = s;                // new speed every 250 ms
 
-        // strongest and second-strongest tone in this block
+        if (!mic_read(level, &energy)) continue;          // new mic block every 32.8 ms
+        if (stage >= 4 || lost) continue;                 // game finished: passed or lost
+
+        // which whistle (if any) is clearly playing
         int best = 0;
         for (int t = 1; t < 4; t++) if (level[t] > level[best]) best = t;
         float second = 0.0f;
         for (int t = 0; t < 4; t++) if (t != best && level[t] > second) second = level[t];
+        int winner = -1;
+        if (energy > MIN_ENERGY && level[best] > DOMINANCE * second) winner = best;
 
-        // clear winner only if loud enough and well above the runner-up
-        int winner = -1;                                  // -1 = no clear tone
-        if (energy > MIN_ENERGY && level[best] > DOMINANCE * second)
-            winner = best;
+        // this stage: whistle 'stage' at target_speed[stage]
+        float target = target_speed[stage];
+        int at_speed = fabsf(speed - target) <= SPEED_TOL * target;       // absolute value
 
-        // require the same winner for HOLD_BLOCKS blocks in a row
-        if (winner == candidate) count++;
-        else { candidate = winner; count = 1; }
+        // speed feedback LEDs: exactly one is on
+        int too_slow = speed < target * (1.0f - SPEED_TOL);
+        int too_fast = speed > target * (1.0f + SPEED_TOL);
 
-        if (candidate == 0 && count == HOLD_BLOCKS) {
-            digitalWrite(PB3, 1);                         // whistle 'candidate' recognized
+        int ok        = (winner == stage) && at_speed;
+        int whistling = (winner >= 0);              // any clear whistle
+        int spinning  = (speed > SPIN_MIN);         // motor turning at all
+
+        static int blk = 0;
+        if (++blk >= 10) {                         // about 3 lines per second
+            blk = 0;
+            printf("stage=%d prog=%d/%d wrong=%d/%d idle=%d | ok=%d winner=%d speed=%.2f target=%.2f | E=%.1e lv=%.2f %.2f %.2f %.2f\n",
+                   stage, progress, HOLD_COUNT, wrong, WRONG_BLOCKS, idle,
+                   ok, winner, speed, target,
+                   energy, level[0], level[1], level[2], level[3]);
         }
 
-        if (candidate == 1 && count == HOLD_BLOCKS) {
-            digitalWrite(PA9, 1);                         // whistle 'candidate' recognized
+        if (waiting) {
+            if (whistling || spinning) {
+                rest = 0;                          // still going: keep waiting for them to stop
+            } else if (++rest >= REST_BLOCKS) {
+                waiting = 0;                       // stopped long enough: next stage is ready
+                printf("Stage %d ready\n", stage);
+                // e.g. LED on / show the next stage's whistle on the display
+            }
+            continue;                              // no progress, no penalties while waiting
         }
 
-        if (candidate == 2 && count == HOLD_BLOCKS) {
+        if (ok) {                                   // CORRECT
+            progress++;
+            wrong = 0;
+            idle  = 0;
+        } else if (whistling || spinning) {         // WRONG: doing something, but not the right thing
+            idle = 0;
+            if (++wrong > WRONG_BLOCKS) {
+                lost = 1;
+                digitalWrite(SOLENOID_PIN, 1);
+                printf("LOST at stage %d: wrong for %d ms (winner=%d speed=%.2f)\n",
+                       stage, WRONG_MS, winner, speed);
+                break;
+            }
+        } else {                                    // IDLE: not whistling, not spinning
+            wrong = 0;
+            if (progress > 0 && ++idle > IDLE_BLOCKS) {
+                progress = 0;                       // stopped partway: start this stage over
+                idle = 0;
+            }
         }
 
-        if (candidate == 3 && count == HOLD_BLOCKS) {
+        if (progress >= HOLD_COUNT) {
+            stage++;
+            progress = 0;
+            wrong = 0;
+            idle = 0;
+            if (stage == 4) break;                 // all done: no pause needed
+            waiting = 1;                           // pause before the next stage
+            rest = 0;
+            printf("Stage %d done, stop to continue\n", stage);
         }
     }
 }
