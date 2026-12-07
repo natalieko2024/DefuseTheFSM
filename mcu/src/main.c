@@ -23,8 +23,6 @@ static const float target_speed[4] = { 0.5f, 1.0f, 1.5f, 2.0f };
 static const float whistle_hz[4] = { 680.0f, 747.0f, 820.0f, 905.0f };
 
 static FATFS    fs;
-static uint8_t  sprite_buf[10240];
-static sprite_t spr;
 
 // Function used by printf to send characters to the laptop
 int _write(int file, char *ptr, int len) {
@@ -66,13 +64,43 @@ int main(void) {
     initDisplay();
     delay_millis(TIM16, 2000);
 
-    //if (f_mount(&fs, "", 1) != FR_OK) { /* error: card not found or not FAT32 */ }
-    //if (!sprite_load("TEST.BIN", &spr, sprite_buf, sizeof sprite_buf)) { /* error */ }
-
-    //sendData(sprite_buf, spr.count, 0b0, 0b0, 0b1, 0b0, 0b0); // write, memory, SPRAM, block 0
-    //sendEBRData(0, 0, spr.count, spr.width, 0b0, 0b0, 0b100, 0b0); // EBR block 0 address 0x04
-
+    f_mount(&fs, "", 1);
     sendBackgroundFill(0x0D);
+
+    //spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack;
+    //loadSprite("DECODE.BIN", &decode);
+    //loadSprite("SLOT.BIN",   &slot);       // stored once
+    //loadSprite("WRBLUE.BIN", &wrblue);
+    //loadSprite("WRPINK.BIN", &wrpink);
+    //loadSprite("WRPURP.BIN", &wrpurp);
+    //loadSprite("WRBLACK.BIN", &wrblack);
+    //loadSprite("DECODE.BIN", &decode);
+
+    //// same SLOT image at four positions: four EBR entries pointing to the same SPRAM data
+    //sendEBRData(16, 4, 1, decode.height, decode.width, decode.block, decode.addr, 0x4, 0b0); // sprite 4
+
+    //sendEBRData(16, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x08, 0b0);  // sprite 0
+    //sendEBRData(72, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x0C, 0b0);  // sprite 1
+    //sendEBRData(128, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x10, 0b0);  // sprite 2
+    //sendEBRData(184, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x14, 0b0);  // sprite 3
+    //sendEBRData(16, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x18, 0b0);  // sprite 0
+    //sendEBRData(72, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x1C, 0b0);  // sprite 1
+    //sendEBRData(128, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x20, 0b0);  // sprite 2
+    //sendEBRData(184, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x24, 0b0);  // sprite 3
+    //sendEBRData(16, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x28, 0b0);  // sprite 0
+    //sendEBRData(72, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x2C, 0b0);  // sprite 1
+    //sendEBRData(128, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x30, 0b0);  // sprite 2
+    //sendEBRData(184, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x34, 0b0);  // sprite 3
+    //sendEBRData(16, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x38, 0b0);  // sprite 0
+    //sendEBRData(72, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x3C, 0b0);  // sprite 1
+    //sendEBRData(128, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x40, 0b0);  // sprite 2
+    //sendEBRData(184, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x44, 0b0);  // sprite 3
+    //sendEBRData(16, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x48, 0b0);  // sprite 0
+    //sendEBRData(72, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x4C, 0b0);  // sprite 1
+    //sendEBRData(128, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x50, 0b0);  // sprite 2
+    //sendEBRData(184, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x54, 0b0);  // sprite 3
+
+    //updateEBRHeader(0b0, 0x00, 0xF800);    // sprites 0-4 on                           // sprites 0 and 1 on
 
     // send display configured message to FPGA
     sendData(NULL, 0b0, 0b0, 0b1, 0b0, 0b00001, 0b0);
