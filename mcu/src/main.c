@@ -64,15 +64,18 @@ int main(void) {
     initSPI(0b011, 0, 0);
 
     initDisplay();
-    delay_millis(TIM16, 10000);
+    delay_millis(TIM16, 2000);
+
+    //if (f_mount(&fs, "", 1) != FR_OK) { /* error: card not found or not FAT32 */ }
+    //if (!sprite_load("TEST.BIN", &spr, sprite_buf, sizeof sprite_buf)) { /* error */ }
+
+    //sendData(sprite_buf, spr.count, 0b0, 0b0, 0b1, 0b0, 0b0); // write, memory, SPRAM, block 0
+    //sendEBRData(0, 0, spr.count, spr.width, 0b0, 0b0, 0b100, 0b0); // EBR block 0 address 0x04
+
+    sendBackgroundFill(0x0D);
 
     // send display configured message to FPGA
-    sendData(0b0, 0b0, NULL, 0b0, 0b0, 0b0, 0b1, 0b0, 0b00001);
-
-    if (f_mount(&fs, "", 1) != FR_OK) { /* error: card not found or not FAT32 */ }
-    if (!sprite_load("TEST.BIN", &spr, sprite_buf, sizeof sprite_buf)) { /* error */ }
-
-    sendData(spr.x, spr.y, sprite_buf, spr.count, spr.width, 1, 0, 1, 0); // write, memory, SPRAM, block 0
+    sendData(NULL, 0b0, 0b0, 0b1, 0b0, 0b00001, 0b0);
 
     mic_init(whistle_hz, 4);
     volatile uint32_t fpccr = FPU->FPCCR;   // FPU and FPCCR are defined in core_cm4.h (CMSIS)
