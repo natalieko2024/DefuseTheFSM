@@ -7,6 +7,7 @@
 
 #include "sd.h"
 #include "STM32L432KC.h"
+#include <stdio.h>
 
 #define SD_CS_LOW()   digitalWrite(SD_CE_PIN, 0)
 #define SD_CS_HIGH()  digitalWrite(SD_CE_PIN, 1)
@@ -75,12 +76,24 @@ int sd_init(void) {
         v2 = 1;
     }
 
+    r = sd_cmd(8, 0x000001AA, 0x87);
+    if (r == 0x01) {
+        for (int i = 0; i < 4; i++) resp[i] = spiSendReceive(0xFF);   // R7 trailing bytes
+        if (resp[2] != 0x01 || resp[3] != 0xAA) { sd_deselect(); return -2; }  // voltage not accepted
+        v2 = 1;
+    }
+
+    printf("CMD8 r=%02X v2=%d\n", r, v2);
+
     // ACMD41 (CMD55 then CMD41) until the card leaves idle state. Can take up to ~1 s.
+    uint8_t r55;
     for (int tries = 0; ; tries++) {
-        if (tries > 2000) { sd_deselect(); return -3; }
-        sd_cmd(55, 0, 0x01);
-        r = sd_cmd(41, v2 ? 0x40000000 : 0, 0x01);          // HCS bit set for v2 cards
+        r55 = sd_cmd(55, 0, 0x01);
+        r   = sd_cmd(41, v2 ? 0x40000000 : 0, 0x01);          // HCS bit set for v2 cards
+        if (tries < 5 || tries % 2000 == 0)
+            printf("try %d: CMD55=%02X CMD41=%02X\n", tries, r55, r);
         if (r == 0x00) break;
+        if (tries > 20000) { sd_deselect(); return -3; }    // ~8 s max; most cards finish in 1-2 s
     }
 
     if (v2) {

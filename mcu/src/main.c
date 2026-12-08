@@ -64,43 +64,15 @@ int main(void) {
     initDisplay();
     delay_millis(TIM16, 2000);
 
-    f_mount(&fs, "", 1);
-    sendBackgroundFill(0x0D);
+    int sd = sd_init();
+    printf("sd_init = %d\n", sd);
 
-    //spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack;
-    //loadSprite("DECODE.BIN", &decode);
-    //loadSprite("SLOT.BIN",   &slot);       // stored once
-    //loadSprite("WRBLUE.BIN", &wrblue);
-    //loadSprite("WRPINK.BIN", &wrpink);
-    //loadSprite("WRPURP.BIN", &wrpurp);
-    //loadSprite("WRBLACK.BIN", &wrblack);
-    //loadSprite("DECODE.BIN", &decode);
+    if (f_mount(&fs, "", 1) != FR_OK) { /* SD error: e.g. blink an LED / printf */ }
 
-    //// same SLOT image at four positions: four EBR entries pointing to the same SPRAM data
-    //sendEBRData(16, 4, 1, decode.height, decode.width, decode.block, decode.addr, 0x4, 0b0); // sprite 4
-
-    //sendEBRData(16, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x08, 0b0);  // sprite 0
-    //sendEBRData(72, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x0C, 0b0);  // sprite 1
-    //sendEBRData(128, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x10, 0b0);  // sprite 2
-    //sendEBRData(184, 40, 1, slot.height, slot.width, slot.block, slot.addr, 0x14, 0b0);  // sprite 3
-    //sendEBRData(16, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x18, 0b0);  // sprite 0
-    //sendEBRData(72, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x1C, 0b0);  // sprite 1
-    //sendEBRData(128, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x20, 0b0);  // sprite 2
-    //sendEBRData(184, 96, 1, slot.height, slot.width, slot.block, slot.addr, 0x24, 0b0);  // sprite 3
-    //sendEBRData(16, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x28, 0b0);  // sprite 0
-    //sendEBRData(72, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x2C, 0b0);  // sprite 1
-    //sendEBRData(128, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x30, 0b0);  // sprite 2
-    //sendEBRData(184, 152, 1, slot.height, slot.width, slot.block, slot.addr, 0x34, 0b0);  // sprite 3
-    //sendEBRData(16, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x38, 0b0);  // sprite 0
-    //sendEBRData(72, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x3C, 0b0);  // sprite 1
-    //sendEBRData(128, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x40, 0b0);  // sprite 2
-    //sendEBRData(184, 208, 1, slot.height, slot.width, slot.block, slot.addr, 0x44, 0b0);  // sprite 3
-    //sendEBRData(16, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x48, 0b0);  // sprite 0
-    //sendEBRData(72, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x4C, 0b0);  // sprite 1
-    //sendEBRData(128, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x50, 0b0);  // sprite 2
-    //sendEBRData(184, 264, 1, slot.height, slot.width, slot.block, slot.addr, 0x54, 0b0);  // sprite 3
-
-    //updateEBRHeader(0b0, 0x00, 0xF800);    // sprites 0-4 on                           // sprites 0 and 1 on
+    for (uint8_t w = 0; w < 4; w++) updateEBRHeader(0b0, w, 0x0000);   // all sprites off
+    sendBackgroundFill(0x0F);
+    
+    initSprites();
 
     // send display configured message to FPGA
     sendData(NULL, 0b0, 0b0, 0b1, 0b0, 0b00001, 0b0);

@@ -1,0 +1,434 @@
+// sprite.c
+// Natalie Ko
+// nko@g.hmc.edu
+// 17 Nov 2026
+// Source code for sprite functions
+
+#include "STM32L432KC_SPI.h"
+#include "STM32L432KC_TIM.h"
+#include "main.h"
+#include "sprite.h"
+#include "spriteload.h"
+
+static uint8_t  sprite_buf[1024];   // moved from main.c
+static sprite_t spr;                // moved from main.c
+
+spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
+
+// x, y is position data
+// pix is pixel data
+// n is pixel data size
+void sendSprite(const uint8_t *pix, int n) {
+    for (int i = 0; i < n; i++) spiSendReceive(pix[i]);
+}
+
+void sendMemAdr(uint8_t read, uint8_t mem, uint8_t type, uint8_t data) {
+    uint8_t packet = ((read & 0x01) << 7) | ((mem  & 0x01) << 6) | ((type & 0x01) << 5) | (data  & 0x1F);
+    spiSendReceive(packet);
+}
+
+void sendData(const uint8_t *pix, int n, uint8_t read, uint8_t mem, uint8_t type, uint8_t data, uint16_t spram_addr) {
+    digitalWrite(FPGA_CE_PIN, 0);
+    sendMemAdr(read, mem, type, data);
+    if (mem == 0 && type == 1) {                                  // SPRAM: 14-bit word address
+        spiSendReceive((uint8_t)((spram_addr >> 8) & 0x3F));      // addr[13:8]
+        spiSendReceive((uint8_t)(spram_addr & 0xFF));             // addr[7:0]
+    }
+    sendSprite(pix, n);
+    digitalWrite(FPGA_CE_PIN, 1);
+}
+
+void sendBackgroundFill(uint8_t color) {
+    digitalWrite(FPGA_CE_PIN, 0);
+    sendMemAdr(0b0, 0b0, 0b1, 0b0);      // memory, SPRAM, block 0
+    spiSendReceive(0x00);                // addr[13:8]
+    spiSendReceive(0x00);                // addr[7:0]
+    for (int row = 0; row < 160; row++) {
+        for (int i = 0; i < 120; i++) spiSendReceive(color);  // 60 visible words
+        for (int i = 0; i < 8;   i++) spiSendReceive(0x00);   // 4 pad words
+    }
+    digitalWrite(FPGA_CE_PIN, 1);
+}
+
+void sendEBRData(uint8_t x, uint16_t y, uint8_t scale, uint16_t height, uint8_t width,
+                 uint8_t spram_sel, uint16_t spram_addr, uint8_t ebr_addr, uint8_t data) {
+    digitalWrite(FPGA_CE_PIN, 0);
+    sendMemAdr(0b0, 0b0, 0b0, data);                                         // EBR block number
+    spiSendReceive(ebr_addr);
+    spiSendReceive((uint8_t)((y >> 8) & 0x01));                              // w0: y[8]
+    spiSendReceive((uint8_t)(y & 0xFF));                                     //     y[7:0]
+    spiSendReceive((uint8_t)(((scale & 0x7) << 5) | ((height >> 8) & 0x01)));// w1: scale, h[8]
+    spiSendReceive((uint8_t)(height & 0xFF));                                //     h[7:0]
+    spiSendReceive(width);                                                   // w2: width
+    spiSendReceive(x);                                                       //     x
+    spiSendReceive((uint8_t)(((spram_sel & 0x3) << 6) | ((spram_addr >> 8) & 0x3F))); // w3
+    spiSendReceive((uint8_t)(spram_addr & 0xFF));
+    digitalWrite(FPGA_CE_PIN, 1);
+}
+
+void updateEBRHeader(uint8_t data, uint8_t ebr_addr, uint16_t header_data) {
+    digitalWrite(FPGA_CE_PIN, 0);                 // start
+    sendMemAdr(0b0, 0b0, 0b0, data);
+    spiSendReceive(ebr_addr);
+    spiSendReceive((uint8_t)(header_data >> 8));     // bits 15:8
+    spiSendReceive((uint8_t)(header_data & 0xFF));   // bits 7:0
+    digitalWrite(FPGA_CE_PIN, 1);                 // end
+}
+
+#define SPRAM_WORDS 16384u          // 16K x 16 per SPRAM block
+#define BG_WORDS    10240u          // background: 160 rows x 64 words in block 0
+
+static uint8_t  next_block = 0;          // next free SPRAM location
+static uint16_t next_addr  = BG_WORDS;   // 10240: right after the background
+
+void spramStart(uint8_t block, uint16_t addr) {
+    next_block = block;
+    next_addr  = addr;
+}
+
+// Load a sprite from the SD card into the next free SPRAM space.
+// Fills *s with where it went and its size. Returns 1 on success, 0 on error / SPRAM full.
+int loadSprite(const char *path, spram_sprite_t *s) {
+    if (!sprite_load(path, &spr, sprite_buf, sizeof sprite_buf)) return 0;
+
+    uint16_t words = spr.count / 2;                     // 2 pixels per word
+    if ((uint32_t)next_addr + words > SPRAM_WORDS) {    // doesn't fit: go to the next block
+        next_block++;
+        next_addr = 0;
+    }
+    if (next_block > 3) return 0;                       // all 4 blocks full
+
+    sendData(sprite_buf, spr.count, 0b0, 0b0, 0b1, next_block, next_addr);
+
+    s->block  = next_block;
+    s->addr   = next_addr;
+    s->width  = (uint8_t)spr.width;
+    s->height = spr.count / spr.width;
+    next_addr += words;
+    return 1;
+}
+
+void initSprites(void) {
+    loadSprite("DECODE.BIN", &decode);
+    loadSprite("SLOT.BIN",   &slot);       // stored once
+    loadSprite("WRBLUE.BIN", &wrblue);
+    loadSprite("WRPINK.BIN", &wrpink);
+    loadSprite("WRPURP.BIN", &wrpurp);
+    loadSprite("WRBLACK.BIN", &wrblack);
+    loadSprite("GDBLUE.BIN", &gdblue);
+    loadSprite("GDPINK.BIN", &gdpink);
+    loadSprite("GDPURP.BIN", &gdpurp);
+    loadSprite("GDBLACK.BIN", &gdblack);
+    loadSprite("MISBLUE.BIN", &misblue);
+    loadSprite("MISPINK.BIN", &mispink);
+    loadSprite("MISPURP.BIN", &mispurp);
+    loadSprite("MISBLACK.BIN", &misblack);
+    loadSprite("START.BIN", &start);
+    loadSprite("SLOW.BIN", &slow);
+    loadSprite("FAST.BIN", &fast);
+    loadSprite("HOLDIT.BIN", &holdit);
+    loadSprite("1DONE.BIN", &onedone);
+    loadSprite("2DONE.BIN", &twodone);
+    loadSprite("3DONE.BIN", &threedone);
+    loadSprite("4DONE.BIN", &fourdone);
+    loadSprite("STG1.BIN", &stg1);
+    loadSprite("STG2.BIN", &stg2);
+    loadSprite("STG3.BIN", &stg3);
+    loadSprite("STG4.BIN", &stg4);
+    loadSprite("REDWIRE.BIN", &redwire);
+
+    sendEBRData(16, 4, 2, decode.height, decode.width, decode.block, decode.addr, 0x4, 0b0); // sprite 4
+
+    sendEBRData(16, 40, 2, slot.height, slot.width, slot.block, slot.addr, 0x08, 0b0);  // slot at 1,1
+    sendEBRData(72, 40, 2, slot.height, slot.width, slot.block, slot.addr, 0x0C, 0b0);  // slot at 1,2
+    sendEBRData(128, 40, 2, slot.height, slot.width, slot.block, slot.addr, 0x10, 0b0);  // slot at 1,3
+    sendEBRData(184, 40, 2, slot.height, slot.width, slot.block, slot.addr, 0x14, 0b0);  // slot at 1,4
+    sendEBRData(16, 96, 2, slot.height, slot.width, slot.block, slot.addr, 0x18, 0b0);  // slot at 2,1
+    sendEBRData(72, 96, 2, slot.height, slot.width, slot.block, slot.addr, 0x1C, 0b0);  // slot at 2,2
+    sendEBRData(128, 96, 2, slot.height, slot.width, slot.block, slot.addr, 0x20, 0b0);  // slot at 2,3
+    sendEBRData(184, 96, 2, slot.height, slot.width, slot.block, slot.addr, 0x24, 0b0);  // slot at 2,4
+    sendEBRData(16, 152, 2, slot.height, slot.width, slot.block, slot.addr, 0x28, 0b0);  // slot at 3,1
+    sendEBRData(72, 152, 2, slot.height, slot.width, slot.block, slot.addr, 0x2C, 0b0);  // slot at 3,2
+    sendEBRData(128, 152, 2, slot.height, slot.width, slot.block, slot.addr, 0x30, 0b0);  // slot at 3,3
+    sendEBRData(184, 152, 2, slot.height, slot.width, slot.block, slot.addr, 0x34, 0b0);  // slot at 3,4
+    sendEBRData(16, 208, 2, slot.height, slot.width, slot.block, slot.addr, 0x38, 0b0);  // slot at 4,1
+    sendEBRData(72, 208, 2, slot.height, slot.width, slot.block, slot.addr, 0x3C, 0b0);  // slot at 4,2
+    sendEBRData(128, 208, 2, slot.height, slot.width, slot.block, slot.addr, 0x40, 0b0);  // slot at 4,3
+    sendEBRData(184, 208, 2, slot.height, slot.width, slot.block, slot.addr, 0x44, 0b0);  // slot at 4,4
+    sendEBRData(16, 264, 2, slot.height, slot.width, slot.block, slot.addr, 0x48, 0b0);  // slot at 5,1
+    sendEBRData(72, 264, 2, slot.height, slot.width, slot.block, slot.addr, 0x4C, 0b0);  // slot at 5,2
+    sendEBRData(128, 264, 2, slot.height, slot.width, slot.block, slot.addr, 0x50, 0b0);  // slot at 5,3
+    sendEBRData(184, 264, 2, slot.height, slot.width, slot.block, slot.addr, 0x54, 0b0);  // slot at 5,4
+
+    sendEBRData(16, 40, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x58, 0b0);  // wrblue at 1,1
+    sendEBRData(72, 40, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x5C, 0b0);  // wrblue at 1,2
+    sendEBRData(128, 40, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x60, 0b0);  // wrblue at 1,3
+    sendEBRData(184, 40, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x64, 0b0);  // wrblue at 1,4
+    sendEBRData(16, 96, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x68, 0b0);  // wrblue at 2,1
+    sendEBRData(72, 96, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x6C, 0b0);  // wrblue at 2,2
+    sendEBRData(128, 96, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x70, 0b0);  // wrblue at 2,3
+    sendEBRData(184, 96, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x74, 0b0);  // wrblue at 2,4
+    sendEBRData(16, 152, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x78, 0b0);  // wrblue at 3,1
+    sendEBRData(72, 152, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x7C, 0b0);  // wrblue at 3,2
+    sendEBRData(128, 152, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x80, 0b0);  // wrblue at 3,3
+    sendEBRData(184, 152, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x84, 0b0);  // wrblue at 3,4
+    sendEBRData(16, 208, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x88, 0b0);  // wrblue at 4,1
+    sendEBRData(72, 208, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x8C, 0b0);  // wrblue at 4,2
+    sendEBRData(128, 208, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x90, 0b0);  // wrblue at 4,3
+    sendEBRData(184, 208, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x94, 0b0);  // wrblue at 4,4
+    sendEBRData(16, 264, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x98, 0b0);  // wrblue at 5,1
+    sendEBRData(72, 264, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0x9C, 0b0);  // wrblue at 5,2
+    sendEBRData(128, 264, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0xA0, 0b0);  // wrblue at 5,3
+    sendEBRData(184, 264, 2, wrblue.height, wrblue.width, wrblue.block, wrblue.addr, 0xA4, 0b0);  // wrblue at 5,4
+
+    sendEBRData(16, 40, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xA8, 0b0);  // wrpink at 1,1
+    sendEBRData(72, 40, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xAC, 0b0);  // wrpink at 1,2
+    sendEBRData(128, 40, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xB0, 0b0);  // wrpink at 1,3
+    sendEBRData(184, 40, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xB4, 0b0);  // wrpink at 1,4
+    sendEBRData(16, 96, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xB8, 0b0);  // wrpink at 2,1
+    sendEBRData(72, 96, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xBC, 0b0);  // wrpink at 2,2
+    sendEBRData(128, 96, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xC0, 0b0);  // wrpink at 2,3
+    sendEBRData(184, 96, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xC4, 0b0);  // wrpink at 2,4
+    sendEBRData(16, 152, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xC8, 0b0);  // wrpink at 3,1
+    sendEBRData(72, 152, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xCC, 0b0);  // wrpink at 3,2
+    sendEBRData(128, 152, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xD0, 0b0);  // wrpink at 3,3
+    sendEBRData(184, 152, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xD4, 0b0);  // wrpink at 3,4
+    sendEBRData(16, 208, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xD8, 0b0);  // wrpink at 4,1
+    sendEBRData(72, 208, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xDC, 0b0);  // wrpink at 4,2
+    sendEBRData(128, 208, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xE0, 0b0);  // wrpink at 4,3
+    sendEBRData(184, 208, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xE4, 0b0);  // wrpink at 4,4
+    sendEBRData(16, 264, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xE8, 0b0);  // wrpink at 5,1
+    sendEBRData(72, 264, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xEC, 0b0);  // wrpink at 5,2
+    sendEBRData(128, 264, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xF0, 0b0);  // wrpink at 5,3
+    sendEBRData(184, 264, 2, wrpink.height, wrpink.width, wrpink.block, wrpink.addr, 0xF4, 0b0);  // wrpink at 5,4
+
+    sendEBRData(16, 40, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0xF8, 0b0);  // wrpurp at 1,1 (EBR block 0)
+    sendEBRData(72, 40, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0xFC, 0b0);  // wrpurp at 1,2 (EBR block 0)
+    sendEBRData(128, 40, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x04, 0b1);  // wrpurp at 1,3 (EBR block 1)
+    sendEBRData(184, 40, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x08, 0b1);  // wrpurp at 1,4 (EBR block 1)
+    sendEBRData(16, 96, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x0C, 0b1);  // wrpurp at 2,1 (EBR block 1)
+    sendEBRData(72, 96, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x10, 0b1);  // wrpurp at 2,2 (EBR block 1)
+    sendEBRData(128, 96, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x14, 0b1);  // wrpurp at 2,3 (EBR block 1)
+    sendEBRData(184, 96, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x18, 0b1);  // wrpurp at 2,4 (EBR block 1)
+    sendEBRData(16, 152, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x1C, 0b1);  // wrpurp at 3,1 (EBR block 1)
+    sendEBRData(72, 152, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x20, 0b1);  // wrpurp at 3,2 (EBR block 1)
+    sendEBRData(128, 152, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x24, 0b1);  // wrpurp at 3,3 (EBR block 1)
+    sendEBRData(184, 152, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x28, 0b1);  // wrpurp at 3,4 (EBR block 1)
+    sendEBRData(16, 208, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x2C, 0b1);  // wrpurp at 4,1 (EBR block 1)
+    sendEBRData(72, 208, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x30, 0b1);  // wrpurp at 4,2 (EBR block 1)
+    sendEBRData(128, 208, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x34, 0b1);  // wrpurp at 4,3 (EBR block 1)
+    sendEBRData(184, 208, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x38, 0b1);  // wrpurp at 4,4 (EBR block 1)
+    sendEBRData(16, 264, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x3C, 0b1);  // wrpurp at 5,1 (EBR block 1)
+    sendEBRData(72, 264, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x40, 0b1);  // wrpurp at 5,2 (EBR block 1)
+    sendEBRData(128, 264, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x44, 0b1);  // wrpurp at 5,3 (EBR block 1)
+    sendEBRData(184, 264, 2, wrpurp.height, wrpurp.width, wrpurp.block, wrpurp.addr, 0x48, 0b1);  // wrpurp at 5,4 (EBR block 1)
+
+    sendEBRData(16, 40, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x4C, 0b1);  // wrblack at 1,1 (EBR block 1)
+    sendEBRData(72, 40, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x50, 0b1);  // wrblack at 1,2 (EBR block 1)
+    sendEBRData(128, 40, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x54, 0b1);  // wrblack at 1,3 (EBR block 1)
+    sendEBRData(184, 40, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x58, 0b1);  // wrblack at 1,4 (EBR block 1)
+    sendEBRData(16, 96, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x5C, 0b1);  // wrblack at 2,1 (EBR block 1)
+    sendEBRData(72, 96, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x60, 0b1);  // wrblack at 2,2 (EBR block 1)
+    sendEBRData(128, 96, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x64, 0b1);  // wrblack at 2,3 (EBR block 1)
+    sendEBRData(184, 96, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x68, 0b1);  // wrblack at 2,4 (EBR block 1)
+    sendEBRData(16, 152, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x6C, 0b1);  // wrblack at 3,1 (EBR block 1)
+    sendEBRData(72, 152, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x70, 0b1);  // wrblack at 3,2 (EBR block 1)
+    sendEBRData(128, 152, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x74, 0b1);  // wrblack at 3,3 (EBR block 1)
+    sendEBRData(184, 152, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x78, 0b1);  // wrblack at 3,4 (EBR block 1)
+    sendEBRData(16, 208, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x7C, 0b1);  // wrblack at 4,1 (EBR block 1)
+    sendEBRData(72, 208, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x80, 0b1);  // wrblack at 4,2 (EBR block 1)
+    sendEBRData(128, 208, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x84, 0b1);  // wrblack at 4,3 (EBR block 1)
+    sendEBRData(184, 208, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x88, 0b1);  // wrblack at 4,4 (EBR block 1)
+    sendEBRData(16, 264, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x8C, 0b1);  // wrblack at 5,1 (EBR block 1)
+    sendEBRData(72, 264, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x90, 0b1);  // wrblack at 5,2 (EBR block 1)
+    sendEBRData(128, 264, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x94, 0b1);  // wrblack at 5,3 (EBR block 1)
+    sendEBRData(184, 264, 2, wrblack.height, wrblack.width, wrblack.block, wrblack.addr, 0x98, 0b1);  // wrblack at 5,4 (EBR block 1)
+
+    sendEBRData(16, 40, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0x9C, 0b1);  // gdblue at 1,1 (EBR block 1)
+    sendEBRData(72, 40, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xA0, 0b1);  // gdblue at 1,2 (EBR block 1)
+    sendEBRData(128, 40, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xA4, 0b1);  // gdblue at 1,3 (EBR block 1)
+    sendEBRData(184, 40, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xA8, 0b1);  // gdblue at 1,4 (EBR block 1)
+    sendEBRData(16, 96, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xAC, 0b1);  // gdblue at 2,1 (EBR block 1)
+    sendEBRData(72, 96, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xB0, 0b1);  // gdblue at 2,2 (EBR block 1)
+    sendEBRData(128, 96, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xB4, 0b1);  // gdblue at 2,3 (EBR block 1)
+    sendEBRData(184, 96, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xB8, 0b1);  // gdblue at 2,4 (EBR block 1)
+    sendEBRData(16, 152, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xBC, 0b1);  // gdblue at 3,1 (EBR block 1)
+    sendEBRData(72, 152, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xC0, 0b1);  // gdblue at 3,2 (EBR block 1)
+    sendEBRData(128, 152, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xC4, 0b1);  // gdblue at 3,3 (EBR block 1)
+    sendEBRData(184, 152, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xC8, 0b1);  // gdblue at 3,4 (EBR block 1)
+    sendEBRData(16, 208, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xCC, 0b1);  // gdblue at 4,1 (EBR block 1)
+    sendEBRData(72, 208, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xD0, 0b1);  // gdblue at 4,2 (EBR block 1)
+    sendEBRData(128, 208, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xD4, 0b1);  // gdblue at 4,3 (EBR block 1)
+    sendEBRData(184, 208, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xD8, 0b1);  // gdblue at 4,4 (EBR block 1)
+    sendEBRData(16, 264, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xDC, 0b1);  // gdblue at 5,1 (EBR block 1)
+    sendEBRData(72, 264, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xE0, 0b1);  // gdblue at 5,2 (EBR block 1)
+    sendEBRData(128, 264, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xE4, 0b1);  // gdblue at 5,3 (EBR block 1)
+    sendEBRData(184, 264, 2, gdblue.height, gdblue.width, gdblue.block, gdblue.addr, 0xE8, 0b1);  // gdblue at 5,4 (EBR block 1)
+
+    sendEBRData(16, 40, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0xEC, 0b1);  // gdpink at 1,1 (EBR block 1)
+    sendEBRData(72, 40, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0xF0, 0b1);  // gdpink at 1,2 (EBR block 1)
+    sendEBRData(128, 40, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0xF4, 0b1);  // gdpink at 1,3 (EBR block 1)
+    sendEBRData(184, 40, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0xF8, 0b1);  // gdpink at 1,4 (EBR block 1)
+    sendEBRData(16, 96, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0xFC, 0b1);  // gdpink at 2,1 (EBR block 1)
+    sendEBRData(72, 96, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x04, 0b10);  // gdpink at 2,2 (EBR block 2)
+    sendEBRData(128, 96, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x08, 0b10);  // gdpink at 2,3 (EBR block 2)
+    sendEBRData(184, 96, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x0C, 0b10);  // gdpink at 2,4 (EBR block 2)
+    sendEBRData(16, 152, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x10, 0b10);  // gdpink at 3,1 (EBR block 2)
+    sendEBRData(72, 152, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x14, 0b10);  // gdpink at 3,2 (EBR block 2)
+    sendEBRData(128, 152, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x18, 0b10);  // gdpink at 3,3 (EBR block 2)
+    sendEBRData(184, 152, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x1C, 0b10);  // gdpink at 3,4 (EBR block 2)
+    sendEBRData(16, 208, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x20, 0b10);  // gdpink at 4,1 (EBR block 2)
+    sendEBRData(72, 208, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x24, 0b10);  // gdpink at 4,2 (EBR block 2)
+    sendEBRData(128, 208, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x28, 0b10);  // gdpink at 4,3 (EBR block 2)
+    sendEBRData(184, 208, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x2C, 0b10);  // gdpink at 4,4 (EBR block 2)
+    sendEBRData(16, 264, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x30, 0b10);  // gdpink at 5,1 (EBR block 2)
+    sendEBRData(72, 264, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x34, 0b10);  // gdpink at 5,2 (EBR block 2)
+    sendEBRData(128, 264, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x38, 0b10);  // gdpink at 5,3 (EBR block 2)
+    sendEBRData(184, 264, 2, gdpink.height, gdpink.width, gdpink.block, gdpink.addr, 0x3C, 0b10);  // gdpink at 5,4 (EBR block 2)
+
+    sendEBRData(16, 40, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x40, 0b10);  // gdpurp at 1,1 (EBR block 2)
+    sendEBRData(72, 40, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x44, 0b10);  // gdpurp at 1,2 (EBR block 2)
+    sendEBRData(128, 40, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x48, 0b10);  // gdpurp at 1,3 (EBR block 2)
+    sendEBRData(184, 40, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x4C, 0b10);  // gdpurp at 1,4 (EBR block 2)
+    sendEBRData(16, 96, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x50, 0b10);  // gdpurp at 2,1 (EBR block 2)
+    sendEBRData(72, 96, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x54, 0b10);  // gdpurp at 2,2 (EBR block 2)
+    sendEBRData(128, 96, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x58, 0b10);  // gdpurp at 2,3 (EBR block 2)
+    sendEBRData(184, 96, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x5C, 0b10);  // gdpurp at 2,4 (EBR block 2)
+    sendEBRData(16, 152, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x60, 0b10);  // gdpurp at 3,1 (EBR block 2)
+    sendEBRData(72, 152, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x64, 0b10);  // gdpurp at 3,2 (EBR block 2)
+    sendEBRData(128, 152, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x68, 0b10);  // gdpurp at 3,3 (EBR block 2)
+    sendEBRData(184, 152, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x6C, 0b10);  // gdpurp at 3,4 (EBR block 2)
+    sendEBRData(16, 208, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x70, 0b10);  // gdpurp at 4,1 (EBR block 2)
+    sendEBRData(72, 208, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x74, 0b10);  // gdpurp at 4,2 (EBR block 2)
+    sendEBRData(128, 208, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x78, 0b10);  // gdpurp at 4,3 (EBR block 2)
+    sendEBRData(184, 208, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x7C, 0b10);  // gdpurp at 4,4 (EBR block 2)
+    sendEBRData(16, 264, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x80, 0b10);  // gdpurp at 5,1 (EBR block 2)
+    sendEBRData(72, 264, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x84, 0b10);  // gdpurp at 5,2 (EBR block 2)
+    sendEBRData(128, 264, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x88, 0b10);  // gdpurp at 5,3 (EBR block 2)
+    sendEBRData(184, 264, 2, gdpurp.height, gdpurp.width, gdpurp.block, gdpurp.addr, 0x8C, 0b10);  // gdpurp at 5,4 (EBR block 2)
+
+    sendEBRData(16, 40, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0x90, 0b10);  // gdblack at 1,1 (EBR block 2)
+    sendEBRData(72, 40, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0x94, 0b10);  // gdblack at 1,2 (EBR block 2)
+    sendEBRData(128, 40, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0x98, 0b10);  // gdblack at 1,3 (EBR block 2)
+    sendEBRData(184, 40, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0x9C, 0b10);  // gdblack at 1,4 (EBR block 2)
+    sendEBRData(16, 96, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xA0, 0b10);  // gdblack at 2,1 (EBR block 2)
+    sendEBRData(72, 96, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xA4, 0b10);  // gdblack at 2,2 (EBR block 2)
+    sendEBRData(128, 96, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xA8, 0b10);  // gdblack at 2,3 (EBR block 2)
+    sendEBRData(184, 96, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xAC, 0b10);  // gdblack at 2,4 (EBR block 2)
+    sendEBRData(16, 152, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xB0, 0b10);  // gdblack at 3,1 (EBR block 2)
+    sendEBRData(72, 152, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xB4, 0b10);  // gdblack at 3,2 (EBR block 2)
+    sendEBRData(128, 152, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xB8, 0b10);  // gdblack at 3,3 (EBR block 2)
+    sendEBRData(184, 152, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xBC, 0b10);  // gdblack at 3,4 (EBR block 2)
+    sendEBRData(16, 208, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xC0, 0b10);  // gdblack at 4,1 (EBR block 2)
+    sendEBRData(72, 208, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xC4, 0b10);  // gdblack at 4,2 (EBR block 2)
+    sendEBRData(128, 208, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xC8, 0b10);  // gdblack at 4,3 (EBR block 2)
+    sendEBRData(184, 208, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xCC, 0b10);  // gdblack at 4,4 (EBR block 2)
+    sendEBRData(16, 264, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xD0, 0b10);  // gdblack at 5,1 (EBR block 2)
+    sendEBRData(72, 264, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xD4, 0b10);  // gdblack at 5,2 (EBR block 2)
+    sendEBRData(128, 264, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xD8, 0b10);  // gdblack at 5,3 (EBR block 2)
+    sendEBRData(184, 264, 2, gdblack.height, gdblack.width, gdblack.block, gdblack.addr, 0xDC, 0b10);  // gdblack at 5,4 (EBR block 2)
+
+    sendEBRData(16, 40, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xE0, 0b10);  // misblue at 1,1 (EBR block 2)
+    sendEBRData(72, 40, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xE4, 0b10);  // misblue at 1,2 (EBR block 2)
+    sendEBRData(128, 40, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xE8, 0b10);  // misblue at 1,3 (EBR block 2)
+    sendEBRData(184, 40, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xEC, 0b10);  // misblue at 1,4 (EBR block 2)
+    sendEBRData(16, 96, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xF0, 0b10);  // misblue at 2,1 (EBR block 2)
+    sendEBRData(72, 96, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xF4, 0b10);  // misblue at 2,2 (EBR block 2)
+    sendEBRData(128, 96, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xF8, 0b10);  // misblue at 2,3 (EBR block 2)
+    sendEBRData(184, 96, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0xFC, 0b10);  // misblue at 2,4 (EBR block 2)
+    sendEBRData(16, 152, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x04, 0b11);  // misblue at 3,1 (EBR block 3)
+    sendEBRData(72, 152, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x08, 0b11);  // misblue at 3,2 (EBR block 3)
+    sendEBRData(128, 152, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x0C, 0b11);  // misblue at 3,3 (EBR block 3)
+    sendEBRData(184, 152, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x10, 0b11);  // misblue at 3,4 (EBR block 3)
+    sendEBRData(16, 208, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x14, 0b11);  // misblue at 4,1 (EBR block 3)
+    sendEBRData(72, 208, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x18, 0b11);  // misblue at 4,2 (EBR block 3)
+    sendEBRData(128, 208, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x1C, 0b11);  // misblue at 4,3 (EBR block 3)
+    sendEBRData(184, 208, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x20, 0b11);  // misblue at 4,4 (EBR block 3)
+    sendEBRData(16, 264, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x24, 0b11);  // misblue at 5,1 (EBR block 3)
+    sendEBRData(72, 264, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x28, 0b11);  // misblue at 5,2 (EBR block 3)
+    sendEBRData(128, 264, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x2C, 0b11);  // misblue at 5,3 (EBR block 3)
+    sendEBRData(184, 264, 2, misblue.height, misblue.width, misblue.block, misblue.addr, 0x30, 0b11);  // misblue at 5,4 (EBR block 3)
+
+    sendEBRData(16, 40, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x34, 0b11);  // mispink at 1,1 (EBR block 3)
+    sendEBRData(72, 40, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x38, 0b11);  // mispink at 1,2 (EBR block 3)
+    sendEBRData(128, 40, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x3C, 0b11);  // mispink at 1,3 (EBR block 3)
+    sendEBRData(184, 40, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x40, 0b11);  // mispink at 1,4 (EBR block 3)
+    sendEBRData(16, 96, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x44, 0b11);  // mispink at 2,1 (EBR block 3)
+    sendEBRData(72, 96, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x48, 0b11);  // mispink at 2,2 (EBR block 3)
+    sendEBRData(128, 96, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x4C, 0b11);  // mispink at 2,3 (EBR block 3)
+    sendEBRData(184, 96, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x50, 0b11);  // mispink at 2,4 (EBR block 3)
+    sendEBRData(16, 152, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x54, 0b11);  // mispink at 3,1 (EBR block 3)
+    sendEBRData(72, 152, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x58, 0b11);  // mispink at 3,2 (EBR block 3)
+    sendEBRData(128, 152, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x5C, 0b11);  // mispink at 3,3 (EBR block 3)
+    sendEBRData(184, 152, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x60, 0b11);  // mispink at 3,4 (EBR block 3)
+    sendEBRData(16, 208, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x64, 0b11);  // mispink at 4,1 (EBR block 3)
+    sendEBRData(72, 208, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x68, 0b11);  // mispink at 4,2 (EBR block 3)
+    sendEBRData(128, 208, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x6C, 0b11);  // mispink at 4,3 (EBR block 3)
+    sendEBRData(184, 208, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x70, 0b11);  // mispink at 4,4 (EBR block 3)
+    sendEBRData(16, 264, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x74, 0b11);  // mispink at 5,1 (EBR block 3)
+    sendEBRData(72, 264, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x78, 0b11);  // mispink at 5,2 (EBR block 3)
+    sendEBRData(128, 264, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x7C, 0b11);  // mispink at 5,3 (EBR block 3)
+    sendEBRData(184, 264, 2, mispink.height, mispink.width, mispink.block, mispink.addr, 0x80, 0b11);  // mispink at 5,4 (EBR block 3)
+
+    sendEBRData(16, 40, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x84, 0b11);  // mispurp at 1,1 (EBR block 3)
+    sendEBRData(72, 40, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x88, 0b11);  // mispurp at 1,2 (EBR block 3)
+    sendEBRData(128, 40, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x8C, 0b11);  // mispurp at 1,3 (EBR block 3)
+    sendEBRData(184, 40, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x90, 0b11);  // mispurp at 1,4 (EBR block 3)
+    sendEBRData(16, 96, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x94, 0b11);  // mispurp at 2,1 (EBR block 3)
+    sendEBRData(72, 96, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x98, 0b11);  // mispurp at 2,2 (EBR block 3)
+    sendEBRData(128, 96, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0x9C, 0b11);  // mispurp at 2,3 (EBR block 3)
+    sendEBRData(184, 96, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xA0, 0b11);  // mispurp at 2,4 (EBR block 3)
+    sendEBRData(16, 152, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xA4, 0b11);  // mispurp at 3,1 (EBR block 3)
+    sendEBRData(72, 152, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xA8, 0b11);  // mispurp at 3,2 (EBR block 3)
+    sendEBRData(128, 152, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xAC, 0b11);  // mispurp at 3,3 (EBR block 3)
+    sendEBRData(184, 152, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xB0, 0b11);  // mispurp at 3,4 (EBR block 3)
+    sendEBRData(16, 208, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xB4, 0b11);  // mispurp at 4,1 (EBR block 3)
+    sendEBRData(72, 208, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xB8, 0b11);  // mispurp at 4,2 (EBR block 3)
+    sendEBRData(128, 208, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xBC, 0b11);  // mispurp at 4,3 (EBR block 3)
+    sendEBRData(184, 208, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xC0, 0b11);  // mispurp at 4,4 (EBR block 3)
+    sendEBRData(16, 264, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xC4, 0b11);  // mispurp at 5,1 (EBR block 3)
+    sendEBRData(72, 264, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xC8, 0b11);  // mispurp at 5,2 (EBR block 3)
+    sendEBRData(128, 264, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xCC, 0b11);  // mispurp at 5,3 (EBR block 3)
+    sendEBRData(184, 264, 2, mispurp.height, mispurp.width, mispurp.block, mispurp.addr, 0xD0, 0b11);  // mispurp at 5,4 (EBR block 3)
+
+    sendEBRData(16, 40, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xD4, 0b11);  // misblack at 1,1 (EBR block 3)
+    sendEBRData(72, 40, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xD8, 0b11);  // misblack at 1,2 (EBR block 3)
+    sendEBRData(128, 40, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xDC, 0b11);  // misblack at 1,3 (EBR block 3)
+    sendEBRData(184, 40, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xE0, 0b11);  // misblack at 1,4 (EBR block 3)
+    sendEBRData(16, 96, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xE4, 0b11);  // misblack at 2,1 (EBR block 3)
+    sendEBRData(72, 96, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xE8, 0b11);  // misblack at 2,2 (EBR block 3)
+    sendEBRData(128, 96, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xEC, 0b11);  // misblack at 2,3 (EBR block 3)
+    sendEBRData(184, 96, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xF0, 0b11);  // misblack at 2,4 (EBR block 3)
+    sendEBRData(16, 152, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xF4, 0b11);  // misblack at 3,1 (EBR block 3)
+    sendEBRData(72, 152, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xF8, 0b11);  // misblack at 3,2 (EBR block 3)
+    sendEBRData(128, 152, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0xFC, 0b11);  // misblack at 3,3 (EBR block 3)
+    sendEBRData(184, 152, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x04, 0b100);  // misblack at 3,4 (EBR block 4)
+    sendEBRData(16, 208, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x08, 0b100);  // misblack at 4,1 (EBR block 4)
+    sendEBRData(72, 208, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x0C, 0b100);  // misblack at 4,2 (EBR block 4)
+    sendEBRData(128, 208, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x10, 0b100);  // misblack at 4,3 (EBR block 4)
+    sendEBRData(184, 208, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x14, 0b100);  // misblack at 4,4 (EBR block 4)
+    sendEBRData(16, 264, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x18, 0b100);  // misblack at 5,1 (EBR block 4)
+    sendEBRData(72, 264, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x1C, 0b100);  // misblack at 5,2 (EBR block 4)
+    sendEBRData(128, 264, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x20, 0b100);  // misblack at 5,3 (EBR block 4)
+    sendEBRData(184, 264, 2, misblack.height, misblack.width, misblack.block, misblack.addr, 0x24, 0b100);  // misblack at 5,4 (EBR block 4)
+
+    // Single-message screens: centred horizontally and vertically
+    sendEBRData(12,  138, 2, start.height,     start.width,     start.block,     start.addr,     0x28, 0b100);  // START     216x44  (block 4, sprite 9)
+    sendEBRData(8,   138, 2, redwire.height,   redwire.width,   redwire.block,   redwire.addr,   0x2C, 0b100);  // REDWIRE   224x44  (block 4, sprite 10)
+    sendEBRData(36,  150, 2, onedone.height,   onedone.width,   onedone.block,   onedone.addr,   0x30, 0b100);  // 1DONE     168x20  (block 4, sprite 11)
+    sendEBRData(32,  150, 2, twodone.height,   twodone.width,   twodone.block,   twodone.addr,   0x34, 0b100);  // 2DONE     176x20  (block 4, sprite 12)
+    sendEBRData(32,  150, 2, threedone.height, threedone.width, threedone.block, threedone.addr, 0x38, 0b100);  // 3DONE     176x20  (block 4, sprite 13)
+    sendEBRData(32,  150, 2, fourdone.height,  fourdone.width,  fourdone.block,  fourdone.addr,  0x3C, 0b100);  // 4DONE     176x20  (block 4, sprite 14)
+
+    // Stage screen: stage title above, speed feedback below (pair centred around y = 160)
+    sendEBRData(74,  120, 2, stg1.height,      stg1.width,      stg1.block,      stg1.addr,      0x40, 0b100);  // STG1       92x20  (block 4, sprite 15)
+    sendEBRData(70,  120, 2, stg2.height,      stg2.width,      stg2.block,      stg2.addr,      0x44, 0b100);  // STG2      100x20  (block 4, sprite 16)
+    sendEBRData(70,  120, 2, stg3.height,      stg3.width,      stg3.block,      stg3.addr,      0x48, 0b100);  // STG3      100x20  (block 4, sprite 17)
+    sendEBRData(70,  120, 2, stg4.height,      stg4.width,      stg4.block,      stg4.addr,      0x4C, 0b100);  // STG4      100x20  (block 4, sprite 18)
+    sendEBRData(54,  180, 2, slow.height,      slow.width,      slow.block,      slow.addr,      0x50, 0b100);  // SLOW      132x20  (block 4, sprite 19)
+    sendEBRData(60,  180, 2, fast.height,      fast.width,      fast.block,      fast.addr,      0x54, 0b100);  // FAST      120x20  (block 4, sprite 20)
+    sendEBRData(46,  180, 2, holdit.height,    holdit.width,    holdit.block,    holdit.addr,    0x58, 0b100);  // HOLDIT    148x20  (block 4, sprite 21)
+
+    updateEBRHeader(0b0, 0x00, 0xF800);
+    //updateEBRHeader(0b100, 0x01, 0x0400);   // block 4, header word 1: HOLDIT on
+}
