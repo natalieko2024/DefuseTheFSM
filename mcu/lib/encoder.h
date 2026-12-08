@@ -9,7 +9,7 @@
 #define ENCODER_H
 
 #define ENCODER_A_PIN  PA7      // check pins
-#define ENCODER_B_PIN  PA6      // check pins
+#define ENCODER_B_PIN  PA9      // check pins
 #define SPEED_TIM TIM15
 #define ROTATION    408      // pulses per revolution
 

@@ -23,12 +23,27 @@
 
 # define SOLENOID_PIN PA0
 
+// Puzzle 1 (colours): one button per colour, wired between the pin and GND
+// (internal pull-ups, so a pressed button reads 0)
+#define BTN_BLUE_PIN   PA1
+#define BTN_PURP_PIN   PA3
+#define BTN_PINK_PIN   PA4
+#define BTN_BLACK_PIN  PB1     // was the SD card CS: unplug the SD adapter
+#define MAX_GUESSES    5       // 5 rows fit on screen
+
+// Puzzle 3 (red wire)
+#define WIRE_IN_PIN    PB4     // was SPI MISO (nothing reads back now). Internal pull-up,
+                               // wire to GND: plugged in = 0, pulled out = 1
+#define WIRE_MS        5000    // time to pull the wire
+
 #define BUFF_LEN 32
 
-#define SPEED_TOL     0.5f                   // within ±15% of the target counts as "at speed"
-#define HOLD_MS       3000                    // whistle + speed must be held this long
+#define SPEED_TOL     0.15f                   // within ±15% of the target counts as "at speed"
+#define HOLD_MS       3000                    // motor puzzle: each speed must be held this long
 #define BLOCK_MS      32.8f                   // one mic block
 #define HOLD_COUNT    ((int)(HOLD_MS / BLOCK_MS))   // about 91 blocks
+#define WHISTLE_HOLD_MS    5000                               // whistle puzzle: each whistle held this long
+#define WHISTLE_HOLD_COUNT ((int)(WHISTLE_HOLD_MS / BLOCK_MS))   // about 152 blocks
 #define WRONG_MS      7000                           // wrong whistle/speed allowed this long
 #define WRONG_BLOCKS  ((int)(WRONG_MS / BLOCK_MS))   // about 30 blocks
 #define IDLE_BLOCKS   10                             // ~0.33 s of doing nothing resets the stage

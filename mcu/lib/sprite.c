@@ -9,11 +9,13 @@
 #include "main.h"
 #include "sprite.h"
 #include "spriteload.h"
+#include "sprites_data.h"
 
 static uint8_t  sprite_buf[1024];   // moved from main.c
 static sprite_t spr;                // moved from main.c
 
-spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
+spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
+spram_sprite_t digit[10], dot, lblnow, lblgoal;     // speed readout (puzzle 2)
 
 // x, y is position data
 // pix is pixel data
@@ -108,6 +110,26 @@ int loadSprite(const char *path, spram_sprite_t *s) {
     return 1;
 }
 
+// Copy a sprite stored in flash (sprites_data.c) into the next free SPRAM space.
+// Same as loadSprite, but without the SD card. Returns 1 on success, 0 if SPRAM is full.
+int loadSpriteRom(const sprite_rom_t *r, spram_sprite_t *s) {
+    uint16_t words = r->count / 2;                      // 2 pixels per word
+    if ((uint32_t)next_addr + words > SPRAM_WORDS) {    // doesn't fit: go to the next block
+        next_block++;
+        next_addr = 0;
+    }
+    if (next_block > 3) return 0;                       // all 4 blocks full
+
+    sendData(r->px, r->count, 0b0, 0b0, 0b1, next_block, next_addr);
+
+    s->block  = next_block;
+    s->addr   = next_addr;
+    s->width  = r->width;
+    s->height = r->count / r->width;
+    next_addr += words;
+    return 1;
+}
+
 // ---------------- Screen layout (all in EBR block 0) ----------------
 //   sprite 0       0x04          DECODE title
 //   sprites 1-20   0x08 - 0x54   board: 5 rows x 4 columns, one entry per position
@@ -119,38 +141,50 @@ void setSlot(int r, int c, const spram_sprite_t *s) {
     sendEBRData(16 + 56 * c, 40 + 56 * r, 2, s->height, s->width, s->block, s->addr, ebr_addr, 0b0);
 }
 
-// Load every image from the SD card into SPRAM and set up all EBR entries.
-// Call once at startup, after f_mount and sendBackgroundFill.
+// Copy every image from flash (sprites_data.c) into SPRAM and set up all EBR entries.
+// Call once at startup, after sendBackgroundFill.
 // Leaves the title and an empty board (all SLOT) showing, messages off.
 void initSprites(void) {
 
-    loadSprite("DECODE.BIN",   &decode);
-    loadSprite("SLOT.BIN",     &slot);
-    loadSprite("WRBLUE.BIN",   &wrblue);
-    loadSprite("WRPINK.BIN",   &wrpink);
-    loadSprite("WRPURP.BIN",   &wrpurp);
-    loadSprite("WRBLACK.BIN",  &wrblack);
-    loadSprite("GDBLUE.BIN",   &gdblue);
-    loadSprite("GDPINK.BIN",   &gdpink);
-    loadSprite("GDPURP.BIN",   &gdpurp);
-    loadSprite("GDBLACK.BIN",  &gdblack);
-    loadSprite("MISBLUE.BIN",  &misblue);
-    loadSprite("MISPINK.BIN",  &mispink);
-    loadSprite("MISPURP.BIN",  &mispurp);
-    loadSprite("MISBLACK.BIN", &misblack);
-    loadSprite("START.BIN",    &start);
-    loadSprite("REDWIRE.BIN",  &redwire);
-    loadSprite("1DONE.BIN",    &onedone);
-    loadSprite("2DONE.BIN",    &twodone);
-    loadSprite("3DONE.BIN",    &threedone);
-    loadSprite("4DONE.BIN",    &fourdone);
-    loadSprite("STG1.BIN",     &stg1);
-    loadSprite("STG2.BIN",     &stg2);
-    loadSprite("STG3.BIN",     &stg3);
-    loadSprite("STG4.BIN",     &stg4);
-    loadSprite("SLOW.BIN",     &slow);
-    loadSprite("FAST.BIN",     &fast);
-    loadSprite("HOLDIT.BIN",   &holdit);
+    loadSpriteRom(&SPR_DECODE,   &decode);
+    loadSpriteRom(&SPR_SLOT,     &slot);
+    loadSpriteRom(&SPR_WRBLUE,   &wrblue);
+    loadSpriteRom(&SPR_WRPINK,   &wrpink);
+    loadSpriteRom(&SPR_WRPURP,   &wrpurp);
+    loadSpriteRom(&SPR_WRBLACK,  &wrblack);
+    loadSpriteRom(&SPR_GDBLUE,   &gdblue);
+    loadSpriteRom(&SPR_GDPINK,   &gdpink);
+    loadSpriteRom(&SPR_GDPURP,   &gdpurp);
+    loadSpriteRom(&SPR_GDBLACK,  &gdblack);
+    loadSpriteRom(&SPR_MISBLUE,  &misblue);
+    loadSpriteRom(&SPR_MISPINK,  &mispink);
+    loadSpriteRom(&SPR_MISPURP,  &mispurp);
+    loadSpriteRom(&SPR_MISBLACK, &misblack);
+    loadSpriteRom(&SPR_PNBLUE,   &pnblue);     // grey border + colour: entered, not yet scored
+    loadSpriteRom(&SPR_PNPURP,   &pnpurp);
+    loadSpriteRom(&SPR_PNPINK,   &pnpink);
+    loadSpriteRom(&SPR_PNBLACK,  &pnblack);
+    loadSpriteRom(&SPR_START,    &start);
+    loadSpriteRom(&SPR_REDWIRE,  &redwire);
+    loadSpriteRom(&SPR_1DONE,    &onedone);
+    loadSpriteRom(&SPR_2DONE,    &twodone);
+    loadSpriteRom(&SPR_3DONE,    &threedone);
+    loadSpriteRom(&SPR_4DONE,    &fourdone);
+    loadSpriteRom(&SPR_STG1,     &stg1);
+    loadSpriteRom(&SPR_STG2,     &stg2);
+    loadSpriteRom(&SPR_STG3,     &stg3);
+    loadSpriteRom(&SPR_STG4,     &stg4);
+    loadSpriteRom(&SPR_SLOW,     &slow);
+    loadSpriteRom(&SPR_FAST,     &fast);
+    loadSpriteRom(&SPR_HOLDIT,   &holdit);
+
+    // speed readout: digits 0-9, decimal point, labels
+    const sprite_rom_t *dig_rom[10] = { &SPR_DIG0, &SPR_DIG1, &SPR_DIG2, &SPR_DIG3, &SPR_DIG4,
+                                        &SPR_DIG5, &SPR_DIG6, &SPR_DIG7, &SPR_DIG8, &SPR_DIG9 };
+    for (int i = 0; i < 10; i++) loadSpriteRom(dig_rom[i], &digit[i]);
+    loadSpriteRom(&SPR_DOT,      &dot);
+    loadSpriteRom(&SPR_NOW,      &lblnow);
+    loadSpriteRom(&SPR_GOAL,     &lblgoal);
 
     // title (sprite 0)
     sendEBRData(16, 4, 2, decode.height, decode.width, decode.block, decode.addr, 0x04, 0b0);
@@ -177,10 +211,10 @@ void initSprites(void) {
 
     // header: title + board on, messages off
     // dummy = sprite 15 (entry 0x40): y = 511 (never drawn), width:x = header word 1
-sendEBRData(0x00, 511, 0, 0, 0x00, 0b0, 0, 0x40, 0b0);   // word 1 = 0x0000
+    sendEBRData(0x00, 511, 0, 0, 0x00, 0b0, 0, 0x40, 0b0);   // word 1 = 0x0000
 
-updateEBRHeader(0b0, 0x00, 0xF801);   // title + row 0 (0xF800) + dummy (0x0001)
-updateEBRHeader(0b0, 0x01, 0x0000);   // keep real words 1-3 at 0 (word 2 reads real word 1, etc.)
-updateEBRHeader(0b0, 0x02, 0x0000);
-updateEBRHeader(0b0, 0x03, 0x0000);
+    updateEBRHeader(0b0, 0x00, 0xF801);   // title + row 0 (0xF800) + dummy (0x0001)
+    updateEBRHeader(0b0, 0x01, 0x0000);   // keep real words 1-3 at 0 (word 2 reads real word 1, etc.)
+    updateEBRHeader(0b0, 0x02, 0x0000);
+    updateEBRHeader(0b0, 0x03, 0x0000);
 }

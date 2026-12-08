@@ -1,0 +1,410 @@
+// main.c
+// Natalie Ko
+// nko@g.hmc.edu
+// 15 Nov 2026
+//
+// Game: three puzzles in a row. Losing any of them fires the solenoid.
+//   1. Colours  - Mastermind with 4 colour buttons, 5 guesses
+//   2. Whistles - whistle + motor speed for each of the 4 colours, in the puzzle-1 order
+//   3. Red wire - servo moves, pull the wire within 5 seconds
+
+#include "STM32L432KC.h"
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+#include "main.h"
+#include "ILI9341V.h"
+#include "sprite.h"
+#include "mic.h"
+#include "encoder.h"
+
+// The four speeds, in rev/s (measure what's comfortable by hand and adjust)
+static const float target_speed[4] = { 0.5f, 1.0f, 1.5f, 2.0f };
+
+// One whistle per colour, same order as the colours below
+static const float whistle_hz[4] = { 680.0f, 747.0f, 820.0f, 905.0f };
+
+// Colours: button, whistle and sprite tables all use this order
+enum { BLUE, PURP, PINK, BLACK };
+
+// Function used by printf to send characters to the laptop
+int _write(int file, char *ptr, int len) {
+  int i = 0;
+  for (i = 0; i < len; i++) {
+    ITM_SendChar((*ptr++));
+  }
+  return len;
+}
+
+// ---------------------------------------------------------------------------
+// Sprites on screen
+// ---------------------------------------------------------------------------
+
+// Sprite numbers (EBR entry 0x04 + 4*n), as set up by initSprites() in sprite.c
+#define ID_TITLE        0
+#define ID_BOARD(r, c)  (1 + 4 * (r) + (c))   // r = row 0-4, c = column 0-3
+#define ID_START        21
+#define ID_REDWIRE      22
+#define ID_DONE(k)      (23 + (k))            // k = 0-3: 1DONE ... 4DONE
+#define ID_STG(k)       (27 + (k))            // k = 0-3: STG1 ... STG4
+#define ID_SLOW         31
+#define ID_FAST         32
+#define ID_HOLDIT       33
+
+static uint16_t header[4];      // copy of the FPGA's 4 header words (1 = sprite on)
+
+// Turn one sprite on or off (rewrites the header word it is in)
+static void showSprite(int id, int on) {
+    uint16_t bit = 0x8000 >> (id % 16);
+    if (on) header[id / 16] |=  bit;
+    else    header[id / 16] &= ~bit;
+    updateEBRHeader(0b0, (uint8_t)(id / 16), header[id / 16]);
+}
+
+// Turn every sprite off (background only)
+static void hideAllSprites(void) {
+    for (uint8_t w = 0; w < 4; w++) {
+        header[w] = 0;
+        updateEBRHeader(0b0, w, 0x0000);
+    }
+}
+
+// Board images for each colour (index = BLUE / PURP / PINK / BLACK)
+static const spram_sprite_t *const pending[4] = { &pnblue,  &pnpurp,  &pnpink,  &pnblack  };  // entered
+static const spram_sprite_t *const green[4]   = { &gdblue,  &gdpurp,  &gdpink,  &gdblack  };  // right place
+static const spram_sprite_t *const yellow[4]  = { &misblue, &mispurp, &mispink, &misblack };  // wrong place
+static const spram_sprite_t *const red[4]     = { &wrblue,  &wrpurp,  &wrpink,  &wrblack  };  // not used
+
+// ---------------------------------------------------------------------------
+// Inputs and outputs
+// ---------------------------------------------------------------------------
+
+static const int btn_pin[4] = { BTN_BLUE_PIN, BTN_PURP_PIN, BTN_PINK_PIN, BTN_BLACK_PIN };
+
+// Input with the internal pull-up on (reads 1 when nothing pulls it low)
+static void inputPullup(int pin) {
+    GPIO_TypeDef *port = (pin < 16) ? GPIOA : GPIOB;
+    int n = gpioPinOffset(pin);
+    pinMode(pin, GPIO_INPUT);
+    port->PUPDR = (port->PUPDR & ~(0b11u << (2 * n))) | (0b01u << (2 * n));
+}
+
+// Button debounce: each button's input is shifted into a 32-bit register once per ms
+// (SysTick COUNTFLAG). All 0s = held down for 32 ms = pressed; all 1s = released for 32 ms.
+// status: 0 = released, 1 = press registered (not yet used), 2 = press used, waiting for release
+static uint32_t btn_buf[4]    = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
+static int      btn_status[4] = { 0, 0, 0, 0 };
+
+// SysTick as a free-running 1 ms tick (no interrupt): COUNTFLAG goes to 1 every ms
+static void initDebounceTick(void) {
+    SysTick->LOAD = SystemCoreClock / 1000 - 1;          // 1 ms at 80 MHz
+    SysTick->VAL  = 0;
+    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
+}
+
+// Sample all buttons once per ms and update their debounce state
+static void updateButtons(void) {
+    if (!((SysTick->CTRL >> 16) & 0b1)) return;          // COUNTFLAG: 1 ms passed (reading clears it)
+
+    for (int b = 0; b < 4; b++) {
+        btn_buf[b] = (btn_buf[b] << 1) | (uint32_t)digitalRead(btn_pin[b]);   // pressed = 0
+        if (btn_status[b] == 0) {
+            btn_status[b] = (btn_buf[b] == 0x00000000);   // held for 32 ms: press registered
+        } else if (btn_status[b] == 2 && btn_buf[b] == 0xFFFFFFFF) {
+            btn_status[b] = 0;                            // released for 32 ms: ready again
+        }
+    }
+}
+
+// Wait for one debounced button press. Returns the colour (BLUE ... BLACK).
+// The same button can't count again until it has been released.
+static int waitButton(void) {
+    while (1) {
+        updateButtons();
+        for (int b = 0; b < 4; b++) {
+            if (btn_status[b] == 1) {
+                btn_status[b] = 2;                        // press used
+                printf("button %d\n", b); 
+                return b;
+            }
+        }
+    }
+}
+
+// Servo on SERVO_PIN: TIM2 channel 3, 50 Hz, pulse width in microseconds
+static void initServo(void) {
+    RCC->APB1ENR1 |= RCC_APB1ENR1_TIM2EN;
+    pinMode(SERVO_PIN, GPIO_ALT);
+    GPIOA->AFR[0] = (GPIOA->AFR[0] & ~GPIO_AFRL_AFSEL2) | (1u << GPIO_AFRL_AFSEL2_Pos);  // AF1 = TIM2_CH3
+
+    TIM2->PSC   = SystemCoreClock / 1000000 - 1;     // 1 MHz tick = 1 us
+    TIM2->ARR   = 20000 - 1;                          // 20 ms period = 50 Hz
+    TIM2->CCMR2 = (TIM2->CCMR2 & ~(TIM_CCMR2_OC3M | TIM_CCMR2_CC3S))
+                | (6u << TIM_CCMR2_OC3M_Pos)           // PWM mode 1
+                | TIM_CCMR2_OC3PE;                     // new width takes effect at the next period
+    TIM2->CCR3  = SERVO_REST_US;
+    TIM2->CCER |= TIM_CCER_CC3E;
+    TIM2->EGR   = TIM_EGR_UG;
+    TIM2->CR1  |= TIM_CR1_ARPE | TIM_CR1_CEN;
+}
+
+static void servoWrite(uint32_t us) {
+    TIM2->CCR3 = us;
+}
+
+// Lose: fire the solenoid and stop
+static void lose(void) {
+    digitalWrite(SOLENOID_PIN, 1);
+    printf("LOST\n");
+    while (1);
+}
+
+// ---------------------------------------------------------------------------
+// Puzzle 1: colours (Mastermind)
+// ---------------------------------------------------------------------------
+
+// Random order of the 4 colours (each used once)
+static void makeSecret(int secret[4]) {
+    srand(TIM15->CNT ^ ((uint32_t)TIM16->CNT << 16));   // seeded by when the player pressed
+    for (int i = 0; i < 4; i++) secret[i] = i;
+    for (int i = 3; i > 0; i--) {                        // shuffle
+        int j = rand() % (i + 1);
+        int t = secret[i]; secret[i] = secret[j]; secret[j] = t;
+    }
+}
+
+// Score a guess: 2 = right colour, right place (green)
+//                1 = right colour, wrong place (yellow)
+//                0 = colour not in the secret / already used up (red)
+static void score(const int secret[4], const int guess[4], int result[4]) {
+    int used[4] = { 0 };                                 // secret positions already matched
+
+    for (int i = 0; i < 4; i++) {                        // greens first
+        result[i] = (guess[i] == secret[i]) ? 2 : 0;
+        if (result[i] == 2) used[i] = 1;
+    }
+    for (int i = 0; i < 4; i++) {                        // then yellows
+        if (result[i] == 2) continue;
+        for (int j = 0; j < 4; j++) {
+            if (!used[j] && guess[i] == secret[j]) {
+                result[i] = 1;
+                used[j] = 1;
+                break;
+            }
+        }
+    }
+}
+
+// Returns 1 = solved, 0 = out of guesses. Fills secret[] for puzzle 2.
+static int puzzleColors(int secret[4]) {
+    int have_secret = 0;
+
+    for (int r = 0; r < MAX_GUESSES; r++) {
+        for (int c = 0; c < 4; c++) showSprite(ID_BOARD(r, c), 1);   // new row of empty slots
+
+        int guess[4], result[4];
+        for (int c = 0; c < 4; c++) {
+            guess[c] = waitButton();
+            if (!have_secret) { makeSecret(secret); have_secret = 1; }
+            setSlot(r, c, pending[guess[c]]);                        // show what was entered
+        }
+
+        score(secret, guess, result);
+        int greens = 0;
+        for (int c = 0; c < 4; c++) {
+            int g = guess[c];
+            setSlot(r, c, result[c] == 2 ? green[g] : result[c] == 1 ? yellow[g] : red[g]);
+            if (result[c] == 2) greens++;
+        }
+        printf("guess %d: %d %d %d %d -> %d green\n", r + 1, guess[0], guess[1], guess[2], guess[3], greens);
+
+        if (greens == 4) return 1;
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Puzzle 2: whistle + motor speed, one stage per colour in the secret order
+// ---------------------------------------------------------------------------
+
+// Returns 1 = all 4 stages done, 0 = lost
+static int puzzleWhistle(const int secret[4]) {
+    float level[4], energy, s;
+    float speed    = 0.0f;   // latest measured speed
+    int   stage    = 0;      // 0-3
+    int   progress = 0;      // blocks held so far in this stage
+    int   wrong    = 0;      // wrong blocks in a row
+    int   idle     = 0;      // idle blocks in a row
+    int   waiting  = 0;      // 1 = between stages: waiting for the player to stop
+    int   rest     = 0;      // blocks the player has been stopped while waiting
+    int   shown_fb = -1;     // speed message on screen (ID_SLOW / ID_FAST / ID_HOLDIT), -1 = none
+
+    hideAllSprites();
+    showSprite(ID_STG(0), 1);
+
+    while (1) {
+        if (encoder_update(&s)) speed = s;                // new speed every 250 ms
+        if (!mic_read(level, &energy)) continue;          // new mic block every 32.8 ms
+
+        // which whistle (if any) is clearly playing
+        int best = 0;
+        for (int t = 1; t < 4; t++) if (level[t] > level[best]) best = t;
+        float second = 0.0f;
+        for (int t = 0; t < 4; t++) if (t != best && level[t] > second) second = level[t];
+        int winner = -1;
+        if (energy > MIN_ENERGY && level[best] > DOMINANCE * second) winner = best;
+
+        // this stage: the colour at position 'stage' of the secret, at target_speed[stage]
+        int   want     = secret[stage];
+        float target   = target_speed[stage];
+        int   at_speed = fabsf(speed - target) <= SPEED_TOL * target;
+        int   too_slow = speed < target * (1.0f - SPEED_TOL);
+        int   too_fast = speed > target * (1.0f + SPEED_TOL);
+
+        int ok        = (winner == want) && at_speed;
+        int whistling = (winner >= 0);              // any clear whistle
+        int spinning  = (speed > SPIN_MIN);         // motor turning at all
+
+        static int blk = 0;
+        if (++blk >= 10) {                          // about 3 lines per second
+            blk = 0;
+            printf("stage=%d want=%d prog=%d/%d wrong=%d/%d idle=%d | ok=%d winner=%d speed=%.2f target=%.2f\n",
+                   stage, want, progress, HOLD_COUNT, wrong, WRONG_BLOCKS, idle,
+                   ok, winner, speed, target);
+        }
+
+        if (waiting) {
+            if (whistling || spinning) {
+                rest = 0;                           // still going: keep waiting for them to stop
+            } else if (++rest >= REST_BLOCKS) {
+                waiting = 0;                        // next stage is ready
+                showSprite(ID_DONE(stage - 1), 0);
+                showSprite(ID_STG(stage), 1);
+            }
+            continue;                               // no progress, no penalties while waiting
+        }
+
+        // speed message: change it only when it changes
+        int fb = too_slow ? ID_SLOW : too_fast ? ID_FAST : ID_HOLDIT;
+        if (fb != shown_fb) {
+            if (shown_fb >= 0) showSprite(shown_fb, 0);
+            showSprite(fb, 1);
+            shown_fb = fb;
+        }
+
+        if (ok) {                                   // CORRECT
+            progress++;
+            wrong = 0;
+            idle  = 0;
+        } else if (whistling || spinning) {         // WRONG: doing something, but not the right thing
+            idle = 0;
+            if (++wrong > WRONG_BLOCKS) {
+                printf("LOST at stage %d: wrong for %d ms (winner=%d speed=%.2f)\n",
+                       stage, WRONG_MS, winner, speed);
+                return 0;
+            }
+        } else {                                    // IDLE: not whistling, not spinning
+            wrong = 0;
+            if (progress > 0 && ++idle > IDLE_BLOCKS) {
+                progress = 0;                       // stopped partway: start this stage over
+                idle = 0;
+            }
+        }
+
+        if (progress >= HOLD_COUNT) {               // stage done
+            showSprite(ID_STG(stage), 0);
+            showSprite(shown_fb, 0);
+            shown_fb = -1;
+            showSprite(ID_DONE(stage), 1);          // "STAGE x DONE"
+            printf("Stage %d done\n", stage + 1);
+
+            stage++;
+            progress = 0;
+            wrong = 0;
+            idle = 0;
+            if (stage == 4) {
+                delay_millis(TIM16, 2000);          // let them read "STAGE 4 DONE"
+                return 1;
+            }
+            waiting = 1;                            // pause before the next stage
+            rest = 0;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Puzzle 3: red wire
+// ---------------------------------------------------------------------------
+
+// Returns 1 = wire pulled in time, 0 = too late
+static int puzzleWire(void) {
+    hideAllSprites();
+    showSprite(ID_REDWIRE, 1);
+    servoWrite(SERVO_FIRE_US);
+
+    for (int t = 0; t < WIRE_MS / 10; t++) {
+        if (digitalRead(WIRE_IN_PIN) == 1) return 1;    // wire pulled out: pin pulled up
+        delay_millis(TIM16, 10);
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+
+int main(void) {
+
+    configureFlash();      // 4 wait states: required before running at 80 MHz
+    configureClock();      // PLL -> 80 MHz, updates SystemCoreClock
+
+    gpioEnable(GPIO_PORT_A);
+    gpioEnable(GPIO_PORT_B);
+    gpioEnable(GPIO_PORT_C);
+
+    pinMode(SOLENOID_PIN, GPIO_OUTPUT);
+    digitalWrite(SOLENOID_PIN, 0);
+
+    for (int b = 0; b < 4; b++) inputPullup(btn_pin[b]);
+    initDebounceTick();
+
+    RCC->APB2ENR |= (RCC_APB2ENR_TIM16EN);
+    initTIM(TIM16);
+
+    initServo();
+
+    RCC->APB2ENR |= (RCC_APB2ENR_SPI1EN);
+    // we have 80MHz clock. br set by f_clk/value
+    // ILI9341V needs at least 100 ns per clock when writing, so 10 MHz maximum. Read needs 150 ns, so ~6.6 MHz maximum (Section 18.3)
+    // br = 0b011 gives 5 MHz -> choosing this bc within both
+    initSPI(0b011, 0, 0);
+    inputPullup(WIRE_IN_PIN);    // after initSPI: takes PB4 back from SPI MISO
+
+    initDisplay();
+    delay_millis(TIM16, 2000);
+
+    hideAllSprites();
+    sendBackgroundFill(0x0F);
+    initSprites();               // loads every sprite into SPRAM and sets up all entries
+    hideAllSprites();
+    showSprite(ID_TITLE, 1);     // puzzle 1 shows its own first row
+
+    // send display configured message to FPGA
+    sendData(NULL, 0b0, 0b0, 0b1, 0b0, 0b00001, 0b0);
+
+    mic_init(whistle_hz, 4);
+    encoder_init();              // also starts TIM15, used to seed the random colour order
+
+    int secret[4];
+
+    if (!puzzleColors(secret)) lose();
+    printf("Colours solved: %d %d %d %d\n", secret[0], secret[1], secret[2], secret[3]);
+    delay_millis(TIM16, 2000);   // let them see the all-green row
+
+    if (!puzzleWhistle(secret)) lose();
+
+    if (!puzzleWire()) lose();
+
+    printf("DEFUSED\n");
+    hideAllSprites();
+    while (1);
+}

@@ -13,8 +13,9 @@
 #define PCM_SAMPLES  16U          // PCM samples per interrupt (DMA ping-pong buffer (1.024 ms))
 #define PDM_BYTES    128U         // 16 samples × 64 bits / 8 = 128 bytes of PDM
 
-static uint8_t  pdm_buf[PDM_BYTES * 2U];    // raw PDM data from microphone, written by DMA
-static int16_t  pcm[PCM_SAMPLES];   // 16 samples produced by PDM filter
+static uint8_t  pdm_buf[PDM_BYTES * 2U] __attribute__((aligned(8)));   // raw PDM data from microphone, written by DMA.
+                                                                         // Must be aligned: the PDM library reads it with multi-word loads
+static int16_t  pcm[PCM_SAMPLES] __attribute__((aligned(8)));   // 16 samples produced by PDM filter
 
 // PDM2PCM library state and configuration
 static PDM_Filter_Handler_t pdm_h;

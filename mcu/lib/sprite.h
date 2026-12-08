@@ -24,10 +24,14 @@ typedef struct {
 } spram_sprite_t;
 
 void spramStart(uint8_t block, uint16_t addr);
-int  loadSprite(const char *path, spram_sprite_t *s);
+int  loadSprite(const char *path, spram_sprite_t *s);         // from the SD card
+
+#include "sprites_data.h"
+int  loadSpriteRom(const sprite_rom_t *r, spram_sprite_t *s);  // from flash (sprites_data.c)
 
 void initSprites(void);                                    // load everything, show title + empty board
 void setSlot(int r, int c, const spram_sprite_t *s);       // board position (row 0-4, col 0-3) shows image s
 
-extern spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
+extern spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
+extern spram_sprite_t digit[10], dot, lblnow, lblgoal;   // speed readout (puzzle 2)
 #endif
