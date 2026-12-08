@@ -18,7 +18,7 @@
 //     4 MHz sysclk : SLOW 0b011 (250 kHz), FAST 0b000 (2 MHz, the fastest this clock allows)
 //     80 MHz sysclk: SLOW 0b111 (312 kHz), FAST 0b010 (10 MHz)
 #define SD_BR_SLOW 0b111
-#define SD_BR_FAST 0b011
+#define SD_BR_FAST 0b011  //100      // 80 MHz / 32 = 2.5 MHz (was 0b011 = 5 MHz) <- DEBUGGING FPGA MISSING CLOCK EDGES
 
 // Change the SPI1 baud rate (initSPI ORs the BR bits, so calling it twice doesn't work).
 void spiSetBaud(int br);

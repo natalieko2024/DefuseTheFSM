@@ -23,8 +23,6 @@ static const float target_speed[4] = { 0.5f, 1.0f, 1.5f, 2.0f };
 static const float whistle_hz[4] = { 680.0f, 747.0f, 820.0f, 905.0f };
 
 static FATFS    fs;
-static uint8_t  sprite_buf[10240];
-static sprite_t spr;
 
 // Function used by printf to send characters to the laptop
 int _write(int file, char *ptr, int len) {
@@ -66,13 +64,15 @@ int main(void) {
     initDisplay();
     delay_millis(TIM16, 2000);
 
-    //if (f_mount(&fs, "", 1) != FR_OK) { /* error: card not found or not FAT32 */ }
-    //if (!sprite_load("TEST.BIN", &spr, sprite_buf, sizeof sprite_buf)) { /* error */ }
+    int sd = sd_init();
+    printf("sd_init = %d\n", sd);
 
-    //sendData(sprite_buf, spr.count, 0b0, 0b0, 0b1, 0b0, 0b0); // write, memory, SPRAM, block 0
-    //sendEBRData(0, 0, spr.count, spr.width, 0b0, 0b0, 0b100, 0b0); // EBR block 0 address 0x04
+    if (f_mount(&fs, "", 1) != FR_OK) { /* SD error: e.g. blink an LED / printf */ }
 
-    sendBackgroundFill(0x0D);
+    for (uint8_t w = 0; w < 4; w++) updateEBRHeader(0b0, w, 0x0000);   // all sprites off
+    sendBackgroundFill(0x0F);
+    
+    initSprites();
 
     // send display configured message to FPGA
     sendData(NULL, 0b0, 0b0, 0b1, 0b0, 0b00001, 0b0);
