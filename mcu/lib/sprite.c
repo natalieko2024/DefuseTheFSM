@@ -9,6 +9,7 @@
 #include "main.h"
 #include "sprite.h"
 #include "spriteload.h"
+#include <string.h>
 
 static uint8_t  sprite_buf[1024];   // moved from main.c
 static sprite_t spr;                // moved from main.c
@@ -90,7 +91,10 @@ void spramStart(uint8_t block, uint16_t addr) {
 // Fills *s with where it went and its size. Returns 1 on success, 0 on error / SPRAM full.
 int loadSprite(const char *path, spram_sprite_t *s) {
     if (!sprite_load(path, &spr, sprite_buf, sizeof sprite_buf)) return 0;
-
+        int bad = 0;
+    for (int i = 0; i < spr.count; i++)
+        if (sprite_buf[i] != 0x89 && sprite_buf[i] != 0xFF) bad++;
+    printf("%s: %d bad bytes\n", path, bad);
     uint16_t words = spr.count / 2;                     // 2 pixels per word
     if ((uint32_t)next_addr + words > SPRAM_WORDS) {    // doesn't fit: go to the next block
         next_block++;
@@ -175,12 +179,9 @@ void initSprites(void) {
     sendEBRData(60,  180, 2, fast.height,      fast.width,      fast.block,      fast.addr,      0x84, 0b0);  // FAST      sprite 32
     sendEBRData(46,  180, 2, holdit.height,    holdit.width,    holdit.block,    holdit.addr,    0x88, 0b0);  // HOLDIT    sprite 33
 
-    // header: title + board on, messages off
-    // dummy = sprite 15 (entry 0x40): y = 511 (never drawn), width:x = header word 1
-sendEBRData(0x00, 511, 0, 0, 0x00, 0b0, 0, 0x40, 0b0);   // word 1 = 0x0000
-
-updateEBRHeader(0b0, 0x00, 0xF801);   // title + row 0 (0xF800) + dummy (0x0001)
-updateEBRHeader(0b0, 0x01, 0x0000);   // keep real words 1-3 at 0 (word 2 reads real word 1, etc.)
-updateEBRHeader(0b0, 0x02, 0x0000);
-updateEBRHeader(0b0, 0x03, 0x0000);
+    // header: title + board row 0 on, everything else off
+    updateEBRHeader(0b0, 0x00, 0xF800);    // sprites 0-4
+    updateEBRHeader(0b0, 0x01, 0x0000);
+    updateEBRHeader(0b0, 0x02, 0x0000);
+    updateEBRHeader(0b0, 0x03, 0x0000);
 }
