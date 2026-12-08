@@ -12,6 +12,7 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
 
     typedef enum logic [3:0] {
         LOAD_HEADER_WORD_PREFETCH,
+        LOAD_HEADER_WORD_WAIT,
         LOAD_HEADER_WORD,
         FIND_NEXT_ACTIVE_SPRITE,
         GOTO_FIND_NEXT_ACTIVE_SPRITE,
@@ -67,6 +68,10 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
             case (state)
                 LOAD_HEADER_WORD_PREFETCH: begin
                     atlas_read_addr <= {6'b0, header_word_select};
+                    state <= LOAD_HEADER_WORD_WAIT;
+                end
+                LOAD_HEADER_WORD_WAIT: begin
+                    // Wait 1 clock cycle for EBR synchronous output to update
                     state <= LOAD_HEADER_WORD;
                 end
                 LOAD_HEADER_WORD: begin
