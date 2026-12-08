@@ -39,11 +39,6 @@ module top(input logic sck, sdi, cs,
     assign next_y = vpos_count - 9'(VSYNC + VBP - 1); // 0..319 during pre-fill lines
     logic [8:0] hpos_count; // position on visible & invisible canvas
 
-     logic spram1_startup_we;
-     logic [13:0] startup_addr;
-     logic [15:0] startup_data;
-     generate_startup_data startup_dat_gen(.clk, .reset, .spram1_we(spram1_startup_we), .startup_addr, .startup_data);
-
 
     // WRITE BACKGROUND PIXELS TO LINE BUFFERS
     logic [3:0] dotclk_count;
@@ -81,6 +76,18 @@ module top(input logic sck, sdi, cs,
     logic bg_lb_write_en;
     assign sprite_reset = reset || !in_prefill_lines || copy_background || bg_lb_write_en;
     assign sprite_enable = !sprite_reset && !sprite_done;
+
+    logic in_prefill_lines_r;
+    logic sprite_reset_r;
+    (* syn_maxfan = 16 *) logic sprite_enable_r; // lets Radiant replicate near R1C1 & R26C1 SPRAMs
+    // from gemini timing issues debugging
+
+    always_ff @(posedge clk) begin
+        in_prefill_lines_r <= (vpos_count >= (VSYNC + VBP - 1)) &&
+                              (vpos_count <= (VSYNC + VBP + VDAT - 2));
+        sprite_reset_r     <= reset || !in_prefill_lines_r || copy_background || bg_lb_write_en;
+        sprite_enable_r    <= !sprite_reset_r && !sprite_done;
+    end
 
     logic [13:0] spram1_background_addr;
     assign spram1_background_addr = {next_y[8:1], background_pixel[7:2]};
@@ -122,10 +129,10 @@ module top(input logic sck, sdi, cs,
     end
 
     SP256K spram1(
-        .DI(spram1_startup_we ? startup_data : spram1_data_in),
-        .AD(spram1_startup_we ? startup_addr : spram1_we ? spram1_write_addr : (sprite_enable ? sprite_spram_addr : spram1_background_addr)),
+        .DI(spram1_data_in),
+        .AD(spram1_we ? spram1_write_addr : (sprite_enable_r ? sprite_spram_addr : spram1_background_addr)),
         .MASKWE(4'b1111),
-        .WE(spram1_we || spram1_startup_we),
+        .WE(spram1_we),
         .CS(1'b1),
         .CK(clk),
         .STDBY(1'b0),
@@ -135,7 +142,7 @@ module top(input logic sck, sdi, cs,
 
     SP256K spram2(
         .DI(spram2_data_in),
-        .AD(spram2_we ? spram2_write_addr : (sprite_enable ? sprite_spram_addr : '0)),
+        .AD(spram2_we ? spram2_write_addr : (sprite_enable_r ? sprite_spram_addr : '0)),
         .MASKWE(4'b1111),
         .WE(spram2_we),
         .CS(1'b1),
@@ -147,7 +154,7 @@ module top(input logic sck, sdi, cs,
 
     SP256K spram3(
         .DI(spram3_data_in),
-        .AD(spram3_we ? spram3_write_addr : (sprite_enable ? sprite_spram_addr : '0)),
+        .AD(spram3_we ? spram3_write_addr : (sprite_enable_r ? sprite_spram_addr : '0)),
         .MASKWE(4'b1111),
         .WE(spram3_we),
         .CS(1'b1),
@@ -159,7 +166,7 @@ module top(input logic sck, sdi, cs,
 
     SP256K spram4(
         .DI(spram4_data_in),
-        .AD(spram4_we ? spram4_write_addr : (sprite_enable ? sprite_spram_addr : '0)),
+        .AD(spram4_we ? spram4_write_addr : (sprite_enable_r ? sprite_spram_addr : '0)),
         .MASKWE(4'b1111),
         .WE(spram4_we),
         .CS(1'b1),
@@ -189,9 +196,9 @@ module top(input logic sck, sdi, cs,
     logic [7:0] lb_write_idx;
     logic [7:0] lb_write_data;
 
-    assign lb_write_en = sprite_enable ? spr_lb_write_en : bg_lb_write_en;
-    assign lb_write_idx = sprite_enable ? spr_lb_write_addr : bg_lb_write_idx;
-    assign lb_write_data = sprite_enable ? spr_lb_write_data : bg_lb_write_data;
+    assign lb_write_en = sprite_enable_r ? spr_lb_write_en : bg_lb_write_en;
+    assign lb_write_idx = sprite_enable_r ? spr_lb_write_addr : bg_lb_write_idx;
+    assign lb_write_data = sprite_enable_r ? spr_lb_write_data : bg_lb_write_data;
 
 
     // LINE BUFFERS
@@ -246,8 +253,8 @@ module top(input logic sck, sdi, cs,
 
     logic [1:0]  sprite_spram_idx;
     sprites_to_linebuffers sprites_to_lb_inst (.clk,
-        .reset (sprite_reset),
-        .enable (sprite_enable),
+        .reset (sprite_reset_r),
+        .enable (sprite_enable_r),
         .current_y_pos (next_y_sync),
         .atlas_data_out,
         .spram_data_out (sprite_spram_idx == 2'b00 ? spram1_data_out : 

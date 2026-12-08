@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
 
     // Convenience references to internal signals exposed via verilator.vlt
     auto& sim_clk            = top->rootp->top__DOT__clk_and_rst_inst__DOT__hf_osc__DOT__sim_clk;
-    auto& display_configured = top->rootp->top__DOT__spi_handler__DOT__display_configured;
+    auto& display_configured = top->rootp->top__DOT__spi_handler_inst__DOT__display_configured;
 
     auto dump_all_memories = [&](const std::string& tag) {
         if (!SAVE_MEM_HEX) return;

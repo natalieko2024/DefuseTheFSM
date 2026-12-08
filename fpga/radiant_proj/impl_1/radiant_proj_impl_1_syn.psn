@@ -5,16 +5,6 @@ Command Line: postsyn -a iCE40UP -p iCE40UP5K -t SG48 -sp High-Performance_1.2V 
    Package:          SG48
    Performance:      High-Performance_1.2V
 Reading input file 'radiant_proj_impl_1.vm' ...
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[7]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[6]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[5]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[4]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[3]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[2]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[1]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[0]' in Module 'display_tests' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Port 'pwr_on_reset_sreg[7]' in Module 'spi' cannot be supported. It will be ignored.
-WARNING <35811117> - Attribute 'keep' on Wire 'pwr_on_reset_sreg[7]' in Module 'spi' cannot be supported. It will be ignored.
 Reading constraint file 'radiant_proj_impl_1.ldc' ...
 Removing unused logic ...
 Starting design annotation....
@@ -27,5 +17,5 @@ Writing output file 'radiant_proj_impl_1_syn.udb'.
 POSTSYN finished successfully.
 Total CPU Time: 0 secs 
 Total REAL Time: 0 secs 
-Peak Memory Usage: 42 MB
-Checksum -- postsyn: 3dbe72b69a1d18a19004064ee82da5b836917da1
+Peak Memory Usage: 47 MB
+Checksum -- postsyn: 866d96c78ecc1feb5f253c2d16c609bc88b97f0e

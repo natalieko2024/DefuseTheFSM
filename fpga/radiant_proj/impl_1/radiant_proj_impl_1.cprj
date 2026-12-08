@@ -1,8 +1,8 @@
 -ver "C:/lscc/radiant/2026.1/ip/pmi/pmi_iCE40UP.v"
 -lib pmi -vhd "C:/lscc/radiant/2026.1/ip/pmi/pmi_iCE40UP.vhd"
--sver "D:/DefuseTheFSM/fpga/src/counter.sv" "D:/DefuseTheFSM/fpga/src/display_tests.sv" "D:/DefuseTheFSM/fpga/src/palette_decoder.sv" "D:/DefuseTheFSM/fpga/src/spi.sv" "D:/DefuseTheFSM/fpga/src/line_buffer.sv"
+-sver "D:/DefuseTheFSM/fpga/src/counter.sv" "D:/DefuseTheFSM/fpga/src/palette_decoder.sv" "D:/DefuseTheFSM/fpga/src/spi.sv" "D:/DefuseTheFSM/fpga/src/line_buffer.sv" "D:/DefuseTheFSM/fpga/src/clk_and_rst.sv" "D:/DefuseTheFSM/fpga/src/display_output.sv" "D:/DefuseTheFSM/fpga/src/generate_startup_data.sv" "D:/DefuseTheFSM/fpga/src/HDL_parameters.sv" "D:/DefuseTheFSM/fpga/src/spi_data_handler.sv" "D:/DefuseTheFSM/fpga/src/sprite_atlas.sv" "D:/DefuseTheFSM/fpga/src/sprites_to_linebuffers.sv" "D:/DefuseTheFSM/fpga/src/top.sv"
 -path "D:/DefuseTheFSM/fpga/radiant_proj" "D:/DefuseTheFSM/fpga/radiant_proj"
--top display_tests
+-top top
 -isTop
 -a "iCE40UP"
 -t "iCE40UP5K"

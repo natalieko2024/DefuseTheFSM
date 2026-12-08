@@ -46,11 +46,12 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
 
     // Writing to SPRAM variables
     logic [13:0] spram_height_offset;
-    logic [13:0] spram_fetch_sprite_px_end_addr;
+    logic [6:0] spram_words_remaining;
     logic [7:0] current_low_px, current_high_px;
     logic [7:0] scanline_x_position;
     logic px_sel;
     logic [7:0] scale_repeat_count;
+    logic [7:0] scale_repeat_count_max;
     logic [7:0] active_px;
 
     assign active_px = px_sel ? current_high_px : current_low_px;
@@ -59,29 +60,9 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
         if (reset) begin // figure out which values propagate and therefore don't need reset logic TODO
             state <= LOAD_HEADER_WORD_PREFETCH;
             header_word_select <= 2'b00;
-            atlas_read_addr <= 8'd0;
-            header_idx_w <= 16'd0;
-            sprite_offset_addr <= 8'd0;
-            current_sprite_y_pos <= 9'd0;
-            scaled_delta_y_pos <= 9'b0;
-            current_sprite_scale <= 3'd0;
-            current_sprite_height <= 9'd0;
-            current_sprite_width <= 8'd0;
-            current_sprite_x_pos <= 8'd0;
-            current_sprite_spram_idx <= 2'd0;
-            current_sprite_spram_start_addr <= 14'd0;
-            spram_height_offset <= 14'd0;
-            spram_fetch_sprite_px_addr <= 14'd0;
-            spram_fetch_sprite_px_end_addr <= 14'd0;
-            current_low_px <= 8'd0;
-            current_high_px <= 8'd0;
-            scanline_x_position <= 8'd0;
-            px_sel <= 1'b0;
-            scale_repeat_count <= 8'd0;
             line_buf_write_en <= 1'b0;
-            line_buf_write_addr <= 8'd0;
-            line_buf_write_data <= 8'd0;
             done <= 1'b0;
+            atlas_read_addr <= 8'd0;
         end else if (enable) begin
             case (state)
                 LOAD_HEADER_WORD_PREFETCH: begin
@@ -94,12 +75,12 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     state <= FIND_NEXT_ACTIVE_SPRITE;
                 end
                 FIND_NEXT_ACTIVE_SPRITE: begin
-                    if (header_idx_w == 16'h00) begin
-                        state <= GOTO_LOAD_HEADER_WORD_PREFETCH;
-                    end else if (header_idx_w[15] == 1'b1) begin
+                    if (header_idx_w[15]) begin // check this first to avoid the 15-bit compare
                         // there is something there, go fetch!
                         atlas_read_addr <= sprite_offset_addr;
                         state <= HANDLE_VISIBLE_SPRITE_PREFETCH;
+                    end else if (header_idx_w[14:0] == 15'b0) begin
+                        state <= GOTO_LOAD_HEADER_WORD_PREFETCH;
                     end else begin
                         header_idx_w <= {header_idx_w[14:0], 1'b0};
                         sprite_offset_addr <= sprite_offset_addr + 4;
@@ -128,27 +109,29 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     state <= HANDLE_VISIBLE_SPRITE_B;
                 end
                 HANDLE_VISIBLE_SPRITE_B: begin
-                    if (current_sprite_y_pos > current_y_pos) begin
+                    // Always update datapath + RADDR; ignored if we branch to GOTO_FIND_NEXT_ACTIVE_SPRITE
+                    {current_sprite_scale, current_sprite_height} <= {atlas_data_out[15:13], atlas_data_out[8:0]};
+                    scaled_sprite_height <= atlas_data_out[8:0] << atlas_data_out[15:13];
+                    atlas_read_addr <= atlas_read_addr + 8'd1;
+
+                    if (current_sprite_y_pos > current_y_pos)
                         state <= GOTO_FIND_NEXT_ACTIVE_SPRITE;
-                    end else begin
-                        {current_sprite_scale, current_sprite_height} <= {atlas_data_out[15:13], atlas_data_out[8:0]};
-                        scaled_sprite_height <= atlas_data_out[8:0] << atlas_data_out[15:13]; // Added due to timing
-                        atlas_read_addr <= atlas_read_addr + 1;
+                    else
                         state <= HANDLE_VISIBLE_SPRITE_C;
-                    end
                 end
                 HANDLE_VISIBLE_SPRITE_C: begin
-                    if (scaled_sprite_height + current_sprite_y_pos <= current_y_pos) begin
+                    // Always update datapath + RADDR; ignored if we branch to GOTO_FIND_NEXT_ACTIVE_SPRITE
+                    {current_sprite_width, current_sprite_x_pos} <= {atlas_data_out[15:8], atlas_data_out[7:0]};
+                    scaled_delta_y_pos <= (current_y_pos - current_sprite_y_pos) >> current_sprite_scale;
+                    scale_repeat_count_max   <= (8'd1 << current_sprite_scale) - 8'd1;
+                    atlas_read_addr    <= atlas_read_addr + 8'd1;
+
+                    if (scaled_sprite_height + current_sprite_y_pos <= current_y_pos)
                          // TODO widen operands if causing problems in if statement
                          // TODO check why this above has to be <= and not < (edge case top pixel stuff)
                         state <= GOTO_FIND_NEXT_ACTIVE_SPRITE;
-                    end else begin
-                        {current_sprite_width, current_sprite_x_pos} <= {atlas_data_out[15:8], atlas_data_out[7:0]};
-                        atlas_read_addr <= atlas_read_addr + 1;
-                        scaled_delta_y_pos <= ((current_y_pos - current_sprite_y_pos) >> current_sprite_scale);
-                        // here (above) to avoid timing issues with DSP block
+                    else
                         state <= HANDLE_VISIBLE_SPRITE_D;
-                    end
                 end
                 HANDLE_VISIBLE_SPRITE_D: begin
                     // make sure that this is inferred as a DSP block
@@ -158,14 +141,17 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                 end
                 FETCH_DPX_FROM_SPRAM: begin
                     spram_fetch_sprite_px_addr <= current_sprite_spram_start_addr + spram_height_offset;
-                    spram_fetch_sprite_px_end_addr <= current_sprite_spram_start_addr + {1'b0, current_sprite_width[7:1]} + spram_height_offset;
-                    // the >> 1 is due to the memory address containing 2 pixels
+                    spram_words_remaining <= current_sprite_width[7:1];
                     scanline_x_position <= current_sprite_x_pos;
                     state <= LATCH_DPX_FROM_SPRAM; // delay 1 cycle for SPRAM read
                 end
                 LATCH_DPX_FROM_SPRAM: begin
                     px_sel <= 1'b0;
                     scale_repeat_count <= 8'd0;
+                    if (spram_words_remaining != 7'd0) begin
+                        // again, fucking timing bullshit
+                        spram_words_remaining <= spram_words_remaining - 7'd1;
+                    end
                     state <= POSTLATCH_DPX_FROM_SPRAM;
                 end
                 POSTLATCH_DPX_FROM_SPRAM: begin
@@ -185,7 +171,7 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     scanline_x_position <= scanline_x_position + 8'd1;
 
                     // has the current pixel been repeated enough for scale parameter?
-                    if (scale_repeat_count == ((8'd1 << current_sprite_scale) - 8'd1)) begin
+                    if (scale_repeat_count == scale_repeat_count_max) begin
                         scale_repeat_count <= 8'd0;
 
                         if (px_sel == 1'b0) begin
@@ -198,10 +184,10 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     end
                 end
                 NEXT_SPRAM_WORD: begin
-                    line_buf_write_en    <= 1'b0;
-                    if (spram_fetch_sprite_px_addr < spram_fetch_sprite_px_end_addr - 1) begin
-                        spram_fetch_sprite_px_addr <= spram_fetch_sprite_px_addr + 1;
-                        state <= LATCH_DPX_FROM_SPRAM; // Fetch next 2 pixels
+                    line_buf_write_en <= 1'b0;
+                    spram_fetch_sprite_px_addr <= spram_fetch_sprite_px_addr + 14'd1; // why is this unconditonal now?
+                    if (spram_words_remaining != 7'd0) begin
+                        state <= LATCH_DPX_FROM_SPRAM;
                     end else begin
                         state <= GOTO_FIND_NEXT_ACTIVE_SPRITE;
                     end

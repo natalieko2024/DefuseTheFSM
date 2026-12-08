@@ -1,14 +1,14 @@
 
                          Lattice Mapping Report File
 
-Design:  display_tests
+Design:  top
 Family:  iCE40UP
 Device:  iCE40UP5K
 Package: SG48
 Performance Grade:  High-Performance_1.2V
 
 Mapper:    version Radiant Software (64-bit) 2026.1.0.37.0
-Mapped on: Sun Nov 29 23:06:37 2026
+Mapped on: Mon Dec  7 17:04:13 2026
 
 Design Information
 ------------------
@@ -21,13 +21,13 @@ Command line:   map -pdc D:/DefuseTheFSM/fpga/radiant_proj/pinout.pdc -i
 Design Summary
 --------------
 
-   Number of slice registers:  75 out of  5280 (1%)
+   Number of slice registers: 382 out of  5280 (7%)
    Number of I/O registers:      2 out of   117 (2%)
-   Number of LUT4s:           143 out of  5280 (3%)
-      Number of logic LUT4s:              77
-      Number of inserted feedthru LUT4s:  45
-      Number of replicated LUT4s:          1
-      Number of ripple logic:             10 (20 LUT4s)
+   Number of LUT4s:           882 out of  5280 (17%)
+      Number of logic LUT4s:             554
+      Number of inserted feedthru LUT4s: 137
+      Number of replicated LUT4s:         15
+      Number of ripple logic:             88 (176 LUT4s)
    Number of IO sites used:   24 out of 39 (62%)
       Number of IO sites used for general PIO: 24
       Number of IO sites used for I3C: 0 out of 2 (0%)
@@ -37,29 +37,29 @@ Design Summary
       (note: If RGB LED drivers are not used, sites can be used as OD outputs,
        see TN1288 iCE40 LED Driver Usage Guide)
       Number of IO sites used for PIO+I3C+OD+RGB: 24 out of 39 (62%)
-   Number of DSPs:             0 out of 8 (0%)
+   Number of DSPs:             1 out of 8 (13%)
    Number of I2Cs:             0 out of 2 (0%)
    Number of High Speed OSCs:  1 out of 1 (100%)
    Number of Low Speed OSCs:   0 out of 1 (0%)
    Number of RGB PWM:          0 out of 1 (0%)
    Number of RGB Drivers:      0 out of 1 (0%)
    Number of SCL FILTERs:      0 out of 2 (0%)
-   Number of SRAMs:            0 out of 4 (0%)
+   Number of SRAMs:            4 out of 4 (100%)
    Number of WARMBOOTs:        0 out of 1 (0%)
    Number of SPIs:             0 out of 2 (0%)
-   Number of EBRs:             2 out of 30 (7%)
+   Number of EBRs:             4 out of 30 (13%)
    Number of PLLs:             0 out of 1 (0%)
    Number of Clocks:  1
-      Net int_osc: 72 loads, 72 rising, 0 falling (Driver: Pin hf_osc/CLKHF)
-   Number of Clock Enables:  6
-      Net VCC_net: 7 loads, 0 SLICEs
-      Net int_osc_enable_2: 19 loads, 17 SLICEs
-      Net pwr_on_reset_sreg[7]: 1 loads, 1 SLICEs
-      Net n1162: 7 loads, 7 SLICEs
-      Net n1154: 8 loads, 8 SLICEs
-      Net n1169: 2 loads, 2 SLICEs
-   Number of LSRs:  5
-      Net n676: 16 loads, 16 SLICEs
+      Net clk: 368 loads, 368 rising, 0 falling (Driver: Pin
+     clk_and_rst_inst.hf_osc/CLKHF)
+   Number of Clock Enables:  39
+      Net VCC_net: 27 loads, 0 SLICEs
+      Net spram2_we: 1 loads, 0 SLICEs
+      Net spram3_we: 1 loads, 0 SLICEs
+      Net spram4_we: 1 loads, 0 SLICEs
+      Net spram1_we: 1 loads, 0 SLICEs
+      Net n3410: 1 loads, 1 SLICEs
+      Net display_output_inst.clk_enable_2: 19 loads, 17 SLICEs
 
                                     Page 1
 
@@ -69,21 +69,69 @@ Design Summary
 
 Design Summary (cont)
 ---------------------
-      Net n672: 1 loads, 1 SLICEs
-      Net n482: 2 loads, 2 SLICEs
-      Net pwr_on_reset_sreg_7__N_71: 36 loads, 36 SLICEs
-      Net n935: 1 loads, 1 SLICEs
+      Net even_line_pixel_0__N_1010: 1 loads, 0 SLICEs
+      Net n520: 1 loads, 0 SLICEs
+      Net sprites_to_lb_inst.n3216: 21 loads, 21 SLICEs
+      Net sprites_to_lb_inst.n3213: 8 loads, 8 SLICEs
+      Net sprites_to_lb_inst.n1643: 16 loads, 16 SLICEs
+      Net sprites_to_lb_inst.n1741: 8 loads, 8 SLICEs
+      Net sprites_to_lb_inst.n3236: 5 loads, 5 SLICEs
+      Net sprites_to_lb_inst.n2286: 15 loads, 15 SLICEs
+      Net sprites_to_lb_inst.n1659: 9 loads, 9 SLICEs
+      Net sprites_to_lb_inst.n1647: 16 loads, 16 SLICEs
+      Net sprites_to_lb_inst.n1651: 25 loads, 25 SLICEs
+      Net sprites_to_lb_inst.n1661: 9 loads, 9 SLICEs
+      Net sprites_to_lb_inst.n6714: 1 loads, 1 SLICEs
+      Net sprites_to_lb_inst.n3226: 8 loads, 8 SLICEs
+      Net n3424: 1 loads, 1 SLICEs
+      Net sprites_to_lb_inst.n3234: 7 loads, 7 SLICEs
+      Net n510: 1 loads, 0 SLICEs
+      Net n4382: 7 loads, 7 SLICEs
+      Net n4365: 8 loads, 8 SLICEs
+      Net n4369: 5 loads, 5 SLICEs
+      Net n3210: 1 loads, 1 SLICEs
+      Net spi_handler_inst.n3991: 3 loads, 3 SLICEs
+      Net spi_ebr_nr_write_en[0]: 1 loads, 0 SLICEs
+      Net spi_handler_inst.n3989: 2 loads, 2 SLICEs
+      Net spi_handler_inst.n3215: 8 loads, 8 SLICEs
+      Net spi_handler_inst.n3249: 8 loads, 8 SLICEs
+      Net spi_handler_inst.n3261: 6 loads, 6 SLICEs
+      Net spi_handler_inst.n3275: 8 loads, 8 SLICEs
+      Net spi_handler_inst.n2793: 8 loads, 8 SLICEs
+      Net n3408: 1 loads, 1 SLICEs
+      Net spi_handler_inst.spi_peripheral.n4693: 2 loads, 2 SLICEs
+      Net odd_line_pixel_0__N_1002: 1 loads, 0 SLICEs
+   Number of LSRs:  12
+      Net sprite_reset_r: 23 loads, 23 SLICEs
+      Net display_output_inst.n2332: 16 loads, 16 SLICEs
+      Net display_output_inst.n3279: 1 loads, 1 SLICEs
+      Net pwr_on_reset_sreg_3__N_1275: 37 loads, 37 SLICEs
+      Net sprites_to_lb_inst.n3302: 3 loads, 3 SLICEs
+      Net sprites_to_lb_inst.n3690: 5 loads, 5 SLICEs
+      Net sprites_to_lb_inst.n3287: 1 loads, 1 SLICEs
+      Net sprites_to_lb_inst.n3284: 1 loads, 1 SLICEs
+      Net n1573: 12 loads, 12 SLICEs
+      Net spi_handler_inst.n3991: 1 loads, 1 SLICEs
+      Net spi_handler_inst.n1581: 4 loads, 4 SLICEs
+      Net counter_bg.n3290: 5 loads, 5 SLICEs
    Top 10 highest fanout non-clock nets:
-      Net pwr_on_reset_sreg_7__N_71: 36 loads
-      Net int_osc_enable_2: 21 loads
-      Net n676: 16 loads
-      Net n1828: 11 loads
-      Net n1265: 10 loads
-      Net n1347: 10 loads
-      Net n1073: 9 loads
-      Net pwr_on_reset_sreg[7]: 9 loads
-      Net hpos_count[4]: 8 loads
-      Net VCC_net: 8 loads
+      Net VCC_net: 72 loads
+      Net sprite_reset_r: 55 loads
+      Net pwr_on_reset_sreg_3__N_1275: 37 loads
+      Net n801: 33 loads
+      Net sprite_spram_idx[1]: 32 loads
+      Net sprites_to_lb_inst.n1651: 29 loads
+      Net spi_ebr_nr_write_en[0]: 26 loads
+      Net sprites_to_lb_inst.n3216: 23 loads
+      Net maxfan_replicated_net_63: 20 loads
+      Net n1573: 20 loads
+
+
+                                    Page 2
+
+
+
+
 
 
 
@@ -105,37 +153,28 @@ IO (PIO) Attributes
 | IO Name             | Direction | Levelmode |  IO   |  IO   | Special   |
 |                     |           |  IO_TYPE  |  REG  |  DDR  | IO Buffer |
 +---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[9]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[8]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[7]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[6]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[5]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[4]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[3]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
+| display_rgb565[2]   | OUTPUT    |           |       |       |           |
++---------------------+-----------+-----------+-------+-------+-----------+
 | display_rgb565[1]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
 | display_rgb565[0]   | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[2]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
 | testing_flag        | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[3]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[4]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[5]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[6]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[7]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[8]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-| display_rgb565[9]   | OUTPUT    |           |       |       |           |
-+---------------------+-----------+-----------+-------+-------+-----------+
-
-                                    Page 2
-
-
-
-
-
-IO (PIO) Attributes (cont)
---------------------------
 | display_rgb565[10]  | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
 | display_rgb565[11]  | OUTPUT    |           |       |       |           |
@@ -154,6 +193,15 @@ IO (PIO) Attributes (cont)
 +---------------------+-----------+-----------+-------+-------+-----------+
 | display_de          | OUTPUT    |           | O     |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
+
+                                    Page 3
+
+
+
+
+
+IO (PIO) Attributes (cont)
+--------------------------
 | display_dotclk      | OUTPUT    |           |       |       |           |
 +---------------------+-----------+-----------+-------+-------+-----------+
 | cs                  | INPUT     |           |       |       |           |
@@ -172,33 +220,39 @@ OSC Summary
 -----------
 
 OSC 1:                                 Pin/Node Value
-  OSC Instance Name:                            hf_osc
+  OSC Instance Name:                            clk_and_rst_inst/hf_osc
   Power UP:                            NODE     VCC_net
   Enable Signal:                       NODE     VCC_net
-  OSC Output:                          NODE     int_osc
+  OSC Output:                          NODE     clk
   DIV Setting:                                  00
 
 ASIC Components
 ---------------
 
-Instance Name: hf_osc
+Instance Name: spram2
+         Type: SRAM
+Instance Name: spram3
+         Type: SRAM
+Instance Name: spram4
+         Type: SRAM
+Instance Name: spram1
+         Type: SRAM
+Instance Name: display_output_inst/display_hsync
+         Type: IOLOGIC
+Instance Name: display_output_inst/display_de
+         Type: IOLOGIC
+Instance Name: display_output_inst/color_decoder/current_pixel_0__I_0
+         Type: EBR
+Instance Name: even_line/lb_write_idx_0__I_0
+         Type: EBR
+Instance Name: sprites_to_lb_inst/mult_35
+         Type: DSP
+Instance Name: clk_and_rst_inst/hf_osc
          Type: HFOSC
-Instance Name: display_hsync_i2
-         Type: IOLOGIC
-Instance Name: display_de_i1
-         Type: IOLOGIC
-Instance Name: odd_line/hpos_count_0__I_0
+Instance Name: odd_line/lb_write_idx_0__I_0_2
          Type: EBR
-Instance Name: color_decoder/odd_pixel_0__I_0
+Instance Name: sprite_atlas_inst/sprite_information0
          Type: EBR
-
-
-
-                                    Page 3
-
-
-
-
 
 Constraint Summary
 ------------------
@@ -206,13 +260,20 @@ Constraint Summary
    Total number of constraints: 26
    Total number of constraints dropped: 0
 
+                                    Page 4
+
+
+
+
+
+
 Run Time and Memory Usage
 -------------------------
 
    Total CPU Time: 0 secs
-   Total REAL Time: 0 secs
-   Peak Memory Usage: 67 MB
-Checksum -- map: 8dc4b972fca8d6ebbe8b23e78ac13facc2fa69d1
+   Total REAL Time: 2 secs
+   Peak Memory Usage: 79 MB
+Checksum -- map: cbf63d179d2f564d4fa5873f07e240e5c0949a9
 
 
 
@@ -260,7 +321,12 @@ Checksum -- map: 8dc4b972fca8d6ebbe8b23e78ac13facc2fa69d1
 
 
 
-                                    Page 4
+
+
+
+
+
+                                    Page 5
 
 
 Copyright (c) 1991-1994 by NeoCAD Inc. All rights reserved.
