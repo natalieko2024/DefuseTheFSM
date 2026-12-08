@@ -4,7 +4,6 @@
 // 8 Dec 2026
 // Helpers for the game in main.c: what's on screen, buttons, Mastermind scoring, losing
 
-#include <stdio.h>
 #include <stdlib.h>
 #include "STM32L432KC.h"
 #include "main.h"
@@ -116,7 +115,6 @@ int waitButton(void) {
         for (int b = 0; b < 4; b++) {
             if (btn_status[b] == 1) {
                 btn_status[b] = 2;                        // press used
-                printf("button %d\n", b);
                 return b;
             }
         }
@@ -162,6 +160,5 @@ void score(const int secret[4], const int guess[4], int result[4]) {
 // Fire the solenoid and stop
 void lose(void) {
     digitalWrite(SOLENOID_PIN, 1);
-    printf("LOST\n");
     while (1);
 }

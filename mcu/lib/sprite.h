@@ -23,9 +23,6 @@ typedef struct {
     uint16_t height;    // rows
 } spram_sprite_t;
 
-void spramStart(uint8_t block, uint16_t addr);
-int  loadSprite(const char *path, spram_sprite_t *s);         // from the SD card
-
 #include "sprites_data.h"
 int  loadSpriteRom(const sprite_rom_t *r, spram_sprite_t *s);  // from flash (sprites_data.c)
 

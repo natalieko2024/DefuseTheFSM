@@ -11,9 +11,6 @@
 // Screen, button and scoring helpers are in game.c
 
 #include "STM32L432KC.h"
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <math.h>
 #include "main.h"
 #include "ILI9341V.h"
@@ -28,35 +25,13 @@ static const float target_speed[4] = { 1.0f, 1.5f, 2.0f, 2.5f };
 // 1 = show the microphone levels on the LCD during the whistle puzzle
 #define DEBUG_MIC_SCREEN 1
 
-// 1 = skip puzzle 1 for testing (colour order is then BLUE, PURP, PINK, BLACK)
-#define SKIP_COLORS      0
-
 // One whistle per colour (BLUE, PURP, PINK, BLACK)
 static const float whistle_hz[4] = { 697.0f, 767.0f, 844.0f, 910.0f };
-
-// printf goes out on USART2 (PA2 TX) to the ST-LINK's virtual COM port: open the board's
-// serial port on the laptop at 115200 baud. Works with or without the debugger.
-static USART_TypeDef *debug_uart = 0;
-
-// Function used by printf to send characters to the laptop
-int _write(int file, char *ptr, int len) {
-  for (int i = 0; i < len; i++) {
-    if (debug_uart) {
-      if (ptr[i] == '\n') sendChar(debug_uart, '\r');   // terminals want \r\n
-      sendChar(debug_uart, ptr[i]);
-    }
-    ITM_SendChar(ptr[i]);                                // still works in the debugger's SWO view
-  }
-  return len;
-}
 
 int main(void) {
 
     configureFlash();      // 4 wait states: required before running at 80 MHz
     configureClock();      // PLL -> 80 MHz, updates SystemCoreClock
-
-    debug_uart = initUSART(USART2_ID, 115200);   // printf -> ST-LINK virtual COM port
-    printf("\nBoot\n");
 
     gpioEnable(GPIO_PORT_A);
     gpioEnable(GPIO_PORT_B);
@@ -100,11 +75,6 @@ int main(void) {
     int have_secret = 0;
     int solved = 0;
 
-#if SKIP_COLORS
-    for (int i = 0; i < 4; i++) secret[i] = i;
-    solved = 1;
-#endif
-
     for (int r = 0; r < MAX_GUESSES && !solved; r++) {
         for (int c = 0; c < 4; c++) showSprite(ID_BOARD(r, c), 1);   // new row of empty slots
 
@@ -122,13 +92,11 @@ int main(void) {
             setSlot(r, c, result[c] == 2 ? green[g] : result[c] == 1 ? yellow[g] : red[g]);
             if (result[c] == 2) greens++;
         }
-        printf("guess %d: %d %d %d %d -> %d green\n", r + 1, guess[0], guess[1], guess[2], guess[3], greens);
 
         solved = (greens == 4);
     }
     if (!solved) lose();
 
-    printf("Colours solved: %d %d %d %d\n", secret[0], secret[1], secret[2], secret[3]);
     delay_millis(TIM16, 2000);   // let them see the all-green row
 
     // =======================================================================
@@ -191,13 +159,6 @@ int main(void) {
         int ok        = (winner == want);
         int whistling = (winner >= 0);                    // any clear whistle
 
-        static int blk = 0;
-        if (++blk >= 10) {                                // about 3 lines per second
-            blk = 0;
-            printf("WHISTLE stage=%d want=%d winner=%d prog=%d/%d wrong=%d/%d idle=%d | E=%.1e lv=%.3f %.3f %.3f %.3f\n",
-                   stage, want, winner, progress, WHISTLE_HOLD_COUNT, wrong, WRONG_BLOCKS, idle,
-                   energy, level[0], level[1], level[2], level[3]);
-        }
 
         if (waiting) {
             if (whistling) {
@@ -225,8 +186,6 @@ int main(void) {
         } else if (whistling) {                           // WRONG whistle
             idle = 0;
             if (++wrong > WRONG_BLOCKS) {
-                printf("LOST at whistle stage %d: wrong whistle for %d ms (winner=%d)\n",
-                       stage, WRONG_MS, winner);
                 lose();
             }
         } else {                                          // SILENCE
@@ -243,7 +202,6 @@ int main(void) {
             showSprite(ID_HOLDIT, 0);
             holding = 0;
             showSprite(ID_DONE(stage), 1);                // "STAGE x DONE"
-            printf("Whistle stage %d done\n", stage + 1);
 
             stage++;
             progress = 0;
@@ -291,12 +249,6 @@ int main(void) {
         int   too_fast = speed > target * (1.0f + SPEED_TOL);
         int   spinning = (speed > SPIN_MIN);              // motor turning at all
 
-        static int blk2 = 0;
-        if (++blk2 >= 10) {                               // about 3 lines per second
-            blk2 = 0;
-            printf("MOTOR stage=%d speed=%.2f target=%.2f prog=%d/%d wrong=%d/%d idle=%d\n",
-                   stage, speed, target, progress, HOLD_COUNT, wrong, WRONG_BLOCKS, idle);
-        }
 
         if (waiting) {                                    // "STAGE x DONE" for REST_MS
             if (++rest >= REST_BLOCKS) {
@@ -323,8 +275,6 @@ int main(void) {
         } else if (spinning) {                            // WRONG speed
             idle = 0;
             if (++wrong > WRONG_BLOCKS) {
-                printf("LOST at motor stage %d: wrong speed for %d ms (speed=%.2f target=%.2f)\n",
-                       stage, WRONG_MS, speed, target);
                 lose();
             }
         } else {                                          // STOPPED
@@ -340,7 +290,6 @@ int main(void) {
             showSprite(shown_fb, 0);
             shown_fb = -1;
             showSprite(ID_DONE(stage), 1);                // "STAGE x DONE"
-            printf("Motor stage %d done\n", stage + 1);
 
             stage++;
             progress = 0;
@@ -366,7 +315,6 @@ int main(void) {
     }
     if (!pulled) lose();
 
-    printf("DEFUSED\n");
     hideAllSprites();
     while (1);
 }

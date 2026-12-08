@@ -8,18 +8,12 @@
 #include "STM32L432KC_TIM.h"
 #include "main.h"
 #include "sprite.h"
-#include "spriteload.h"
 #include "sprites_data.h"
-
-static uint8_t  sprite_buf[1024];   // moved from main.c
-static sprite_t spr;                // moved from main.c
 
 spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
 spram_sprite_t digit[10], dot, lblnow, lblgoal;     // speed readout (puzzle 2)
 
-// x, y is position data
-// pix is pixel data
-// n is pixel data size
+// Send n pixel bytes over SPI (FPGA CS must already be low)
 void sendSprite(const uint8_t *pix, int n) {
     for (int i = 0; i < n; i++) spiSendReceive(pix[i]);
 }
@@ -83,35 +77,8 @@ void updateEBRHeader(uint8_t data, uint8_t ebr_addr, uint16_t header_data) {
 static uint8_t  next_block = 0;          // next free SPRAM location
 static uint16_t next_addr  = BG_WORDS;   // 10240: right after the background
 
-void spramStart(uint8_t block, uint16_t addr) {
-    next_block = block;
-    next_addr  = addr;
-}
-
-// Load a sprite from the SD card into the next free SPRAM space.
-// Fills *s with where it went and its size. Returns 1 on success, 0 on error / SPRAM full.
-int loadSprite(const char *path, spram_sprite_t *s) {
-    if (!sprite_load(path, &spr, sprite_buf, sizeof sprite_buf)) return 0;
-
-    uint16_t words = spr.count / 2;                     // 2 pixels per word
-    if ((uint32_t)next_addr + words > SPRAM_WORDS) {    // doesn't fit: go to the next block
-        next_block++;
-        next_addr = 0;
-    }
-    if (next_block > 3) return 0;                       // all 4 blocks full
-
-    sendData(sprite_buf, spr.count, 0b0, 0b0, 0b1, next_block, next_addr);
-
-    s->block  = next_block;
-    s->addr   = next_addr;
-    s->width  = (uint8_t)spr.width;
-    s->height = spr.count / spr.width;
-    next_addr += words;
-    return 1;
-}
-
 // Copy a sprite stored in flash (sprites_data.c) into the next free SPRAM space.
-// Same as loadSprite, but without the SD card. Returns 1 on success, 0 if SPRAM is full.
+// Returns 1 on success, 0 if SPRAM is full.
 int loadSpriteRom(const sprite_rom_t *r, spram_sprite_t *s) {
     uint16_t words = r->count / 2;                      // 2 pixels per word
     if ((uint32_t)next_addr + words > SPRAM_WORDS) {    // doesn't fit: go to the next block
