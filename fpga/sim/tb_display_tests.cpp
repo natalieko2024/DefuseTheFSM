@@ -13,6 +13,7 @@
 #include "verilated.h"
 #include "verilated_fst_c.h"
 #include "verilated_syms.h"
+#include "tb_assertions.hpp"
 
 namespace {
 
@@ -76,7 +77,6 @@ void dump_all_public_memories(VerilatedContext* contextp, const std::string& tag
         for (const auto& [var_name, var] : *vars) {
             // In Verilator, dims() counts packed (dim 0) + unpacked (dim 1+) dimensions.
             // A multi-bit memory array like logic [15:0] mem [0:16383] has dims() == 2.
-            if (var.dims() < 2) continue;
 
             const int bit_width = std::abs(var.left(0) - var.right(0)) + 1;
             const int depth     = std::abs(var.left(1) - var.right(1)) + 1;
@@ -133,7 +133,7 @@ void dump_all_public_memories(VerilatedContext* contextp, const std::string& tag
     }
 }
 
-} // namespace
+}
 
 int main(int argc, char** argv) {
     auto contextp = std::make_unique<VerilatedContext>();
@@ -148,6 +148,17 @@ int main(int argc, char** argv) {
         top->trace(tfp.get(), 99);
         tfp->open("waveform.fst");
     }
+
+    constexpr bool FAIL_FAST = false; // Set true to stop immediately on first violation
+    const std::string GOLDEN_PPM_PATH = "golden_frame.ppm";
+
+    tb_assert::VerificationSuite suite(FAIL_FAST);
+    suite.add<tb_assert::IdleDisableCheck>();
+    suite.add<tb_assert::DotclkTimingCheck>();
+    suite.add<tb_assert::SyncAndBlankingCheck>();
+    suite.add<tb_assert::FrameIntegrityCheck>(TARGET_FRAMES, /*expect_static_frames=*/true);
+    suite.add<tb_assert::GoldenPpmCheck>(GOLDEN_PPM_PATH);
+    suite.add<tb_assert::BackgroundScalingCheck>(/*y_start=*/0, /*y_end_exclusive=*/8);
 
     // Idle SPI inputs (cs is active-low in top: .cs(~cs))
     top->sck = 0;
@@ -226,11 +237,14 @@ int main(int argc, char** argv) {
         bool vsync  = top->display_vsync;
 
         if (dotclk && !prev_dotclk) {
-            if (SAVE_PPM && in_frame && top->display_de) {
+            // 2. Per-DOTCLK posedge checks (HSYNC/VSYNC/DE geometry & black porches)
+            suite.on_dotclk_posedge(cycle, *top);
+
+            // Always capture frame_buf so frame checks run even when SAVE_PPM == false
+            if (in_frame && top->display_de) {
                 frame_buf.push_back(top->display_rgb565);
             }
 
-            // Detect VSYNC falling edge (active-low start of a new frame)
             if (prev_vsync && !vsync) {
                 if (in_frame) {
                     const std::string frame_tag = "frame_" + std::to_string(frames_completed);
@@ -239,12 +253,15 @@ int main(int argc, char** argv) {
                     }
                     dump_all_memories(frame_tag);
 
+                    // 3. Per-frame checks (pixel count, determinism, golden PPM diff)
+                    suite.on_frame_complete(frames_completed, cycle, frame_buf);
+
                     ++frames_completed;
                     std::cout << "[TB] Completed frame " << frames_completed
                               << " at cycle " << cycle << "\n";
                     frame_buf.clear();
                 } else {
-                    in_frame = true; // First VSYNC falling edge starts frame 0
+                    in_frame = true;
                 }
             }
             prev_vsync = vsync;
@@ -257,7 +274,9 @@ int main(int argc, char** argv) {
                   << ") before completing " << TARGET_FRAMES << " frames.\n";
     }
 
+    suite.on_sim_end(frames_completed, cycle);
+
     top->final();
     if (tfp) tfp->close();
-    return 0;
+    return suite.report_and_exit_code();
 }
