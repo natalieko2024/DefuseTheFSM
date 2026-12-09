@@ -10,8 +10,6 @@
 #include "sprite.h"
 #include "game.h"
 
-// ---------------- Sprites on screen ----------------
-
 static uint16_t header[4];      // copy of the FPGA's 4 header words (1 = sprite on)
 
 // Turn one sprite on or off (rewrites the header word it is in)
@@ -42,7 +40,7 @@ void placeSprite(int id, uint8_t x, uint16_t y, const spram_sprite_t *s) {
 
 // Show a number as "d.dd" at (x, y) using entries first_id ... first_id+3 (digit, point, digit, digit).
 // *shown remembers the last value drawn, so nothing is sent if it hasn't changed.
-void showNumberAt(int first_id, uint8_t x, uint16_t y, float v, int *shown) {
+void showNumber(int first_id, uint8_t x, uint16_t y, float v, int *shown) {
     if (v < 0.0f) v = 0.0f;
     if (v > 9.99f) v = 9.99f;
     int hundredths = (int)(v * 100.0f + 0.5f);
@@ -55,18 +53,11 @@ void showNumberAt(int first_id, uint8_t x, uint16_t y, float v, int *shown) {
     placeSprite(first_id + 3, x + 40, y, &digit[hundredths % 10]);        // hundredths
 }
 
-// Speed readout: same as showNumberAt, at the NOW/GOAL column
-void showNumber(int first_id, uint16_t y, float v, int *shown) {
-    showNumberAt(first_id, NUM_X, y, v, shown);
-}
-
 // Board images for each colour (index = BLUE / PURP / PINK / BLACK)
 const spram_sprite_t *const pending[4] = { &pnblue,  &pnpurp,  &pnpink,  &pnblack  };
 const spram_sprite_t *const green[4]   = { &gdblue,  &gdpurp,  &gdpink,  &gdblack  };
 const spram_sprite_t *const yellow[4]  = { &misblue, &mispurp, &mispink, &misblack };
 const spram_sprite_t *const red[4]     = { &wrblue,  &wrpurp,  &wrpink,  &wrblack  };
-
-// ---------------- Inputs ----------------
 
 static const int btn_pin[4] = { BTN_BLUE_PIN, BTN_PURP_PIN, BTN_PINK_PIN, BTN_BLACK_PIN };
 
@@ -77,6 +68,8 @@ void inputPullup(int pin) {
     pinMode(pin, GPIO_INPUT);
     port->PUPDR = (port->PUPDR & ~(0b11u << (2 * n))) | (0b01u << (2 * n));
 }
+
+// BUTTON DEBOUNCE BASED ON RAI's LAB 4
 
 // Button debounce: each button's input is shifted into a 32-bit register once per ms
 // (SysTick COUNTFLAG). All 0s = held down for 32 ms = pressed; all 1s = released for 32 ms.
@@ -121,11 +114,11 @@ int waitButton(void) {
     }
 }
 
-// ---------------- Puzzle 1 ----------------
-
-// Random order of the 4 colours (each used once)
+// Random order generator of the 4 colours
 void makeSecret(int secret[4]) {
-    srand(TIM15->CNT ^ ((uint32_t)TIM16->CNT << 16));   // seeded by when the player pressed
+    // seed random number generator
+    srand(TIM15->CNT ^ ((uint32_t)TIM16->CNT << 16));
+    // start in order, then implement Fisher–Yates shuffle, aparently it will give us equal chance of all 24 combos
     for (int i = 0; i < 4; i++) secret[i] = i;
     for (int i = 3; i > 0; i--) {                        // shuffle
         int j = rand() % (i + 1);
@@ -133,9 +126,7 @@ void makeSecret(int secret[4]) {
     }
 }
 
-// Score a guess: 2 = right colour, right place (green)
-//                1 = right colour, wrong place (yellow)
-//                0 = colour not in the secret / already used up (red)
+// Score each guess: 2 = green, 1 = yellow, 0 = red
 void score(const int secret[4], const int guess[4], int result[4]) {
     int used[4] = { 0 };                                 // secret positions already matched
 
@@ -155,10 +146,13 @@ void score(const int secret[4], const int guess[4], int result[4]) {
     }
 }
 
-// ---------------- Losing ----------------
-
-// Fire the solenoid and stop
+// Losing logic
+// Trigger solenoid and stop
+// Turn it off to prevent continuous current draw
 void lose(void) {
     digitalWrite(SOLENOID_PIN, 1);
+    delay_millis(TIM16, 5000);
+    digitalWrite(SOLENOID_PIN, 0);
+
     while (1);
 }

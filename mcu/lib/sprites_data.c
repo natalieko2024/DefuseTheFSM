@@ -1,7 +1,7 @@
 // sprites_data.c
 // Sprite pixel data stored in flash (generated from the sprites/*.bin files).
 // Each sprite: width (pixels per row), count (total pixels), then the palette indices row by row.
-// 0xFF = transparent. Regenerate this file if a sprite changes.
+// LLM translated BIN files
 
 #include "sprites_data.h"
 

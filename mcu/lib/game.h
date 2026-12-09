@@ -2,7 +2,7 @@
 // Natalie Ko
 // nko@g.hmc.edu
 // 8 Dec 2026
-// Helpers for the game in main.c: what's on screen, buttons, Mastermind scoring, losing
+// Game logic header
 
 #ifndef GAME_H
 #define GAME_H
@@ -10,12 +10,12 @@
 #include <stdint.h>
 #include "sprite.h"
 
-// Colours: button, whistle and sprite tables all use this order
+// colors
 enum { BLUE, PURP, PINK, BLACK };
 
-// ---------------- Sprites on screen ----------------
+// Sprites on the screen
 
-// Sprite numbers (EBR entry 0x04 + 4*n), as set up by initSprites() in sprite.c
+// Sprite numbers
 #define ID_TITLE        0
 #define ID_BOARD(r, c)  (1 + 4 * (r) + (c))   // r = row 0-4, c = column 0-3
 #define ID_START        21
@@ -34,39 +34,44 @@ enum { BLUE, PURP, PINK, BLACK };
 #define ID_DBG_ENERGY   53                    // mic debug: log10(energy), 53-56
 #define ID_DBG_KEY(i)   (57 + (i))            // mic debug: small colour square next to each level (57-60)
 
-// Puzzle 2 screen layout (display pixels, scale 2 = each sprite pixel is 4x4)
+// Puzzle 2 screen layout (pixel positions)
 #define COLOR_X         100                   // 40x40 colour square, centred
 #define COLOR_Y         64
 #define NUM_X           136                   // left edge of both speed numbers
 #define NOW_Y           228
 #define GOAL_Y          256
 
-// Board images for each colour (index = BLUE / PURP / PINK / BLACK)
+// Puzzle 1 slot borders
 extern const spram_sprite_t *const pending[4];   // grey border: entered, not scored yet
 extern const spram_sprite_t *const green[4];     // right colour, right place
 extern const spram_sprite_t *const yellow[4];    // right colour, wrong place
 extern const spram_sprite_t *const red[4];       // colour not used
 
-void showSprite(int id, int on);                                         // one sprite on/off
-void hideAllSprites(void);                                               // everything off
-void placeSprite(int id, uint8_t x, uint16_t y, const spram_sprite_t *s); // draw s for sprite id at (x, y)
-void placeSpriteScaled(int id, uint8_t x, uint16_t y, uint8_t scale, const spram_sprite_t *s);
-void showNumberAt(int first_id, uint8_t x, uint16_t y, float v, int *shown); // "d.dd" anywhere
-void showNumber(int first_id, uint16_t y, float v, int *shown);           // speed as "d.dd"
+// Turn a sprite on/off
+void showSprite(int id, int on);        
+// Turn all sprites off                                 
+void hideAllSprites(void);      
+// Draw sprite id at (x, y)
+void placeSprite(int id, uint8_t x, uint16_t y, const spram_sprite_t *s); 
+// Draw sprite but scaled at (x ,y)
+void placeSpriteScaled(int id, uint8_t x, uint16_t y, uint8_t scale, const spram_sprite_t *s);  
+// Draw sprite number, 2 d.p.
+void showNumber(int first_id, uint8_t x, uint16_t y, float v, int *shown); 
 
-// ---------------- Inputs ----------------
+// Button debouncer and collecting inputs (based on Rai's lab 4)
+// Configure internal pull-up
+void inputPullup(int pin);
+// Set up buttons and 1 ms debounce SYSTICK
+void initButtons(void);
+// wait for a debounced press and return color
+int  waitButton(void);
 
-void inputPullup(int pin);      // input with internal pull-up (reads 1 unless pulled to GND)
-void initButtons(void);         // 4 colour buttons + 1 ms debounce tick
-int  waitButton(void);          // wait for one debounced press, returns BLUE ... BLACK
-
-// ---------------- Puzzle 1 ----------------
-
-void makeSecret(int secret[4]);                                           // random colour order
+// Make random color order
+void makeSecret(int secret[4]);
+// Keep track of user inputs and color correctness
 void score(const int secret[4], const int guess[4], int result[4]);      // 2 = green, 1 = yellow, 0 = red
 
-// ---------------- Losing ----------------
-
-void lose(void);                // fire the solenoid and stop
+// Solenoid trigger (lose logic)
+void lose(void); 
 
 #endif

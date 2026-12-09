@@ -13,16 +13,19 @@
 spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
 spram_sprite_t digit[10], dot, lblnow, lblgoal;     // speed readout (puzzle 2)
 
-// Send n pixel bytes over SPI (FPGA CS must already be low)
+// send over pixel by pixel
 void sendSprite(const uint8_t *pix, int n) {
     for (int i = 0; i < n; i++) spiSendReceive(pix[i]);
 }
 
+// package for either memory address or special messages
+// at this point only special message is display configured
 void sendMemAdr(uint8_t read, uint8_t mem, uint8_t type, uint8_t data) {
     uint8_t packet = ((read & 0x01) << 7) | ((mem  & 0x01) << 6) | ((type & 0x01) << 5) | (data  & 0x1F);
     spiSendReceive(packet);
 }
 
+// used for writing to SPRAM
 void sendData(const uint8_t *pix, int n, uint8_t read, uint8_t mem, uint8_t type, uint8_t data, uint16_t spram_addr) {
     digitalWrite(FPGA_CE_PIN, 0);
     sendMemAdr(read, mem, type, data);
@@ -34,6 +37,7 @@ void sendData(const uint8_t *pix, int n, uint8_t read, uint8_t mem, uint8_t type
     digitalWrite(FPGA_CE_PIN, 1);
 }
 
+// send sufficient pixels to fill the background with a solid color
 void sendBackgroundFill(uint8_t color) {
     digitalWrite(FPGA_CE_PIN, 0);
     sendMemAdr(0b0, 0b0, 0b1, 0b0);      // memory, SPRAM, block 0
@@ -46,6 +50,7 @@ void sendBackgroundFill(uint8_t color) {
     digitalWrite(FPGA_CE_PIN, 1);
 }
 
+// send sprite (know which one based on SPRAM block and address) positions to specific EBR address
 void sendEBRData(uint8_t x, uint16_t y, uint8_t scale, uint16_t height, uint8_t width,
                  uint8_t spram_sel, uint16_t spram_addr, uint8_t ebr_addr, uint8_t data) {
     digitalWrite(FPGA_CE_PIN, 0);
@@ -62,6 +67,7 @@ void sendEBRData(uint8_t x, uint16_t y, uint8_t scale, uint16_t height, uint8_t 
     digitalWrite(FPGA_CE_PIN, 1);
 }
 
+// Header: 1 means sprite on, 0 means sprite off
 void updateEBRHeader(uint8_t data, uint8_t ebr_addr, uint16_t header_data) {
     digitalWrite(FPGA_CE_PIN, 0);                 // start
     sendMemAdr(0b0, 0b0, 0b0, data);
@@ -70,6 +76,8 @@ void updateEBRHeader(uint8_t data, uint8_t ebr_addr, uint16_t header_data) {
     spiSendReceive((uint8_t)(header_data & 0xFF));   // bits 7:0
     digitalWrite(FPGA_CE_PIN, 1);                 // end
 }
+
+// NOTE: THIS SECTION IS HEAVILY LLM'ED, TRANSLATING MY PREVIOUS SPRITE LOGIC AFTER SD CARD FAILED
 
 #define SPRAM_WORDS 16384u          // 16K x 16 per SPRAM block
 #define BG_WORDS    10240u          // background: 160 rows x 64 words in block 0
@@ -97,11 +105,11 @@ int loadSpriteRom(const sprite_rom_t *r, spram_sprite_t *s) {
     return 1;
 }
 
-// ---------------- Screen layout (all in EBR block 0) ----------------
-//   sprite 0       0x04          DECODE title
-//   sprites 1-20   0x08 - 0x54   board: 5 rows x 4 columns, one entry per position
-//   sprites 21-33  0x58 - 0x88   messages
+//   sprite 0 DECODE title
+//   sprites 1-20 1st puzzle board
+//   sprites 21-33 other messages
 
+// For puzzle 1: optimizing slot positions so I don't have to save each one in 20 EBR positions
 // Show image s at board position (r, c): r = row 0-4, c = column 0-3
 void setSlot(int r, int c, const spram_sprite_t *s) {
     uint8_t ebr_addr = 0x08 + 4 * (r * 4 + c);
@@ -127,7 +135,7 @@ void initSprites(void) {
     loadSpriteRom(&SPR_MISPINK,  &mispink);
     loadSpriteRom(&SPR_MISPURP,  &mispurp);
     loadSpriteRom(&SPR_MISBLACK, &misblack);
-    loadSpriteRom(&SPR_PNBLUE,   &pnblue);     // grey border + colour: entered, not yet scored
+    loadSpriteRom(&SPR_PNBLUE,   &pnblue);
     loadSpriteRom(&SPR_PNPURP,   &pnpurp);
     loadSpriteRom(&SPR_PNPINK,   &pnpink);
     loadSpriteRom(&SPR_PNBLACK,  &pnblack);
