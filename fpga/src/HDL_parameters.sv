@@ -1,7 +1,7 @@
 package HDL_parameters;
 
-    localparam int HSYNC = 20; // DOTCLK used to be 10
-    localparam int HBP = 22; // DOTCLK used to be 22
+    localparam int HSYNC = 20; // DOTCLK
+    localparam int HBP = 22; // DOTCLK
     localparam int HDAT = 240; // DOTCLK
     localparam int HFP = 10; // DOTCLK
     localparam int VSYNC = 2; // Lines

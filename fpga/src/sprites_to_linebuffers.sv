@@ -58,7 +58,7 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
     assign active_px = px_sel ? current_high_px : current_low_px;
 
     always_ff @(posedge clk) begin
-        if (reset) begin // figure out which values propagate and therefore don't need reset logic TODO
+        if (reset) begin
             state <= LOAD_HEADER_WORD_PREFETCH;
             header_word_select <= 2'b00;
             line_buf_write_en <= 1'b0;
@@ -80,8 +80,8 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     state <= FIND_NEXT_ACTIVE_SPRITE;
                 end
                 FIND_NEXT_ACTIVE_SPRITE: begin
+                    // there is something there, go fetch!
                     if (header_idx_w[15]) begin // check this first to avoid the 15-bit compare
-                        // there is something there, go fetch!
                         atlas_read_addr <= sprite_offset_addr;
                         state <= HANDLE_VISIBLE_SPRITE_PREFETCH;
                     end else if (header_idx_w[14:0] == 15'b0) begin
@@ -104,7 +104,7 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                         state <= LOAD_HEADER_WORD_PREFETCH;
                     end
                 end
-                HANDLE_VISIBLE_SPRITE_PREFETCH: begin // TODO figure out why adding this fixed stuff vs just incrementing earlier
+                HANDLE_VISIBLE_SPRITE_PREFETCH: begin
                     atlas_read_addr <= atlas_read_addr + 8'd1; // Pre-increment for word 1
                     state <= HANDLE_VISIBLE_SPRITE_A;
                 end
@@ -132,8 +132,8 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     atlas_read_addr    <= atlas_read_addr + 8'd1;
 
                     if (scaled_sprite_height + current_sprite_y_pos <= current_y_pos)
-                         // TODO widen operands if causing problems in if statement
-                         // TODO check why this above has to be <= and not < (edge case top pixel stuff)
+                         // note that operands need to be widened to allow for clipping (outside of scope)
+                         // TODO verify <= vs < edge case
                         state <= GOTO_FIND_NEXT_ACTIVE_SPRITE;
                     else
                         state <= HANDLE_VISIBLE_SPRITE_D;
@@ -154,7 +154,6 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                     px_sel <= 1'b0;
                     scale_repeat_count <= 8'd0;
                     if (spram_words_remaining != 7'd0) begin
-                        // again, fucking timing bullshit
                         spram_words_remaining <= spram_words_remaining - 7'd1;
                     end
                     state <= POSTLATCH_DPX_FROM_SPRAM;
@@ -190,7 +189,7 @@ module sprites_to_linebuffers(input logic clk, reset, enable,
                 end
                 NEXT_SPRAM_WORD: begin
                     line_buf_write_en <= 1'b0;
-                    spram_fetch_sprite_px_addr <= spram_fetch_sprite_px_addr + 14'd1; // why is this unconditonal now?
+                    spram_fetch_sprite_px_addr <= spram_fetch_sprite_px_addr + 14'd1;
                     if (spram_words_remaining != 7'd0) begin
                         state <= LATCH_DPX_FROM_SPRAM;
                     end else begin

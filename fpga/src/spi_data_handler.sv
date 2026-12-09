@@ -3,7 +3,7 @@
 module spi_data_handler(input logic clk, reset,
                         input logic sck, sdi, cs,
                         output logic display_configured,
-                        output logic [4:0] ebr_nr_write_en, // make wider in future
+                        output logic [4:0] ebr_nr_write_en,
                         output logic [7:0] ebr_write_addr,
                         output logic [2:0] spram_nr_write_en,
                         output logic [13:0] spram_write_addr,
@@ -14,7 +14,7 @@ module spi_data_handler(input logic clk, reset,
     logic sdo;
     logic [7:0] received_data;
     logic [1:0] num_addr_bytes;
-    logic write_to_ebr_nr; // this is for later if writing to multiple EBR's TODO
+    logic [4:0] write_to_ebr_nr; // this is for later if writing to multiple EBR's
     logic [2:0] write_to_spram_nr;
     logic data_high;
     logic cs_active;
@@ -22,28 +22,29 @@ module spi_data_handler(input logic clk, reset,
 
     spi spi_peripheral(.clk, .reset, .sck, .sdi, .cs(~cs), .sdo, .received_flag, .is_header, .received_data, .cs_active);
 
-    always_ff @(posedge clk) begin // primitize SPI message handler
-        ebr_nr_write_en <= 'b0; // default values
+    always_ff @(posedge clk) begin
+        ebr_nr_write_en <= 'b0;
         spram_nr_write_en <= 'b0;
+        // default values
 
         if (reset) begin
             display_configured <= 1'b0;
             data_high <= 1'b1;
-            write_to_ebr_nr <= 1'b0;
+            write_to_ebr_nr <= 5'b0;
             write_to_spram_nr <= '0;
             num_addr_bytes <= 2'd0;
         end else if (!cs_active) begin
             // Clear transaction state whenever CS is deasserted
             data_high          <= 1'b1;
-            write_to_ebr_nr    <= 1'b0;
+            write_to_ebr_nr    <= 5'b0;
             write_to_spram_nr  <= '0;
             num_addr_bytes     <= 2'd0;
         end else if (received_flag) begin
             if (is_header) begin
                 data_high <= 1'b1;
-                write_to_ebr_nr <= 1'b0;
+                write_to_ebr_nr <= 5'b0;
                 write_to_spram_nr <= '0;
-                num_addr_bytes <= 2'd0; // TODO double-check these preliminary pieces
+                num_addr_bytes <= 2'd0;
                 if (received_data == 8'b01000001) begin // special command
                     display_configured <= 1'b1;
                 end else if (received_data[6] == 1'b0) begin // write to memory block
@@ -51,11 +52,11 @@ module spi_data_handler(input logic clk, reset,
                     if (received_data[5]) begin // spram
                         num_addr_bytes <= 2'd2;
                         write_to_spram_nr <= received_data[4:0] + 1'b1; // start at 1, 0 is inactive
-                        write_to_ebr_nr <= 1'b0;
+                        write_to_ebr_nr <= 5'b0;
                     end else begin // EBR
                         num_addr_bytes <= 2'd1;
-                        write_to_ebr_nr <= 1'b1;
-                        // assume that every write to EBR is just to the sprite atlas, ignore for now
+                        write_to_ebr_nr <= 5'd1;
+                        // assume that every write to an EBR is just to the singular sprite atlas, ignore for now
                         write_to_spram_nr <= 'b0;
                     end
                 end
@@ -81,10 +82,6 @@ module spi_data_handler(input logic clk, reset,
                         ebr_nr_write_en <= write_to_ebr_nr;
                         spram_nr_write_en <= write_to_spram_nr; // delay the write signals by 1 clk
                     end
-                    // just copy feckin data
-                    // now can actually latch the stuff
-                    //
-                    // need to increment address
                 end
             end
         end 
@@ -96,8 +93,6 @@ module spi_data_handler(input logic clk, reset,
             spram_write_addr <= spram_write_addr + 1'b1;
         end
     end
-
-    // everything here when written needs to be latched for exactly one clock cycle
 
 endmodule
 
