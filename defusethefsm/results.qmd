@@ -14,3 +14,12 @@ This intended design of our project changed over the course of the project timel
 We also intended to use an SD card to store the sprites and load them (through the MCU) into the FPGA. This would have allowed us to display more high-resolution sprites/images. However, we ran into various issues with this. At first, the SD card would load garbage data into the MCU, leading to random pixels being displayed on the screen. Through researching common SD faults and writing some debugging code, we found out that our SD card was corrupted (even though it was able to be read and written to perfectly fine by our laptops). After switching out the SD card, the sprites could get through the MCU into the FPGA SPRAM and EBR blocks! We thought we won! But after 10 minutes of not changing any code or wiring, it would correctly show the sprite outlines, but the interior, which was supposed to be filled with defined colours, was pixel garbage again. We used our debugging code to find the root of the problem, but were not able to find the cause. The SD card wasn’t corrupted; it was booting up and mounting fine, and the data read over SPI was all valid and correct. Writing the same data but stored on the MCU led to valid sprites on the display. Mysterious…
 
 # Simulation Results
+As things never work first-try in hardware, we generated a Verilator Testbench that would render two
+frames from the display (background, sprites, and all) while emitting those frames as a `ppm`
+bitmap, comparing the frames against known-to-be correct reference frames, and tracing the
+corresponding waveforms. The simulation produces the following output when executed:
+![](images/running_sim.png)
+
+An example bitmap from the simulation can be found below, and the [corresponding waveform file can be downloaded here](images/waveform.fst){download="waveform.fst"}.
+
+![](images/frame_0.png)

@@ -58,6 +58,6 @@ The MCU handles game logic and controls sprite data/sprite states on the FPGA vi
 - Sends a pulse to a GPIO pin to trigger the solenoid upon losing.
 
 # Flow Chart
-![Figure 1. Flow Chart of MCU Code](images/flowchart.jpg)
+![Figure 1. Flow Chart of MCU Code](images/flowchart.jpg){.lightbox}
 
 This flow chart demonstrates the game logic in main.

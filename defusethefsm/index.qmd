@@ -49,6 +49,6 @@ The final working prototype meets all the specifications we set:
 
 # System Block Diagram
 
-![Figure 1. System Block Diagram](images/systemblockdiagram.jpg)
+![Figure 1. System Block Diagram](images/systemblockdiagram.jpg){.lightbox}
 
 This system block diagram shows the overall high-level system logic and data flow.

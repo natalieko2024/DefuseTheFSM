@@ -17,7 +17,14 @@ Hi I'm Natalie, and I'm a mechatronics-focused Engineering student at Harvey Mud
 :::
 
 ::: {.column width="48%"}
+![](images/rai.jpg)
 Rai Wandeler ('28)
+
+
+Why hi, it's Rai. I am a generalist Engineering student at Harvey Mudd College with a current
+interest in ~~Electrical Engineering~~ *Understanding Nothing*, Manufacturing, and large Infrastructure. 
+This website documents some of my work in HMC's [Engr155 course](https://hmc-e155.github.io/).
+Outside of this class I enjoy [theatre and various engineering projects](https://www.linkedin.com/in/raiwandeler/details/projects/). I love [repairing machines](https://www.linkedin.com/feed/update/urn:li:activity:7471336971097939968/), photography, talking about larger topics, and making stuff.
 :::
 
 ::::

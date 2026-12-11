@@ -5,3 +5,141 @@ about:
 resources:
   - images/
 ---
+
+*Note: Now that this report is being written, it turns out that the architecture that we implemented was that of a simple 2d graphics card. We accidentally made a graphics card*
+
+The rationale behind the architecture that was implemented for the FPGA’s display driving logic was as follows
+
+- FPGAs are ideal for driving a lot of pins with deterministic timing, as no CPU scheduler needs to run
+- Our iCE40UP-5K FPGA has significantly more memory (around 1Mbit) than the MCU
+- Even at 1Mbit of memory, the FPGA cannot store more than 1 full-resolution frame
+- Ideally, altering the stuff on the display is done by modifying the MCU’s code, as writing C is more trivial and cleaner than SystemVerilog
+
+## Big-Picture
+The big picture of the architecture that we came up with is encompassed in the figure below:
+
+![](images/display_arch.png)
+
+Our display requires a constant stream of 16-bit RGB values being fed to it line by line, along with
+blanking/porch signals, and a display clock. This is similar to a VGA display. This output method
+lends itself well to a scanline renderer. This architecture allows the display output logic and the
+next line logic to be mostly independent of each other. The display output logic simply reads pixels
+from the current line buffer (at the right time point), decodes them into their 16-bit colours, and
+then outputs them. The next line logic is meanwhile able to as quickly as possible copy the
+appropriate line from the background into the next line buffer, find out which sprites intersect
+with the next line, and copy those corresponding pixels into that same line buffer (overwriting the
+background at those locations). Neither of these operations mess with each other.
+
+## Display Output
+Before moving into the details behind how this architecture works, we will take a brief look at the
+display output logic. In the figure below, you can see a block diagram that corresponds to some
+older testing code which simply displays hard-coded pixel values from the line buffers.
+
+![](images/block_diagram_displaytests.png){.lightbox}
+
+Note that every operation runs on the FPGA’s fast 48MHz clock. All of the display signals are
+derived from this clock through the use of a counter (on the bottom left). With this specific setup,
+there are a total of 16 FPGA clock cycles per display clock cycle. This (in theory) allows for a
+16-cycle pipeline to display pixels. This also gives the modules that would be writing to the next
+line buffers extra time to fetch data and write it to the correct locations. Lastly, notice the
+combinational logic that picks between displaying the odd or even line buffer (which alternate to
+form the current and next line buffers), as well as the combinational logic that generates the
+required (registered) display output signals.
+
+## Top-level Module
+Now that the display output is better understood, we can take a deeper look at the top-level module
+that corresponds to the current iteration of the FPGA graphics driver (see figure below).
+
+![](images/block_diagram_top.png){.lightbox}
+
+In this module, there are two major regions to take note of: the display region and the memory
+region. The display logic is mostly identical to the logic discussed above. The only difference is
+the fact that the next line buffer can be written to. The write enable logic (as well as what
+addresses are being written to) is controlled by two finite state machines within the modules
+sprites\_to\_linebuffers and background\_to\_linebuffers. Both of these aforementioned modules pull
+heavily from the memory section. The background\_to\_linebuffers module accesses the background
+pixels stored in SPRAM1; the sprites\_to\_linebuffers module accesses the sprite atlas stored in one
+of the EBR blocks, and uses the information contained therein to access related pixels from one of
+the four SPRAM blocks. These modules then use all of this information to write the correct
+background and sprite pixels to the next line buffer. Lastly, there is a spi\_data\_handler module.
+The module takes care of writing new information into SPRAM and EBR, as well as decoding special
+commands from the MCU. In the current implementation, the MCU first feeds a bunch of byte-long
+packets (with multiple bytes per transaction) to the FPGA, which are decoded as memory write
+instructions and then promptly executed, and then the MCU asserts a display\_configured message that
+tells the FPGA to start running its counters and start displaying pixels on the screen.
+
+## Sprite Rendering Logic
+Next, it is worth dissecting the logic that draws sprites onto the screen. Note that this module is
+enabled as soon as the background is done being copied to the next line buffer. Its pipeline is
+depicted in the figure below. Some descriptions on what the different states do is provided in a
+table below that.
+
+![](images/sprite_pipeline.png)
+
+| State                              | Description                                                                                                                                                                                                                                                                                                                                                                  |
+| -----                              | -----                                                                                                                                                                                                                                                                                                                                                                        |
+| LOAD\_HEADER\_WORD\_PREFETCH       | Set sprite atlas EBR address to retrieve sprite atlas header word (either header word 1, 2, 3, or 4\)                                                                                                                                                                                                                                                                        |
+| LOAD\_HEADER\_WORD\_WAIT           | Wait for header to appear in EBR output                                                                                                                                                                                                                                                                                                                                      |
+| LOAD\_HEADER\_WORD                 | Copy EBR output Set initial read address for first sprite referenced in the header                                                                                                                                                                                                                                                                                           |
+| FIND\_NEXT\_ACTIVE\_SPRITE         | If the MSB is high, we have hit a visible sprite and will display it, else if the current header is 0 we can move onto the next header, else we shift left by 1 bit and update our new sprite offset address to match                                                                                                                                                        |
+| GOTO\_LOAD\_HEADER\_WORD\_PREFETCH | If we are not yet at the 4th header word, increase the header word selection variable for the next step; else assert done signal                                                                                                                                                                                                                                             |
+| HANDLE\_VISIBLE\_SPRITE\_PREFETCH  | Increment sprite atlas read address by 1 to read first word of sprite on next clock cycle                                                                                                                                                                                                                                                                                    |
+| HANDLE\_VISIBLE\_SPRITE\_A         | Read current\_y\_position from sprite atlas and increment sprite atlas read address by 1 to read second word of sprite on next clock cycle                                                                                                                                                                                                                                   |
+| HANDLE\_VISIBLE\_SPRITE\_B         | Read current\_sprite\_scale and current\_sprite\_height from sprite atlas; simultaneously save a pipelined intermediate scaled\_sprite\_height using the same data that was just read. Increment sprite atlas read address by 1 to read third word of sprite on next clock cycle                                                                                             |
+| GOTO\_FIND\_NEXT\_ACTIVE\_SPRITE   | Left shift sprite atlas index word by 1 and add 4 to sprite atlas offset address to read next active sprite                                                                                                                                                                                                                                                                  |
+| HANDLE\_VISIBLE\_SPRITE\_C         | Read current\_sprite\_width and current\_sprite\_x\_pos from sprite atlas; simultaneously compute number of lines between first line of sprite and current line; this is part of a pipeline. Compute the number of times that this pixel is repeated (due to the scaling factor).  Increment sprite atlas read address by 1 to read third word of sprite on next clock cycle |
+| HANDLE\_VISIBLE\_SPRITE\_D         | Read current\_sprite\_spram\_idx and current\_sprite\_spram\_start\_addr from sprite atlas. Compute the number of words between the first word of the sprite and the first word of the current line (using sprite width)                                                                                                                                                     |
+| FETCH\_DPX\_FROM\_SPRAM            | Compute SPRAM address to fetch first pixel of sprite on this line from; compute number of words (double-pixels) that are remaining for this sprite on the current line; copy x position of sprite.                                                                                                                                                                           |
+| LATCH\_DPX\_FROM\_SPRAM            | Select the first pixel in a word, reset pixel repetition counter to 0, if there are still words remaining, decrement that number by 1                                                                                                                                                                                                                                        |
+| POSTLATCH\_DPX\_FROM\_SPRAM        | Read current high and current low pixel from SPRAM                                                                                                                                                                                                                                                                                                                           |
+| COPY\_DPX\_FROM\_SPRAM             | If the active pixel (high/low) is not 0xFF, write that pixel to the next line buffer in the correct x location (which is incremented every clock cycle); if it is 0xFF, don’t write to the line buffer. Next, advance to the next pixel if the current pixel has been repeated enough times according to scale.                                                              |
+| NEXT\_SPRAM\_WORD                  | Stop writing to the line buffer, increment SPRAM read address by 1 word to fetch the next two double-pixels.                                                                                                                                                                                                                                                                 |
+
+For more specific details about the individual blocks, see the comments at the top of every source
+code file.
+
+## Netlist Viewer Images
+
+::: {.callout-note collapse="true"}
+## Click to show
+
+![](images/netlist/clk_and_rst_1.png){.lightbox}
+
+![](images/netlist/counter-bg_1.png){.lightbox}
+
+![](images/netlist/counter-dotlkc_1.png){.lightbox}
+
+![](images/netlist/counter-hpos_1.png){.lightbox}
+
+![](images/netlist/counter-vpos_1.png){.lightbox}
+
+![](images/netlist/display_output_1.png){.lightbox}
+
+![](images/netlist/line_buffer-even_1.png){.lightbox}
+
+![](images/netlist/line_buffer-odd_1.png){.lightbox}
+
+![](images/netlist/palette_decoder_1.png){.lightbox}
+
+![](images/netlist/spi_1.png){.lightbox}
+
+![](images/netlist/spi_data_handler_1.png){.lightbox}
+
+![](images/netlist/spi_data_handler_2.png){.lightbox}
+
+![](images/netlist/spi_data_handler_3.png){.lightbox}
+
+![](images/netlist/sprite_atlas_1.png){.lightbox}
+
+![](images/netlist/sprites_to_linebuffers_1.png){.lightbox}
+
+![](images/netlist/sprites_to_linebuffers_2.png){.lightbox}
+
+![](images/netlist/sprites_to_linebuffers_3.png){.lightbox}
+
+![](images/netlist/sprites_to_linebuffers_4.png){.lightbox}
+
+![](images/netlist/top_1.png){.lightbox}
+
+![](images/netlist/top_2.png){.lightbox}
+:::
