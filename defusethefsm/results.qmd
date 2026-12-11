@@ -1,0 +1,16 @@
+---
+title: "Results"
+resources: 
+  - images/
+---
+The final project worked, and we were able to meet all our specifications. Users can play through all the puzzles, and depending on how well they do, they trigger either the win or lose logic. Our system proved to be quite reliable, since when Prof. Spencer toggled every single input simultaneously, the system still functioned as intended.
+
+Here is our game demo:
+
+{{< video https://youtu.be/hse2IAh-kfg >}}
+
+This intended design of our project changed over the course of the project timeline. Initially, we wanted to use an I2S microphone, which would have significantly simplified the microphone logic because no sampling conversion would have to occur (as with the currently implemented PDM to PCM conversion). However, we accidentally placed our order with the wrong microphone due to them virtually having the same part number. So, we implemented a workaround which ended up working quite well. The current microphone processing logic was able to completely ignore background noise from people yelling in the digital lab while still able to accurately pick up and pinpoint the highest magnitude whistle frequency.
+
+We also intended to use an SD card to store the sprites and load them (through the MCU) into the FPGA. This would have allowed us to display more high-resolution sprites/images. However, we ran into various issues with this. At first, the SD card would load garbage data into the MCU, leading to random pixels being displayed on the screen. Through researching common SD faults and writing some debugging code, we found out that our SD card was corrupted (even though it was able to be read and written to perfectly fine by our laptops). After switching out the SD card, the sprites could get through the MCU into the FPGA SPRAM and EBR blocks! We thought we won! But after 10 minutes of not changing any code or wiring, it would correctly show the sprite outlines, but the interior, which was supposed to be filled with defined colours, was pixel garbage again. We used our debugging code to find the root of the problem, but were not able to find the cause. The SD card wasn’t corrupted; it was booting up and mounting fine, and the data read over SPI was all valid and correct. Writing the same data but stored on the MCU led to valid sprites on the display. Mysterious…
+
+# Simulation Results

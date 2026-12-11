@@ -1,0 +1,63 @@
+---
+title: "MCU Design Overview"
+about:
+    template: marquee
+resources:
+  - images/
+---
+# MCU Design
+The MCU handles game logic and controls sprite data/sprite states on the FPGA via SPI. The MCU first configures the display over SPI, then sends all sprite data, including pixel colours, position, scale, etc to the FPGA over SPI and tells it when this is complete. The main loop then starts keeping track of the game state, such as the randomly generated colour sequence, the user button inputs, how many colour sequences the user has attempted, correct/incorrect whistles and their hold length, correct/incorrect encoder speeds and their hold length, whether a wire is disconnected within 5 seconds, etc. As the game states update, different sprites get turned on and off on the display. These functions are further explained below.
+
+# Core MCU Functions
+1. Microphone audio collection and processing (interrupt-driven)
+- The SAI peripheral was configured. It reads the microphone’s PDM data and converts it to PCM samples through ST’s PDM2PCM library (which low-pass filters the bitstream to remove quantization noise, decimate it to turn the PDM signals into PCM samples at our 15,625 Hz audio sample rate, and apply a high-pass filter to remove DC offset).
+- The energy level of the block is computed and compared with a threshold value so the program knows what counts as background noise and when whistles are being played. Besides the threshold value, whistles only count if the strongest tone is at least three times the second strongest to further prevent interference from noise.
+- The DMA peripheral was configured so Goertzel’s algorithm can run continuously. To keep computing frequency magnitudes continuously, the DMA would copy each byte from the SAI into a buffer. An interrupt triggers when half of the buffer is filled to add the data into a running Goertzel calculation while the next half of the buffer is filled (essentially a ping-pong buffer).
+- When the magnitude of the 4 frequencies it is configured to detect is returned (every 32 interrupts), the main loop compares them to see which one’s magnitude is greatest. These values are normalized by the data’s total energy. 
+
+2. Rotary encoder (interrupt-driven)
+- The encoder logic works as in lab 5. Quadrature encoder pulses A and B are read into the MCU, and an interrupt was configured to activate at the rising and falling edge of each input. We got rid of direction tracking and only accounted for the speed of the encoder. 
+
+3. Push button input handling
+- We implemented a debouncer for the four push buttons through SysTick-controlled shift registers. Every 1 ms the button is pressed, 1’b0 is shifted into a buffer, and every 1ms the button is not pressed, 1’b1 is shifted into a buffer. The debouncer has states for released (waiting for the buffer to become all 0s), pressed unused (buffer is all 0s, meaning the press was registered, but the game hasn’t used it yet), and pressed used (goes to this state right after “pressed unused” but only goes back to “released” once this becomes all 1s).
+
+4. SPI (the MCU is the master)
+- Sends SPI packets to the display to configure it in 16-bit RGB mode. Uses 4-wire SPI with a Chip Select and Data vs Register Select.
+- Sends SPI packets to the FPGA to indicate this configuration has been completed, and packets indicating the SPRAM/EBR block to write the sprite data to.
+    - Packet structure:
+    ```
+    MSB
+    [0=FPGAread 1=FPGAwrite]
+    [0=mem_block 1=special_op]
+    If mem_block [0=EBR 1=SPRAM] else [special_code_5]
+    If mem_block [block_num_4:0] else [special_code_4:0]
+    LSB
+    ```
+    In the “display configured” case, special_code [5:0] is 6’b000001
+- For SPRAM blocks, after this packet is sent, the next free SPRAM address to store a new sprite is sent, then the pixel data is sent over.
+- For EBR blocks, after this packet is sent, the next free EBR address to store sprite geometry is sent, then the sprite geometry data is sent over.
+    - Sprite geometry packet structure:
+    ```
+    word0: BLANK[6:0], y_pos[8:0]
+    word1: scale[2:0], BLANK[3:0], height[8:0]
+    word2: width[7:0], x_pos[7:0]
+    word3: spram_blk[1:0], spram_addr[13:0]
+    ```
+    (where a scale of 1x is scale[2:0]=3’b000, and x/y positions are counted from the sprite top left corner)
+- All the sprites are written to SPRAM and EBR blocks before the “display configured” message is sent. Then, within the game logic, sprites are turned on and off by writing to an EBR header. Turning an index to 1 means the sprite at that address will be visible on the screen, while 0 removes it. Sprite geometry is occasionally rewritten as needed to minimize EBR usage.
+
+5. Game logic
+- Tracks player puzzle progress and win/lose logic.
+- Generates a random colour order that is then used for the push button and whistle order.
+- Sends sprite on/off data to the FPGA over SPI as new puzzles and stages of each puzzle are activated. Also rewrites sprite geometry as needed to reuse EBR entries instead of needing one per image and position.
+- Tracks the order of button inputs and compares it to the set sequence. 
+- Also keeps track of how many “wrong sequences” the player enters for win/lose logic.
+- Tracks the greatest magnitude whistle and compares it to the set sequence. Starts counting “right whistle” and “wrong whistle” 32.8ms microphone blocks for win/lose logic.
+- Tracks the encoder speed and compares it to the set sequence. Starts counting “right speed” and “wrong speed” blocks for win/lose logic.
+- Starts a 5-second timer in which a GPIO pin with a pull-up resistor has to be pulled high (by disconnecting a wire from ground).
+- Sends a pulse to a GPIO pin to trigger the solenoid upon losing.
+
+# Flow Chart
+![Figure 1. Flow Chart of MCU Code](images/flowchart.jpg)
+
+This flow chart demonstrates the game logic in main.

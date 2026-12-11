@@ -1,4 +1,23 @@
 ---
 title: "Meet the Team"
+resources: 
+  - images/
 ---
 
+:::: {.columns}
+
+::: {.column width="48%"}
+![](images/nat.png)
+Natalie Ko ('28)
+
+Hi I'm Natalie, and I'm a mechatronics-focused Engineering student at Harvey Mudd College. I thrive on the challenge of translating complex human needs into functional, reliable engineering solutions. I'm always tinkering with projects intersecting mechanics, digital and electronic systems, controls, and human-centred design. Whether it's building something new or iterating, I'm always working to build highly reliable, real-world products!
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+Rai Wandeler ('28)
+:::
+
+::::

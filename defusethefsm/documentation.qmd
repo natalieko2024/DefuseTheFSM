@@ -1,0 +1,53 @@
+---
+title: "Technical Documentation"
+about:
+    template: marquee
+resources:
+  - images/
+---
+# New Hardware (FPGA blocks and MCU peripherals)
+## FPGA: Single Port Random Access Memory (SPRAM)
+The iCE40-UP5K has 220 (around 1M) bits of SPRAM split across 4 blocks. This is significantly larger than the total memory of the microcontroller and therefore is used to store background and sprite pixel data that the FPGA uses to display frames. All of this pixel information must be contained within RAM because of the sheer amount of data that is required for uncompressed video (1920 bits of data for one display line with an 8-bit colour palette). The SPRAM has a read latency of 1 clock cycle, which allows the FPGA to read from SPRAM a large number of times (corresponding to overlaying multiple sprites) within a single display line. The SPRAM does have one quirk, though: its contents cannot be initialized. That means that some peripheral (in our case the MCU) needs to fill up the SPRAM before the FPGA is ready to start displaying images. As this pre-filling only needs to be done once, though, it can be done using a much slower SPI link and much slower non-volatile memory.
+
+## FPGA: Embedded Block Random Access Memory (EBR)
+In addition to the SPRAM mentioned above, the iCE40-UP5K has 30 blocks of EBR. Each block holds 212 (around 4k) bits. The EBR (unlike the SPRAM) is pseudo dual-port, which means that it can be read and written in the same clock cycle. It can also be initialized to a predetermined state when the FPGA is flashed. This makes it useful for smaller pieces of information that would be bothersome to send at startup. In our case, we are using the EBR for three different tasks. The task consists of storing our display’s colour palette as a lookup table (every 8-bit address corresponds to a 16-bit colour) in order to halve the required memory bandwidth for the background and sprites. The second task consists of storing all of the sprite’s metadata in a sort of sprite table. This chunk of EBR stores the location of every sprite, whether it is visible, how many pixels it contains, what its width/height is, where it is located in SPRAM, and how much of a scaling factor is applied. This is done at consistent 4-word intervals, allowing the sprites to be quickly indexed, while still allowing sprite pixel data to be packed closely in SPRAM. The final task is storing the current and next line buffers. These line buffers contain pixel data for the line that is currently being displayed, as well as the line that is going to be displayed next. The current line buffer is being read from by the display output logic. The next line buffer is being populated with background pixels and the relevant overlaid sprite pixels. This makes timing consistent.
+
+## FPGA: Digital Signal Processing (DSP) Blocks
+In order to properly calculate memory offsets in SPRAM, we utilize one of the FPGA’s DSP blocks to complete multiplications in a small number of clock cycles without using an excessive number of logic elements. This DSP block is inferred from the Verilog code by storing the DSP block’s inputs/outputs in a register.
+
+## MCU: Serial Audio Interface (SAI)
+The SAI peripheral of the STM32L4 allows us to collect audio data from the PDM microphone, as it can interface with various stereo or mono audio protocols. The SAI peripheral can read in PDM signals but can’t process the actual audio, so we used ST’s PDM2PCM library to low-pass filter the bitstream to remove quantization noise, decimate it to turn the PDM signals into PCM samples at our 15,625Hz audio sample rate, and apply a high-pass filter to remove DC offset. This way, the MCU is able to continuously receive data from the microphone for further processing in determining the user's magnitudes and frequencies.
+
+## MCU: Direct Memory Access (DMA)
+The DMA peripheral of the STM32L4 allows us to implement Goertzel’s algorithm to process the microphone data and determine the user’s magnitudes and frequencies. Goertzel’s algorithm is an alternative to the Discrete Fourier Transform. We chose it to conserve MCU CPU usage, as we only needed to detect specific frequencies (with a small frequency tolerance on each side) and not a full frequency spectrum. To do this continuously, we configured DMA2 to continuously copy each byte from the SAI into a buffer, where once half of the buffer is filled, an interrupt triggers and adds the data to a running Goertzel calculation. A result of the selected frequency magnitudes is produced every 32 interrupts. This way, the MCU is able to continuously run the calculations non-stop, preventing faulty game logic.
+
+# Schematic
+![Figure 1. Schematic of System](images/schematic.png)
+
+This schematic shows all connections made outside the E155 PCB. 
+
+# Source Code
+The source code for the project can be found in the associated [Github Repository](https://github.com/natalieko2024/DefuseTheFSM).
+
+# Bill of Materials
+| Part Number | Description | Supplier | Quantity | Per Unit Cost |
+|-------------|-------------|----------|----------|---------------|
+|NHD-2.8-240320DA-CTXN# | 2.8" 240x320 TFT LCD Display | [DigiKey](https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-2-8-240320DA-CTXN/26743728) | 1 | $18.26 |
+|DMM-4026-T | PDM MEMS Microphone | [DigiKey](https://www.digikey.com/en/products/detail/pui-audio-inc/DMM-4026-T/27792538) | 1 | $2.69 |
+|3992 | Solenoid 5-6V Pull | [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/3992/9826285) | 1 | $7.50 |
+|0512964594 | FFC 45 pin 0.5mm pitch connector | [DigiKey](https://www.digikey.com/en/products/detail/molex/0512964594/3044823) | 1 | $5.86 |
+|1492 | FPC breakout 50pin 0.5mm pitch | [DigiKey](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1492/5154671) | 1 | $2.95 |
+|2N4004 | Diode | HMC Stockroom | 1 | N/A |
+|N/A | 330Ω resistor | HMC Stockroom | 1 | N/A |
+|TIP120 | Darlington transistor | HMC Makerspace | 1 | N/A |
+|TS-25GA370H-34 | Motor/quadrature encoder | HMC Stockroom | 1 | N/A |
+| N/A | Push buttons| HMC Stockroom | 4 | N/A |
+| N/A | 0.125” 12”x20” Plywood | HMC Makerspace | 4 | N/A |
+| N/A | Hinges | HMC Stockroom | 2 | N/A |
+| N/A | Self tapping screws | HMC Stockroom | 8 | N/A |
+| 10100 | Bambu Labs PLA basic filament | HMC Makerspace | 1 | N/A |
+(shipping) $4.99
+
+(tax) $3.82 
+
+(total including shipping & tax) $46.07

@@ -7,14 +7,18 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: about.qmd 
-        text: Meet the Team
       - href: documentation.qmd
         text: Technical Documentation
       - href: fpga.qmd
         text: FPGA Design 
       - href: mcu.qmd
         text: MCU Design
+      - href: results.qmd
+        text: Results
+      - href: references.qmd
+        text: References and Acknowledgements
+      - href: about.qmd 
+        text: Meet the Team
 
 format:
   html:

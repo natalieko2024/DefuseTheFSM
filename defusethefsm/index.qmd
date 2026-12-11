@@ -1,9 +1,54 @@
 ---
 title: "Defuse The FSM"
+about:
+    template: marquee
+resources:
+  - images/
 ---
+:::: {.columns}
+
+::: {.column width="48%"}
+![](images/frontside.jpeg)
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+![](images/backside.jpg)
+:::
+
+::::
 
 # Abstract
 
+The goal of this project was to make a bomb defusal game where a player would have to solve a series of puzzles through instructions displayed on a parallel port display, and if any failure mode were triggered, the game would “explode”. The final working prototype starts with the player solving a randomized sequence of 4 colours through button inputs (similar to Wordle). Then, using the colour sequence, users blow whistles at set frequencies in the correct order. The system determines this by sampling audio with a PDM microphone through the microcontroller’s Serial Audio Interface (SAI), then computing the frequency magnitude using Goertzel’s algorithm with Direct Memory Access (DMA). After that, users spin a rotary encoder and hold it at set speeds for set lengths of time. The final puzzle is where users have to unplug a red wire within 5 seconds. If any failure mode is triggered, an MCU GPIO pin activates a solenoid via a Darlington transistor circuit, which triggers a mousetrap to make a loud explosion sound. 
+
+To display instructions, the FPGA essentially functions as a 2D graphics card, storing background and sprite pixel data in the SPRAM blocks, and storing sprite position and on/off data in the EBR blocks, then sending this information to the 16-bit RGB parallel display. The MCU interfaces with the FPGA via SPI communication, allowing the pixel, position, and on/off data to be sent to selected SPRAM and EBR blocks and addresses throughout the game update states. The MCU also interfaces with the display via SPI for initial configuration of 16-bit RGB mode before any display data is sent over.
+
+Besides this, the MCU manages game update logic, random number generation, and input handling and processing (of the microphone, rotary encoder, and button inputs).
+
+The final working prototype meets all the specifications we set:
+
+**Hardware Specifications**
+
+- [ ] The solenoid is correctly triggered when the player loses
+- [ ] The design displays new game instructions
+- [ ] The microphone and microphone logic correctly picks up user magnitudes and frequencies
+
+**FPGA Specifications**
+
+- [ ] The display next state logic is stored in the SPRAM 
+
+**MCU Specifications**
+
+- [ ] The microphone communicates with the MCU over the SAI peripheral
+
 # See our final design!
+{{< video https://youtu.be/hse2IAh-kfg >}}
 
+# System Block Diagram
 
+![Figure 1. System Block Diagram](images/systemblockdiagram.jpg)
+
+This system block diagram shows the overall high-level system logic and data flow.

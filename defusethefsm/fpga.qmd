@@ -1,0 +1,7 @@
+---
+title: "FPGA Design Overview"
+about:
+    template: marquee
+resources:
+  - images/
+---
