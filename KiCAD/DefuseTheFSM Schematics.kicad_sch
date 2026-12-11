@@ -6365,16 +6365,6 @@
 		)
 		(uuid "90efdcba-d41b-484d-a797-b71efc7c5018")
 	)
-	(label "R3"
-		(at 135.89 62.23 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9337119c-6f36-422c-97aa-dd214eb863b4")
-	)
 	(label "REGDATA_PIN"
 		(at 180.34 39.37 180)
 		(effects
