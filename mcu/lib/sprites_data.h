@@ -56,5 +56,7 @@ extern const sprite_rom_t SPR_DIG9;
 extern const sprite_rom_t SPR_DOT;
 extern const sprite_rom_t SPR_NOW;
 extern const sprite_rom_t SPR_GOAL;
+extern const sprite_rom_t SPR_WIN;
+extern const sprite_rom_t SPR_LOST;
 
 #endif

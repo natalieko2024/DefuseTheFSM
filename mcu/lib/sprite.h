@@ -31,4 +31,5 @@ void setSlot(int r, int c, const spram_sprite_t *s);       // board position (ro
 
 extern spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
 extern spram_sprite_t digit[10], dot, lblnow, lblgoal;   // speed readout (puzzle 2)
+extern spram_sprite_t youwin, youlost;                   // end messages
 #endif

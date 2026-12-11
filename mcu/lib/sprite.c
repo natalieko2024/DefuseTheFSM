@@ -12,6 +12,7 @@
 
 spram_sprite_t slot, decode, wrblue, wrpink, wrpurp, wrblack, gdblue, gdpink, gdpurp, gdblack, misblue, mispink, mispurp, misblack, pnblue, pnpurp, pnpink, pnblack, start, slow, fast, holdit, onedone, twodone, threedone, fourdone, stg1, stg2, stg3, stg4, redwire;
 spram_sprite_t digit[10], dot, lblnow, lblgoal;     // speed readout (puzzle 2)
+spram_sprite_t youwin, youlost;                     // end messages
 
 // send over pixel by pixel
 void sendSprite(const uint8_t *pix, int n) {
@@ -160,6 +161,8 @@ void initSprites(void) {
     loadSpriteRom(&SPR_DOT,      &dot);
     loadSpriteRom(&SPR_NOW,      &lblnow);
     loadSpriteRom(&SPR_GOAL,     &lblgoal);
+    loadSpriteRom(&SPR_WIN,      &youwin);      // "YOU DEFUSED THE BOMB!" (green)
+    loadSpriteRom(&SPR_LOST,     &youlost);     // "YOU BLEW UP..." (red)
 
     // title (sprite 0)
     sendEBRData(16, 4, 2, decode.height, decode.width, decode.block, decode.addr, 0x04, 0b0);

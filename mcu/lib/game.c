@@ -53,6 +53,13 @@ void showNumber(int first_id, uint8_t x, uint16_t y, float v, int *shown) {
     placeSprite(first_id + 3, x + 40, y, &digit[hundredths % 10]);        // hundredths
 }
 
+// Clear the screen and show one end message (win or lose) in the middle
+void showEnd(const spram_sprite_t *s) {
+    hideAllSprites();
+    placeSprite(ID_END, (240 - 4 * s->width) / 2, (320 - 4 * s->height) / 2, s);   // scale 2: 4 display px per sprite px
+    showSprite(ID_END, 1);
+}
+
 // Board images for each colour (index = BLUE / PURP / PINK / BLACK)
 const spram_sprite_t *const pending[4] = { &pnblue,  &pnpurp,  &pnpink,  &pnblack  };
 const spram_sprite_t *const green[4]   = { &gdblue,  &gdpurp,  &gdpink,  &gdblack  };
@@ -150,6 +157,7 @@ void score(const int secret[4], const int guess[4], int result[4]) {
 // Trigger solenoid and stop
 // Turn it off to prevent continuous current draw
 void lose(void) {
+    showEnd(&youlost);                    // "YOU BLEW UP..."
     digitalWrite(SOLENOID_PIN, 1);
     delay_millis(TIM16, 5000);
     digitalWrite(SOLENOID_PIN, 0);

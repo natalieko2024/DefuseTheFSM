@@ -19,6 +19,7 @@ enum { BLUE, PURP, PINK, BLACK };
 #define ID_TITLE        0
 #define ID_BOARD(r, c)  (1 + 4 * (r) + (c))   // r = row 0-4, c = column 0-3
 #define ID_START        21
+#define ID_END          21                    // win/lose message (reuses the unused START entry)
 #define ID_REDWIRE      22
 #define ID_DONE(k)      (23 + (k))            // k = 0-3: 1DONE ... 4DONE
 #define ID_STG(k)       (27 + (k))            // k = 0-3: STG1 ... STG4
@@ -57,6 +58,7 @@ void placeSprite(int id, uint8_t x, uint16_t y, const spram_sprite_t *s);
 void placeSpriteScaled(int id, uint8_t x, uint16_t y, uint8_t scale, const spram_sprite_t *s);  
 // Draw sprite number, 2 d.p.
 void showNumber(int first_id, uint8_t x, uint16_t y, float v, int *shown); 
+void showEnd(const spram_sprite_t *s);                   // clear screen, show win/lose message
 
 // Button debouncer and collecting inputs (based on Rai's lab 4)
 // Configure internal pull-up

@@ -311,6 +311,6 @@ int main(void) {
     }
     if (!pulled) lose();
 
-    hideAllSprites();
+    showEnd(&youwin);            // "YOU DEFUSED THE BOMB!"
     while (1);
 }
