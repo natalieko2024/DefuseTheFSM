@@ -1,5 +1,12 @@
 project:
   type: website
+  render:
+    - "*.qmd"
+    - "!fpga/"
+    - "!KiCAD/"
+    - "!CAD/"
+    - "!mcu/"
+    - "!sprites/"
 
 website:
   title: "Defuse The FSM"
