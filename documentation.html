@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>documentation – Defuse The FSM</title>
+<title>Technical Documentation – Defuse The FSM</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -40,7 +40,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
@@ -100,10 +99,6 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link active" href="./documentation.html" aria-current="page"> 
 <span class="menu-text">Technical Documentation</span></a>
   </li>  
@@ -114,6 +109,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./mcu.html"> 
 <span class="menu-text">MCU Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./references.html"> 
+<span class="menu-text">References and Acknowledgements</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">Meet the Team</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -126,28 +133,199 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+  <ul>
+  <li><a href="#new-hardware-fpga-blocks-and-mcu-peripherals" id="toc-new-hardware-fpga-blocks-and-mcu-peripherals" class="nav-link active" data-scroll-target="#new-hardware-fpga-blocks-and-mcu-peripherals">New Hardware (FPGA blocks and MCU peripherals)</a>
+  <ul class="collapse">
+  <li><a href="#fpga-single-port-random-access-memory-spram" id="toc-fpga-single-port-random-access-memory-spram" class="nav-link" data-scroll-target="#fpga-single-port-random-access-memory-spram">FPGA: Single Port Random Access Memory (SPRAM)</a></li>
+  <li><a href="#fpga-embedded-block-random-access-memory-ebr" id="toc-fpga-embedded-block-random-access-memory-ebr" class="nav-link" data-scroll-target="#fpga-embedded-block-random-access-memory-ebr">FPGA: Embedded Block Random Access Memory (EBR)</a></li>
+  <li><a href="#fpga-digital-signal-processing-dsp-blocks" id="toc-fpga-digital-signal-processing-dsp-blocks" class="nav-link" data-scroll-target="#fpga-digital-signal-processing-dsp-blocks">FPGA: Digital Signal Processing (DSP) Blocks</a></li>
+  <li><a href="#mcu-serial-audio-interface-sai" id="toc-mcu-serial-audio-interface-sai" class="nav-link" data-scroll-target="#mcu-serial-audio-interface-sai">MCU: Serial Audio Interface (SAI)</a></li>
+  <li><a href="#mcu-direct-memory-access-dma" id="toc-mcu-direct-memory-access-dma" class="nav-link" data-scroll-target="#mcu-direct-memory-access-dma">MCU: Direct Memory Access (DMA)</a></li>
+  </ul></li>
+  <li><a href="#schematic" id="toc-schematic" class="nav-link" data-scroll-target="#schematic">Schematic</a></li>
+  <li><a href="#source-code" id="toc-source-code" class="nav-link" data-scroll-target="#source-code">Source Code</a></li>
+  <li><a href="#bill-of-materials" id="toc-bill-of-materials" class="nav-link" data-scroll-target="#bill-of-materials">Bill of Materials</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="quarto-about-marquee">
+  <div class="about-image-container">
+  </div>
+  <div class="about-contents">
+    <header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Technical Documentation</h1>
+</div>
+<div class="quarto-title-meta">
+  </div>
+</header> <main class="content" id="quarto-document-content">
+
+<section id="new-hardware-fpga-blocks-and-mcu-peripherals" class="level1">
+<h1>New Hardware (FPGA blocks and MCU peripherals)</h1>
+<section id="fpga-single-port-random-access-memory-spram" class="level2">
+<h2 data-anchor-id="fpga-single-port-random-access-memory-spram">FPGA: Single Port Random Access Memory (SPRAM)</h2>
+<p>The iCE40-UP5K has 220 (around 1M) bits of SPRAM split across 4 blocks. This is significantly larger than the total memory of the microcontroller and therefore is used to store background and sprite pixel data that the FPGA uses to display frames. All of this pixel information must be contained within RAM because of the sheer amount of data that is required for uncompressed video (1920 bits of data for one display line with an 8-bit colour palette). The SPRAM has a read latency of 1 clock cycle, which allows the FPGA to read from SPRAM a large number of times (corresponding to overlaying multiple sprites) within a single display line. The SPRAM does have one quirk, though: its contents cannot be initialized. That means that some peripheral (in our case the MCU) needs to fill up the SPRAM before the FPGA is ready to start displaying images. As this pre-filling only needs to be done once, though, it can be done using a much slower SPI link and much slower non-volatile memory.</p>
+</section>
+<section id="fpga-embedded-block-random-access-memory-ebr" class="level2">
+<h2 data-anchor-id="fpga-embedded-block-random-access-memory-ebr">FPGA: Embedded Block Random Access Memory (EBR)</h2>
+<p>In addition to the SPRAM mentioned above, the iCE40-UP5K has 30 blocks of EBR. Each block holds 212 (around 4k) bits. The EBR (unlike the SPRAM) is pseudo dual-port, which means that it can be read and written in the same clock cycle. It can also be initialized to a predetermined state when the FPGA is flashed. This makes it useful for smaller pieces of information that would be bothersome to send at startup. In our case, we are using the EBR for three different tasks. The task consists of storing our display’s colour palette as a lookup table (every 8-bit address corresponds to a 16-bit colour) in order to halve the required memory bandwidth for the background and sprites. The second task consists of storing all of the sprite’s metadata in a sort of sprite table. This chunk of EBR stores the location of every sprite, whether it is visible, how many pixels it contains, what its width/height is, where it is located in SPRAM, and how much of a scaling factor is applied. This is done at consistent 4-word intervals, allowing the sprites to be quickly indexed, while still allowing sprite pixel data to be packed closely in SPRAM. The final task is storing the current and next line buffers. These line buffers contain pixel data for the line that is currently being displayed, as well as the line that is going to be displayed next. The current line buffer is being read from by the display output logic. The next line buffer is being populated with background pixels and the relevant overlaid sprite pixels. This makes timing consistent.</p>
+</section>
+<section id="fpga-digital-signal-processing-dsp-blocks" class="level2">
+<h2 data-anchor-id="fpga-digital-signal-processing-dsp-blocks">FPGA: Digital Signal Processing (DSP) Blocks</h2>
+<p>In order to properly calculate memory offsets in SPRAM, we utilize one of the FPGA’s DSP blocks to complete multiplications in a small number of clock cycles without using an excessive number of logic elements. This DSP block is inferred from the Verilog code by storing the DSP block’s inputs/outputs in a register.</p>
+</section>
+<section id="mcu-serial-audio-interface-sai" class="level2">
+<h2 data-anchor-id="mcu-serial-audio-interface-sai">MCU: Serial Audio Interface (SAI)</h2>
+<p>The SAI peripheral of the STM32L4 allows us to collect audio data from the PDM microphone, as it can interface with various stereo or mono audio protocols. The SAI peripheral can read in PDM signals but can’t process the actual audio, so we used ST’s PDM2PCM library to low-pass filter the bitstream to remove quantization noise, decimate it to turn the PDM signals into PCM samples at our 15,625Hz audio sample rate, and apply a high-pass filter to remove DC offset. This way, the MCU is able to continuously receive data from the microphone for further processing in determining the user’s magnitudes and frequencies.</p>
+</section>
+<section id="mcu-direct-memory-access-dma" class="level2">
+<h2 data-anchor-id="mcu-direct-memory-access-dma">MCU: Direct Memory Access (DMA)</h2>
+<p>The DMA peripheral of the STM32L4 allows us to implement Goertzel’s algorithm to process the microphone data and determine the user’s magnitudes and frequencies. Goertzel’s algorithm is an alternative to the Discrete Fourier Transform. We chose it to conserve MCU CPU usage, as we only needed to detect specific frequencies (with a small frequency tolerance on each side) and not a full frequency spectrum. To do this continuously, we configured DMA2 to continuously copy each byte from the SAI into a buffer, where once half of the buffer is filled, an interrupt triggers and adds the data to a running Goertzel calculation. A result of the selected frequency magnitudes is produced every 32 interrupts. This way, the MCU is able to continuously run the calculations non-stop, preventing faulty game logic.</p>
+</section>
+</section>
+<section id="schematic" class="level1">
+<h1>Schematic</h1>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/schematic.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1. Schematic of System</figcaption>
+</figure>
+</div>
+<p>This schematic shows all connections made outside the E155 PCB.</p>
+</section>
+<section id="source-code" class="level1">
+<h1>Source Code</h1>
+<p>The source code for the project can be found in the associated <a href="https://github.com/natalieko2024/DefuseTheFSM">Github Repository</a>.</p>
+</section>
+<section id="bill-of-materials" class="level1">
+<h1>Bill of Materials</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Part Number</th>
+<th>Description</th>
+<th>Supplier</th>
+<th>Quantity</th>
+<th>Per Unit Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NHD-2.8-240320DA-CTXN#</td>
+<td>2.8” 240x320 TFT LCD Display</td>
+<td><a href="https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-2-8-240320DA-CTXN/26743728">DigiKey</a></td>
+<td>1</td>
+<td>$18.26</td>
+</tr>
+<tr class="even">
+<td>DMM-4026-T</td>
+<td>PDM MEMS Microphone</td>
+<td><a href="https://www.digikey.com/en/products/detail/pui-audio-inc/DMM-4026-T/27792538">DigiKey</a></td>
+<td>1</td>
+<td>$2.69</td>
+</tr>
+<tr class="odd">
+<td>3992</td>
+<td>Solenoid 5-6V Pull</td>
+<td><a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/3992/9826285">DigiKey</a></td>
+<td>1</td>
+<td>$7.50</td>
+</tr>
+<tr class="even">
+<td>0512964594</td>
+<td>FFC 45 pin 0.5mm pitch connector</td>
+<td><a href="https://www.digikey.com/en/products/detail/molex/0512964594/3044823">DigiKey</a></td>
+<td>1</td>
+<td>$5.86</td>
+</tr>
+<tr class="odd">
+<td>1492</td>
+<td>FPC breakout 50pin 0.5mm pitch</td>
+<td><a href="https://www.digikey.com/en/products/detail/adafruit-industries-llc/1492/5154671">DigiKey</a></td>
+<td>1</td>
+<td>$2.95</td>
+</tr>
+<tr class="even">
+<td>2N4004</td>
+<td>Diode</td>
+<td>HMC Stockroom</td>
+<td>1</td>
+<td>N/A</td>
+</tr>
+<tr class="odd">
+<td>N/A</td>
+<td>330Ω resistor</td>
+<td>HMC Stockroom</td>
+<td>1</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>TIP120</td>
+<td>Darlington transistor</td>
+<td>HMC Makerspace</td>
+<td>1</td>
+<td>N/A</td>
+</tr>
+<tr class="odd">
+<td>TS-25GA370H-34</td>
+<td>Motor/quadrature encoder</td>
+<td>HMC Stockroom</td>
+<td>1</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>N/A</td>
+<td>Push buttons</td>
+<td>HMC Stockroom</td>
+<td>4</td>
+<td>N/A</td>
+</tr>
+<tr class="odd">
+<td>N/A</td>
+<td>0.125” 12”x20” Plywood</td>
+<td>HMC Makerspace</td>
+<td>4</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>N/A</td>
+<td>Hinges</td>
+<td>HMC Stockroom</td>
+<td>2</td>
+<td>N/A</td>
+</tr>
+<tr class="odd">
+<td>N/A</td>
+<td>Self tapping screws</td>
+<td>HMC Stockroom</td>
+<td>8</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>10100</td>
+<td>Bambu Labs PLA basic filament</td>
+<td>HMC Makerspace</td>
+<td>1</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p>(shipping) $4.99</p>
+<p>(tax) $3.82</p>
+<p>(total including shipping &amp; tax) $46.07</p>
 
 
-
-
-
-
-
-</main> <!-- /main -->
+</section>
+</main> 
+  </div>
+</div>
+ <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -212,7 +390,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/natalieko2024\.github\.io\/DefuseTheFSM\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>mcu – Defuse The FSM</title>
+<title>MCU Design Overview – Defuse The FSM</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -40,7 +40,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
@@ -100,10 +99,6 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="./documentation.html"> 
 <span class="menu-text">Technical Documentation</span></a>
   </li>  
@@ -114,6 +109,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link active" href="./mcu.html" aria-current="page"> 
 <span class="menu-text">MCU Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./references.html"> 
+<span class="menu-text">References and Acknowledgements</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">Meet the Team</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -126,28 +133,117 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+  <ul>
+  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link active" data-scroll-target="#mcu-design">MCU Design</a></li>
+  <li><a href="#core-mcu-functions" id="toc-core-mcu-functions" class="nav-link" data-scroll-target="#core-mcu-functions">Core MCU Functions</a></li>
+  <li><a href="#flow-chart" id="toc-flow-chart" class="nav-link" data-scroll-target="#flow-chart">Flow Chart</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="quarto-about-marquee">
+  <div class="about-image-container">
+  </div>
+  <div class="about-contents">
+    <header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">MCU Design Overview</h1>
+</div>
+<div class="quarto-title-meta">
+  </div>
+</header> <main class="content" id="quarto-document-content">
+
+<section id="mcu-design" class="level1">
+<h1>MCU Design</h1>
+<p>The MCU handles game logic and controls sprite data/sprite states on the FPGA via SPI. The MCU first configures the display over SPI, then sends all sprite data, including pixel colours, position, scale, etc to the FPGA over SPI and tells it when this is complete. The main loop then starts keeping track of the game state, such as the randomly generated colour sequence, the user button inputs, how many colour sequences the user has attempted, correct/incorrect whistles and their hold length, correct/incorrect encoder speeds and their hold length, whether a wire is disconnected within 5 seconds, etc. As the game states update, different sprites get turned on and off on the display. These functions are further explained below.</p>
+</section>
+<section id="core-mcu-functions" class="level1">
+<h1>Core MCU Functions</h1>
+<ol type="1">
+<li>Microphone audio collection and processing (interrupt-driven)</li>
+</ol>
+<ul>
+<li>The SAI peripheral was configured. It reads the microphone’s PDM data and converts it to PCM samples through ST’s PDM2PCM library (which low-pass filters the bitstream to remove quantization noise, decimate it to turn the PDM signals into PCM samples at our 15,625 Hz audio sample rate, and apply a high-pass filter to remove DC offset).</li>
+<li>The energy level of the block is computed and compared with a threshold value so the program knows what counts as background noise and when whistles are being played. Besides the threshold value, whistles only count if the strongest tone is at least three times the second strongest to further prevent interference from noise.</li>
+<li>The DMA peripheral was configured so Goertzel’s algorithm can run continuously. To keep computing frequency magnitudes continuously, the DMA would copy each byte from the SAI into a buffer. An interrupt triggers when half of the buffer is filled to add the data into a running Goertzel calculation while the next half of the buffer is filled (essentially a ping-pong buffer).</li>
+<li>When the magnitude of the 4 frequencies it is configured to detect is returned (every 32 interrupts), the main loop compares them to see which one’s magnitude is greatest. These values are normalized by the data’s total energy.</li>
+</ul>
+<ol start="2" type="1">
+<li>Rotary encoder (interrupt-driven)</li>
+</ol>
+<ul>
+<li>The encoder logic works as in lab 5. Quadrature encoder pulses A and B are read into the MCU, and an interrupt was configured to activate at the rising and falling edge of each input. We got rid of direction tracking and only accounted for the speed of the encoder.</li>
+</ul>
+<ol start="3" type="1">
+<li>Push button input handling</li>
+</ol>
+<ul>
+<li>We implemented a debouncer for the four push buttons through SysTick-controlled shift registers. Every 1 ms the button is pressed, 1’b0 is shifted into a buffer, and every 1ms the button is not pressed, 1’b1 is shifted into a buffer. The debouncer has states for released (waiting for the buffer to become all 0s), pressed unused (buffer is all 0s, meaning the press was registered, but the game hasn’t used it yet), and pressed used (goes to this state right after “pressed unused” but only goes back to “released” once this becomes all 1s).</li>
+</ul>
+<ol start="4" type="1">
+<li>SPI (the MCU is the master)</li>
+</ol>
+<ul>
+<li>Sends SPI packets to the display to configure it in 16-bit RGB mode. Uses 4-wire SPI with a Chip Select and Data vs Register Select.</li>
+<li>Sends SPI packets to the FPGA to indicate this configuration has been completed, and packets indicating the SPRAM/EBR block to write the sprite data to.
+<ul>
+<li>Packet structure:</li>
+</ul>
+<pre><code>MSB
+[0=FPGAread 1=FPGAwrite]
+[0=mem_block 1=special_op]
+If mem_block [0=EBR 1=SPRAM] else [special_code_5]
+If mem_block [block_num_4:0] else [special_code_4:0]
+LSB</code></pre>
+In the “display configured” case, special_code [5:0] is 6’b000001</li>
+<li>For SPRAM blocks, after this packet is sent, the next free SPRAM address to store a new sprite is sent, then the pixel data is sent over.</li>
+<li>For EBR blocks, after this packet is sent, the next free EBR address to store sprite geometry is sent, then the sprite geometry data is sent over.
+<ul>
+<li>Sprite geometry packet structure:</li>
+</ul>
+<pre><code>word0: BLANK[6:0], y_pos[8:0]
+word1: scale[2:0], BLANK[3:0], height[8:0]
+word2: width[7:0], x_pos[7:0]
+word3: spram_blk[1:0], spram_addr[13:0]</code></pre>
+(where a scale of 1x is scale[2:0]=3’b000, and x/y positions are counted from the sprite top left corner)</li>
+<li>All the sprites are written to SPRAM and EBR blocks before the “display configured” message is sent. Then, within the game logic, sprites are turned on and off by writing to an EBR header. Turning an index to 1 means the sprite at that address will be visible on the screen, while 0 removes it. Sprite geometry is occasionally rewritten as needed to minimize EBR usage.</li>
+</ul>
+<ol start="5" type="1">
+<li>Game logic</li>
+</ol>
+<ul>
+<li>Tracks player puzzle progress and win/lose logic.</li>
+<li>Generates a random colour order that is then used for the push button and whistle order.</li>
+<li>Sends sprite on/off data to the FPGA over SPI as new puzzles and stages of each puzzle are activated. Also rewrites sprite geometry as needed to reuse EBR entries instead of needing one per image and position.</li>
+<li>Tracks the order of button inputs and compares it to the set sequence.</li>
+<li>Also keeps track of how many “wrong sequences” the player enters for win/lose logic.</li>
+<li>Tracks the greatest magnitude whistle and compares it to the set sequence. Starts counting “right whistle” and “wrong whistle” 32.8ms microphone blocks for win/lose logic.</li>
+<li>Tracks the encoder speed and compares it to the set sequence. Starts counting “right speed” and “wrong speed” blocks for win/lose logic.</li>
+<li>Starts a 5-second timer in which a GPIO pin with a pull-up resistor has to be pulled high (by disconnecting a wire from ground).</li>
+<li>Sends a pulse to a GPIO pin to trigger the solenoid upon losing.</li>
+</ul>
+</section>
+<section id="flow-chart" class="level1">
+<h1>Flow Chart</h1>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/flowchart.jpg" class="img-fluid figure-img"></p>
+<figcaption>Figure 1. Flow Chart of MCU Code</figcaption>
+</figure>
+</div>
+<p>This flow chart demonstrates the game logic in main.</p>
 
 
-
-
-
-
-
-</main> <!-- /main -->
+</section>
+</main> 
+  </div>
+</div>
+ <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -212,7 +308,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/natalieko2024\.github\.io\/DefuseTheFSM\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

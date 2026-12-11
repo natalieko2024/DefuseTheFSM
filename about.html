@@ -100,10 +100,6 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./about.html" aria-current="page"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="./documentation.html"> 
 <span class="menu-text">Technical Documentation</span></a>
   </li>  
@@ -114,6 +110,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./mcu.html"> 
 <span class="menu-text">MCU Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./references.html"> 
+<span class="menu-text">References and Acknowledgements</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./about.html" aria-current="page"> 
+<span class="menu-text">Meet the Team</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -151,6 +159,16 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><img src="images/nat.png" class="img-fluid"> Natalie Ko (’28)</p>
+<p>Hi I’m Natalie, and I’m a mechatronics-focused Engineering student at Harvey Mudd College. I thrive on the challenge of translating complex human needs into functional, reliable engineering solutions. I’m always tinkering with projects intersecting mechanics, digital and electronic systems, controls, and human-centred design. Whether it’s building something new or iterating, I’m always working to build highly reliable, real-world products!</p>
+</div><div class="column" style="width:4%;">
+
+</div><div class="column" style="width:48%;">
+<p>Rai Wandeler (’28)</p>
+</div>
+</div>
 
 
 
@@ -228,7 +246,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/natalieko2024\.github\.io\/DefuseTheFSM\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

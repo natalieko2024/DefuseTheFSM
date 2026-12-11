@@ -40,7 +40,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
@@ -100,10 +99,6 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="./documentation.html"> 
 <span class="menu-text">Technical Documentation</span></a>
   </li>  
@@ -114,6 +109,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./mcu.html"> 
 <span class="menu-text">MCU Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./references.html"> 
+<span class="menu-text">References and Acknowledgements</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">Meet the Team</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -129,54 +136,77 @@ ul.task-list li input[type="checkbox"] {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
-   
   <ul>
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
   <li><a href="#see-our-final-design" id="toc-see-our-final-design" class="nav-link" data-scroll-target="#see-our-final-design">See our final design!</a></li>
+  <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link" data-scroll-target="#system-block-diagram">System Block Diagram</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
-
-<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-about-marquee">
+  <div class="about-image-container">
+  </div>
+  <div class="about-contents">
+    <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Defuse The FSM</h1>
 </div>
-
-
-
 <div class="quarto-title-meta">
-
-    
-  
-    
   </div>
-  
+</header> <main class="content" id="quarto-document-content">
 
-
-</header>
-
-
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><img src="images/frontside.jpeg" class="img-fluid"></p>
+</div><div class="column" style="width:4%;">
+</div><div class="column" style="width:48%;">
+<p><img src="images/backside.jpg" class="img-fluid"></p>
+</div>
+</div>
 <section id="abstract" class="level1">
 <h1>Abstract</h1>
+<p>The goal of this project was to make a bomb defusal game where a player would have to solve a series of puzzles through instructions displayed on a parallel port display, and if any failure mode were triggered, the game would “explode”. The final working prototype starts with the player solving a randomized sequence of 4 colours through button inputs (similar to Wordle). Then, using the colour sequence, users blow whistles at set frequencies in the correct order. The system determines this by sampling audio with a PDM microphone through the microcontroller’s Serial Audio Interface (SAI), then computing the frequency magnitude using Goertzel’s algorithm with Direct Memory Access (DMA). After that, users spin a rotary encoder and hold it at set speeds for set lengths of time. The final puzzle is where users have to unplug a red wire within 5 seconds. If any failure mode is triggered, an MCU GPIO pin activates a solenoid via a Darlington transistor circuit, which triggers a mousetrap to make a loud explosion sound.</p>
+<p>To display instructions, the FPGA essentially functions as a 2D graphics card, storing background and sprite pixel data in the SPRAM blocks, and storing sprite position and on/off data in the EBR blocks, then sending this information to the 16-bit RGB parallel display. The MCU interfaces with the FPGA via SPI communication, allowing the pixel, position, and on/off data to be sent to selected SPRAM and EBR blocks and addresses throughout the game update states. The MCU also interfaces with the display via SPI for initial configuration of 16-bit RGB mode before any display data is sent over.</p>
+<p>Besides this, the MCU manages game update logic, random number generation, and input handling and processing (of the microphone, rotary encoder, and button inputs).</p>
+<p>The final working prototype meets all the specifications we set:</p>
+<p><strong>Hardware Specifications</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox">The solenoid is correctly triggered when the player loses</label></li>
+<li><label><input type="checkbox">The design displays new game instructions</label></li>
+<li><label><input type="checkbox">The microphone and microphone logic correctly picks up user magnitudes and frequencies</label></li>
+</ul>
+<p><strong>FPGA Specifications</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox">The display next state logic is stored in the SPRAM</label></li>
+</ul>
+<p><strong>MCU Specifications</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox">The microphone communicates with the MCU over the SAI peripheral</label></li>
+</ul>
 </section>
 <section id="see-our-final-design" class="level1">
 <h1>See our final design!</h1>
+<div class="quarto-video ratio ratio-16x9"><iframe data-external="1" src="https://www.youtube.com/embed/hse2IAh-kfg" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe></div>
+</section>
+<section id="system-block-diagram" class="level1">
+<h1>System Block Diagram</h1>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/systemblockdiagram.jpg" class="img-fluid figure-img"></p>
+<figcaption>Figure 1. System Block Diagram</figcaption>
+</figure>
+</div>
+<p>This system block diagram shows the overall high-level system logic and data flow.</p>
 
 
 </section>
-
-</main> <!-- /main -->
+</main> 
+  </div>
+</div>
+ <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -241,7 +271,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/natalieko2024\.github\.io\/DefuseTheFSM\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
