@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://natalieko2024.github.io/DefuseTheFSM/results.html</loc>
-    <lastmod>2026-12-11T18:18:17.284Z</lastmod>
-  </url>
-  <url>
     <loc>https://natalieko2024.github.io/DefuseTheFSM/mcu.html</loc>
-    <lastmod>2026-12-11T18:13:48.302Z</lastmod>
-  </url>
-  <url>
-    <loc>https://natalieko2024.github.io/DefuseTheFSM/fpga.html</loc>
-    <lastmod>2026-12-11T17:31:19.216Z</lastmod>
+    <lastmod>2026-12-11T19:25:12.797Z</lastmod>
   </url>
   <url>
     <loc>https://natalieko2024.github.io/DefuseTheFSM/about.html</loc>
-    <lastmod>2026-12-11T17:33:13.767Z</lastmod>
+    <lastmod>2026-12-11T19:24:41.444Z</lastmod>
   </url>
   <url>
     <loc>https://natalieko2024.github.io/DefuseTheFSM/documentation.html</loc>
-    <lastmod>2026-12-11T18:14:01.973Z</lastmod>
+    <lastmod>2026-12-11T19:03:05.631Z</lastmod>
+  </url>
+  <url>
+    <loc>https://natalieko2024.github.io/DefuseTheFSM/fpga.html</loc>
+    <lastmod>2026-12-11T19:17:59.559Z</lastmod>
+  </url>
+  <url>
+    <loc>https://natalieko2024.github.io/DefuseTheFSM/results.html</loc>
+    <lastmod>2026-12-11T19:35:01.816Z</lastmod>
   </url>
   <url>
     <loc>https://natalieko2024.github.io/DefuseTheFSM/index.html</loc>
-    <lastmod>2026-12-11T18:17:01.521Z</lastmod>
+    <lastmod>2026-12-11T19:35:49.838Z</lastmod>
   </url>
   <url>
     <loc>https://natalieko2024.github.io/DefuseTheFSM/references.html</loc>
-    <lastmod>2026-12-11T17:17:52.366Z</lastmod>
+    <lastmod>2026-12-11T19:03:05.666Z</lastmod>
   </url>
 </urlset>
