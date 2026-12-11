@@ -1,0 +1,151 @@
+----------------------------------------------------------------------
+Report for cell top.TECH
+Register bits:  383 of 5280 (7.254%)
+I/O cells:      24
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         4          100.0
+                               CCU2        88          100.0
+                            FD1P3XZ       383          100.0
+                         HSOSC_CORE         1          100.0
+                                 IB         3          100.0
+                              IOL_B         2          100.0
+                               LUT4       550          100.0
+                              MAC16         1          100.0
+                                 OB        21          100.0
+                              VFB_B         4          100.0
+SUB MODULES
+                        clk_and_rst         1
+                  counter(CMAX=239)         1
+                  counter(CMAX=291)         1
+            counter(CMAX=32'b01111)         1
+                  counter(CMAX=327)         1
+                     display_output         1
+                        line_buffer         1
+                     line_buffer_U0         1
+                    palette_decoder         1
+                                spi         1
+                   spi_data_handler         1
+                       sprite_atlas         1
+             sprites_to_linebuffers         1
+                              TOTAL      1070
+----------------------------------------------------------------------
+Report for cell display_output.v1
+Instance Path : display_output_inst
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         1           25.0
+                                FA2        10           11.4
+                            FD1P3XZ        40           10.4
+                              IOL_B         2          100.0
+                               LUT4        52            9.5
+SUB MODULES
+                  counter(CMAX=291)         1
+            counter(CMAX=32'b01111)         1
+                  counter(CMAX=327)         1
+                    palette_decoder         1
+                              TOTAL       109
+----------------------------------------------------------------------
+Report for cell counter(CMAX=327).v1
+Instance Path : display_output_inst.vpos_counter
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2         5            5.7
+                            FD1P3XZ         9            2.3
+                               LUT4        12            2.2
+                              TOTAL        26
+----------------------------------------------------------------------
+Report for cell counter(CMAX=291).v1
+Instance Path : display_output_inst.hpos_counter
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2         5            5.7
+                            FD1P3XZ         9            2.3
+                               LUT4        13            2.4
+                              TOTAL        27
+----------------------------------------------------------------------
+Report for cell counter(CMAX=32'b01111).v1
+Instance Path : display_output_inst.dotclk_counter
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                            FD1P3XZ         4            1.0
+                               LUT4         6            1.1
+                              TOTAL        10
+----------------------------------------------------------------------
+Report for cell palette_decoder.v1
+Instance Path : display_output_inst.color_decoder
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         1           25.0
+                              TOTAL         1
+----------------------------------------------------------------------
+Report for cell line_buffer_U0.v1
+Instance Path : even_line
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         1           25.0
+                              TOTAL         1
+----------------------------------------------------------------------
+Report for cell sprites_to_linebuffers.v1
+Instance Path : sprites_to_lb_inst
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2        46           52.3
+                            FD1P3XZ       203           53.0
+                               LUT4       240           43.6
+                              MAC16         1          100.0
+                              TOTAL       490
+----------------------------------------------------------------------
+Report for cell line_buffer.v1
+Instance Path : odd_line
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         1           25.0
+                              TOTAL         1
+----------------------------------------------------------------------
+Report for cell spi_data_handler.v1
+Instance Path : spi_handler_inst
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2        18           20.5
+                            FD1P3XZ        85           22.2
+                               LUT4        74           13.5
+SUB MODULES
+                                spi         1
+                              TOTAL       178
+----------------------------------------------------------------------
+Report for cell spi.v1
+Instance Path : spi_handler_inst.spi_peripheral
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2         5            5.7
+                            FD1P3XZ        35            9.1
+                               LUT4        17            3.1
+                              TOTAL        57
+----------------------------------------------------------------------
+Report for cell clk_and_rst.v1
+Instance Path : clk_and_rst_inst
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                            FD1P3XZ         4            1.0
+                         HSOSC_CORE         1          100.0
+                               LUT4         4            0.7
+                              TOTAL         9
+----------------------------------------------------------------------
+Report for cell counter(CMAX=239).v1
+Instance Path : counter_bg
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                                FA2         5            5.7
+                            FD1P3XZ         8            2.1
+                               LUT4         3            0.5
+                              TOTAL        16
+----------------------------------------------------------------------
+Report for cell sprite_atlas.v1
+Instance Path : sprite_atlas_inst
+                                  Cell usage:
+                               cell     count   Res Usage(%)
+                              EBR_B         1           25.0
+                            FD1P3XZ        16            4.2
+                               LUT4        16            2.9
+                              TOTAL        33
